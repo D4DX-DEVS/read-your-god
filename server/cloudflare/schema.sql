@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS submissions(
+  id INTEGER PRIMARY KEY, kind TEXT NOT NULL, data TEXT NOT NULL,
+  created TEXT NOT NULL DEFAULT (datetime('now')), handled INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS hits(ip TEXT NOT NULL, at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS hits_ip ON hits(ip, at);

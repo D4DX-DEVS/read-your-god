@@ -1,0 +1,8 @@
+name = "read-your-god-api"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "read-your-god"
+database_id = "cfe96107-b0a5-498b-aca2-d949a58d5d7d"
