@@ -1,0 +1,442 @@
+[
+  {
+    "slug": "title-page",
+    "part": "front",
+    "title": {
+      "en": "Title page",
+      "ml": "ശീർഷക പേജ്",
+      "hi": "शीर्षक पृष्ठ",
+      "ur": "سرورق"
+    }
+  },
+  {
+    "slug": "dedication",
+    "part": "front",
+    "title": {
+      "en": "Dedication",
+      "ml": "സമർപ്പണം",
+      "hi": "समर्पण",
+      "ur": "انتساب"
+    }
+  },
+  {
+    "slug": "foreword",
+    "part": "front",
+    "title": {
+      "en": "Foreword",
+      "ml": "മുഖവുര",
+      "hi": "प्राक्कथन",
+      "ur": "پیش لفظ"
+    }
+  },
+  {
+    "slug": "who-is-god",
+    "part": "main",
+    "title": {
+      "en": "Who is God?",
+      "ml": "ആരാണ് ദൈവം?",
+      "hi": "ईश्वर कौन है?",
+      "ur": "خدا کون ہے؟"
+    }
+  },
+  {
+    "slug": "pure-monotheism",
+    "part": "main",
+    "title": {
+      "en": "Pure Monotheism",
+      "ml": "ശുദ്ധ ഏകദൈവവിശ്വാസം",
+      "hi": "शुद्ध एकेश्वरवाद",
+      "ur": "خالص توحید"
+    }
+  },
+  {
+    "slug": "allah-a-different-god",
+    "part": "main",
+    "title": {
+      "en": "Allah: A Different God?",
+      "ml": "അല്ലാഹു: മറ്റൊരു ദൈവമോ?",
+      "hi": "अल्लाह: क्या कोई अलग ईश्वर?",
+      "ur": "اللہ: کیا کوئی مختلف خدا؟"
+    }
+  },
+  {
+    "slug": "the-believers-surrender",
+    "part": "main",
+    "title": {
+      "en": "The Believers Surrender",
+      "ml": "വിശ്വാസികളുടെ സമർപ്പണം",
+      "hi": "आस्थावानों का समर्पण",
+      "ur": "مومنوں کا سرِ تسلیم خم کرنا"
+    }
+  },
+  {
+    "slug": "why-living",
+    "part": "main",
+    "title": {
+      "en": "Why Living?",
+      "ml": "എന്തിനാണ് ജീവിക്കുന്നത്?",
+      "hi": "हम जीवित क्यों हैं?",
+      "ur": "ہم کیوں جی رہے ہیں؟"
+    }
+  },
+  {
+    "slug": "life-continues-after-we-die",
+    "part": "main",
+    "title": {
+      "en": "Life Continues After We Die",
+      "ml": "മരണശേഷവും ജീവിതം തുടരുന്നു",
+      "hi": "मृत्यु के बाद भी जीवन जारी रहता है",
+      "ur": "موت کے بعد بھی زندگی جاری رہتی ہے"
+    }
+  },
+  {
+    "slug": "do-you-know-this-man",
+    "part": "main",
+    "title": {
+      "en": "Do You Know this Man?",
+      "ml": "ഈ മനുഷ്യനെ നിങ്ങൾക്ക് അറിയാമോ?",
+      "hi": "क्या आप इस व्यक्ति को जानते हैं?",
+      "ur": "کیا آپ اس شخص کو جانتے ہیں؟"
+    }
+  },
+  {
+    "slug": "quran-in-a-nutshell",
+    "part": "main",
+    "title": {
+      "en": "Quran in a Nutshell",
+      "ml": "ഖുർആൻ ചുരുക്കത്തിൽ",
+      "hi": "कुरआन संक्षेप में",
+      "ur": "قرآن مختصراً"
+    }
+  },
+  {
+    "slug": "quran-major-themes",
+    "part": "main",
+    "title": {
+      "en": "Quran: Major Themes",
+      "ml": "ഖുർആൻ: പ്രധാന വിഷയങ്ങൾ",
+      "hi": "कुरआन: प्रमुख विषय",
+      "ur": "قرآن: اہم موضوعات"
+    }
+  },
+  {
+    "slug": "the-five-pillars",
+    "part": "main",
+    "title": {
+      "en": "The Five Pillars",
+      "ml": "അഞ്ച് സ്തംഭങ്ങൾ",
+      "hi": "पाँच स्तंभ",
+      "ur": "پانچ ارکان"
+    }
+  },
+  {
+    "slug": "why-alcohol-is-prohibited",
+    "part": "main",
+    "title": {
+      "en": "Why Alcohol is Prohibited?",
+      "ml": "മദ്യം എന്തുകൊണ്ട് നിഷിദ്ധം?",
+      "hi": "शराब क्यों हराम है?",
+      "ur": "شراب کیوں حرام ہے؟"
+    }
+  },
+  {
+    "slug": "islamic-civilization",
+    "part": "main",
+    "title": {
+      "en": "Islamic Civilization",
+      "ml": "ഇസ്‌ലാമിക നാഗരികത",
+      "hi": "इस्लामी सभ्यता",
+      "ur": "اسلامی تہذیب"
+    }
+  },
+  {
+    "slug": "farewell-sermon",
+    "part": "main",
+    "title": {
+      "en": "Farewell Sermon",
+      "ml": "വിടവാങ്ങൽ പ്രസംഗം",
+      "hi": "विदाई प्रवचन",
+      "ur": "خطبۂ حجۃ الوداع"
+    }
+  },
+  {
+    "slug": "why-islam",
+    "part": "main",
+    "title": {
+      "en": "Why Islam?",
+      "ml": "എന്തുകൊണ്ട് ഇസ്‌ലാം?",
+      "hi": "इस्लाम ही क्यों?",
+      "ur": "اسلام ہی کیوں؟"
+    }
+  },
+  {
+    "slug": "the-first-chapter-al-fatiha",
+    "part": "quranSunnah",
+    "title": {
+      "en": "The First Chapter (Al-Fatiha)",
+      "ml": "ആദ്യ അധ്യായം (അൽ-ഫാതിഹ)",
+      "hi": "पहला अध्याय (अल-फ़ातिहा)",
+      "ur": "پہلی سورت (الفاتحہ)"
+    }
+  },
+  {
+    "slug": "a-few-gems-from-the-quran",
+    "part": "quranSunnah",
+    "title": {
+      "en": "A Few Gems from the Quran",
+      "ml": "ഖുർആനിൽ നിന്നുള്ള ചില രത്നങ്ങൾ",
+      "hi": "कुरआन के कुछ रत्न",
+      "ur": "قرآن کے چند موتی"
+    }
+  },
+  {
+    "slug": "selected-sayings-of-the-prophet",
+    "part": "quranSunnah",
+    "title": {
+      "en": "Selected Sayings of the Prophet",
+      "ml": "പ്രവാചകന്റെ തിരഞ്ഞെടുത്ത വചനങ്ങൾ",
+      "hi": "पैग़म्बर के चुने हुए कथन",
+      "ur": "نبی کریم ﷺ کے منتخب اقوال"
+    }
+  },
+  {
+    "slug": "the-purpose-of-life",
+    "part": "quranSunnah",
+    "title": {
+      "en": "The Purpose of Life",
+      "ml": "ജീവിതലക്ഷ്യം",
+      "hi": "जीवन का उद्देश्य",
+      "ur": "زندگی کا مقصد"
+    }
+  },
+  {
+    "slug": "what-non-muslim-scholars-say-about-islam",
+    "part": "quranSunnah",
+    "title": {
+      "en": "What Non-Muslim Scholars Say About Islam",
+      "ml": "ഇസ്‌ലാമിനെക്കുറിച്ച് അമുസ്‌ലിം പണ്ഡിതർ പറയുന്നത്",
+      "hi": "इस्लाम के बारे में ग़ैर-मुस्लिम विद्वान क्या कहते हैं",
+      "ur": "اسلام کے بارے میں غیر مسلم اسکالرز کیا کہتے ہیں"
+    }
+  },
+  {
+    "slug": "education-science-and-technology",
+    "part": "qa",
+    "title": {
+      "en": "Education, Science and Technology",
+      "ml": "വിദ്യാഭ്യാസം, ശാസ്ത്രം, സാങ്കേതികവിദ്യ",
+      "hi": "शिक्षा, विज्ञान और प्रौद्योगिकी",
+      "ur": "تعلیم، سائنس اور ٹیکنالوجی"
+    }
+  },
+  {
+    "slug": "women-in-islam",
+    "part": "qa",
+    "title": {
+      "en": "Women in Islam",
+      "ml": "ഇസ്‌ലാമിലെ സ്ത്രീകൾ",
+      "hi": "इस्लाम में महिलाएँ",
+      "ur": "اسلام میں خواتین"
+    }
+  },
+  {
+    "slug": "who-is-a-muslim",
+    "part": "qa",
+    "title": {
+      "en": "Who is a Muslim?",
+      "ml": "ആരാണ് മുസ്‌ലിം?",
+      "hi": "मुसलमान कौन है?",
+      "ur": "مسلمان کون ہے؟"
+    }
+  },
+  {
+    "slug": "tolerance-of-other-beliefs",
+    "part": "qa",
+    "title": {
+      "en": "Tolerance of other beliefs",
+      "ml": "മറ്റ് വിശ്വാസങ്ങളോടുള്ള സഹിഷ്ണുത",
+      "hi": "अन्य आस्थाओं के प्रति सहिष्णुता",
+      "ur": "دیگر عقائد کے ساتھ رواداری"
+    },
+    "quranRefs": [
+      "2:256"
+    ]
+  },
+  {
+    "slug": "islam-and-christianity",
+    "part": "qa",
+    "title": {
+      "en": "Islam and Christianity",
+      "ml": "ഇസ്‌ലാമും ക്രിസ്തുമതവും",
+      "hi": "इस्लाम और ईसाइयत",
+      "ur": "اسلام اور عیسائیت"
+    }
+  },
+  {
+    "slug": "jesus",
+    "part": "qa",
+    "title": {
+      "en": "Jesus",
+      "ml": "യേശു",
+      "hi": "ईसा (यीशु)",
+      "ur": "حضرت عیسیٰ"
+    }
+  },
+  {
+    "slug": "jihad",
+    "part": "qa",
+    "title": {
+      "en": "Jihad",
+      "ml": "ജിഹാദ്",
+      "hi": "जिहाद",
+      "ur": "جہاد"
+    }
+  },
+  {
+    "slug": "was-islam-spread-by-the-sword",
+    "part": "qa",
+    "title": {
+      "en": "Was Islam spread by the sword?",
+      "ml": "ഇസ്‌ലാം വാളുകൊണ്ടാണോ പ്രചരിച്ചത്?",
+      "hi": "क्या इस्लाम तलवार से फैला?",
+      "ur": "کیا اسلام تلوار سے پھیلا؟"
+    }
+  },
+  {
+    "slug": "violence-and-terrorism",
+    "part": "qa",
+    "title": {
+      "en": "Violence and terrorism",
+      "ml": "അക്രമവും ഭീകരതയും",
+      "hi": "हिंसा और आतंकवाद",
+      "ur": "تشدد اور دہشت گردی"
+    }
+  },
+  {
+    "slug": "marriage",
+    "part": "qa",
+    "title": {
+      "en": "Marriage",
+      "ml": "വിവാഹം",
+      "hi": "विवाह",
+      "ur": "نکاح"
+    }
+  },
+  {
+    "slug": "polygamy",
+    "part": "qa",
+    "title": {
+      "en": "Polygamy",
+      "ml": "ബഹുഭാര്യത്വം",
+      "hi": "बहुविवाह",
+      "ur": "تعددِ ازدواج"
+    }
+  },
+  {
+    "slug": "human-rights",
+    "part": "qa",
+    "title": {
+      "en": "Human rights",
+      "ml": "മനുഷ്യാവകാശങ്ങൾ",
+      "hi": "मानवाधिकार",
+      "ur": "انسانی حقوق"
+    }
+  },
+  {
+    "slug": "family",
+    "part": "qa",
+    "title": {
+      "en": "Family",
+      "ml": "കുടുംബം",
+      "hi": "परिवार",
+      "ur": "خاندان"
+    }
+  },
+  {
+    "slug": "food",
+    "part": "qa",
+    "title": {
+      "en": "Food",
+      "ml": "ഭക്ഷണം",
+      "hi": "भोजन",
+      "ur": "خوراک"
+    }
+  },
+  {
+    "slug": "treaty-of-caliph-umar",
+    "part": "history",
+    "title": {
+      "en": "Treaty of Caliph Umar",
+      "ml": "ഖലീഫ ഉമറിന്റെ ഉടമ്പടി",
+      "hi": "ख़लीफ़ा उमर की संधि",
+      "ur": "خلیفہ عمرؓ کا معاہدہ"
+    }
+  },
+  {
+    "slug": "moral-system-of-islam",
+    "part": "history",
+    "title": {
+      "en": "Moral System of Islam",
+      "ml": "ഇസ്‌ലാമിന്റെ ധാർമ്മിക വ്യവസ്ഥ",
+      "hi": "इस्लाम की नैतिक व्यवस्था",
+      "ur": "اسلام کا اخلاقی نظام"
+    }
+  },
+  {
+    "slug": "the-islamic-concept-of-life-and-morality",
+    "part": "history",
+    "title": {
+      "en": "The Islamic Concept of Life and Morality",
+      "ml": "ജീവിതത്തെയും ധാർമ്മികതയെയും കുറിച്ചുള്ള ഇസ്‌ലാമിക സങ്കൽപം",
+      "hi": "जीवन और नैतिकता की इस्लामी अवधारणा",
+      "ur": "زندگی اور اخلاقیات کا اسلامی تصور"
+    }
+  },
+  {
+    "slug": "zakat-in-detail",
+    "part": "history",
+    "title": {
+      "en": "Zakat in Detail",
+      "ml": "സകാത്ത് വിശദമായി",
+      "hi": "ज़कात विस्तार से",
+      "ur": "زکوٰۃ تفصیل سے"
+    },
+    "notTranslated": [
+      "hi",
+      "ur"
+    ]
+  },
+  {
+    "slug": "bibliography",
+    "part": "back",
+    "title": {
+      "en": "Bibliography",
+      "ml": "ഗ്രന്ഥസൂചി",
+      "hi": "ग्रंथ सूची",
+      "ur": "کتابیات"
+    }
+  },
+  {
+    "slug": "notes",
+    "part": "back",
+    "title": {
+      "en": "Notes",
+      "ml": "കുറിപ്പുകൾ",
+      "hi": "नोट्स",
+      "ur": "نوٹس"
+    }
+  },
+  {
+    "slug": "righteousness-defined-quran",
+    "part": "back",
+    "title": {
+      "en": "Righteousness Defined (Quran 2:177)",
+      "ml": "നീതിനിഷ്ഠയുടെ നിർവചനം (ഖുർആൻ 2:177)",
+      "hi": "नेकी की परिभाषा (कुरआन 2:177)",
+      "ur": "نیکی کی تعریف (قرآن 2:177)"
+    },
+    "quranRefs": [
+      "2:177"
+    ]
+  }
+]

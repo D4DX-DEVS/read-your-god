@@ -1,0 +1,19 @@
+{
+  "book": { "compiler": "A. A. Manham", "year": 2023 },
+  "verseOfDay": { "arabic": "قُلْ هُوَ ٱللَّهُ أَحَدٌ", "ref": "Quran 112:1", "refRange": "Quran 112:1–4" },
+  "featured": ["who-is-god", "pure-monotheism", "allah-a-different-god", "the-five-pillars"],
+  "homeQuestions": [
+    "was-islam-spread-by-the-sword",
+    "women-in-islam",
+    "jihad",
+    "violence-and-terrorism",
+    "islam-and-christianity",
+    "polygamy",
+    "human-rights",
+    "food"
+  ],
+  "sources": ["whyislam.org", "aboutislam.net", "yaqeeninstitute.org", "gainpeace.com", "islamonline.net"],
+  "credit": "Courtesy: aboutislam.net (slightly modified)",
+  "links": { "googlePlay": "", "appStore": "", "whatsapp": "", "email": "" },
+  "pdf": { "en": "", "ml": "", "hi": "", "ur": "" }
+}

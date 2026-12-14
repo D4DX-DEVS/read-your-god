@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  --color-plum: #4a2f47;
+  --color-plum-deep: #33202f;
+  --color-night: #241724;
+  --color-mauve: #6b3f5e;
+  --color-rose: #d9a58f;
+  --color-clay: #e3b7a3;
+  --color-rust: #8f4f3c;
+  --color-brown: #5a2e22;
+  --color-ink: #2a1c2a;
+  --color-muted: #6b5868;
+  --color-faint: #a8929c;
+  --color-blush: #fbf6f4;
+  --color-paper: #fffbf8;
+  --color-canvas: #eadfdc;
+  --color-mist: #f3e8e6;
+  --color-line: #e8dad6;
+  --color-field: #dccbc8;
+  --color-cream: #fbefe8;
+  --color-peach: #f8e6de;
+  --color-sand: #e8cfc4;
+  --color-sage: #dde8cf;
+  --color-whatsapp: #1f8f5f;
+}
+
+@theme inline {
+  --font-serif: var(--font-fraunces), serif;
+  --font-arabic: var(--font-amiri), serif;
+  --font-en: var(--font-dm-sans), sans-serif;
+  --font-ml: var(--font-malayalam), sans-serif;
+  --font-hi: var(--font-devanagari), sans-serif;
+  --font-ur: var(--font-urdu), serif;
+  --font-head: var(--head);
+}
+
+/* Per-language type: UI font, heading font, reading line height, heading sizes. */
+html {
+  --fs: 20px;
+}
+html[lang="en"] {
+  --ui: var(--font-dm-sans), sans-serif;
+  --head: var(--font-fraunces), serif;
+  --lh: 1.85;
+  --hero: 40px;
+  --h1: 32px;
+}
+html[lang="ml"],
+html[lang="hi"] {
+  --lh: 2.05;
+  --hero: 36px;
+  --h1: 28px;
+}
+html[lang="ml"] {
+  --ui: var(--font-malayalam), sans-serif;
+  --head: var(--ui);
+}
+html[lang="hi"] {
+  --ui: var(--font-devanagari), sans-serif;
+  --head: var(--ui);
+}
+html[lang="ur"] {
+  --ui: var(--font-urdu), serif;
+  --head: var(--ui);
+  --lh: 2.5;
+  --hero: 34px;
+  --h1: 28px;
+}
+
+body {
+  font-family: var(--ui);
+}
+
+button,
+a {
+  cursor: pointer;
+}
+
+@utility wrap {
+  width: max(75%, min(100%, 900px));
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding-inline: 32px;
+  @media (width < 640px) {
+    padding-inline: 16px;
+  }
+}
+
+@utility reading {
+  font-size: var(--fs);
+  line-height: var(--lh);
+}
+
+@utility lift {
+  transition: transform 0.2s;
+  &:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@utility spine {
+  transition: transform 0.2s;
+  &:hover {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes bookfloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@utility floaty {
+  animation: bookfloat 6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Stacked page edges of the book frame, mirrored for right-to-left. */
+@utility page-edge {
+  box-shadow:
+    1px 1px 0 #fffbf8, 2px 2px 0 #d9ccc6, 3px 3px 0 #fffbf8, 4px 4px 0 #d9ccc6, 5px 5px 0 #fffbf8,
+    6px 6px 0 #d9ccc6, 7px 7px 0 #fffbf8, 8px 8px 0 #4a2f47, 9px 9px 0 #4a2f47, 10px 10px 0 #33202f,
+    11px 11px 0 #33202f, 24px 34px 40px rgba(36, 23, 36, 0.3);
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    box-shadow:
+      -1px 1px 0 #fffbf8, -2px 2px 0 #d9ccc6, -3px 3px 0 #fffbf8, -4px 4px 0 #d9ccc6, -5px 5px 0 #fffbf8,
+      -6px 6px 0 #d9ccc6, -7px 7px 0 #fffbf8, -8px 8px 0 #4a2f47, -9px 9px 0 #4a2f47, -10px 10px 0 #33202f,
+      -11px 11px 0 #33202f, -24px 34px 40px rgba(36, 23, 36, 0.3);
+  }
+}
+
+/* Open-book spread: page edges on both sides. */
+@utility page-edge-both {
+  box-shadow:
+    -1px 1px 0 #fffbf8, 1px 1px 0 #fffbf8, -2px 2px 0 #d9ccc6, 2px 2px 0 #d9ccc6, -3px 3px 0 #fffbf8,
+    3px 3px 0 #fffbf8, -4px 4px 0 #d9ccc6, 4px 4px 0 #d9ccc6, -5px 5px 0 #fffbf8, 5px 5px 0 #fffbf8,
+    -6px 6px 0 #d9ccc6, 6px 6px 0 #d9ccc6, -8px 8px 0 #4a2f47, 8px 8px 0 #4a2f47, -10px 10px 0 #33202f,
+    10px 10px 0 #33202f, 0 34px 44px rgba(36, 23, 36, 0.32);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
