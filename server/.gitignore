@@ -1,2 +1,4 @@
 data.db*
 node_modules/
+dev.db*
+server.log
