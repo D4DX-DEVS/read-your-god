@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'book_sync.dart';
 import 'config.dart';
-import 'data.dart';
 import 'reader.dart';
 import 'screens.dart';
 import 'state.dart';
@@ -10,7 +10,7 @@ import 'widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await loadBook();
+  await loadLatestBook();
   runApp(ReadYourGodApp(await AppState.load()));
 }
 

@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { BookFrame, PageHead } from '@/components/book-frame';
 import { ChapterCard, VerseOfDay } from '@/components/cards';
 import { Icon } from '@/components/icons';
-import { chapterHref, chapters, site, viewChapter } from '@/lib/content';
+import { getBook } from '@/lib/book';
+import { chapterHref, site } from '@/lib/content';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
 
 export const generateMetadata = titleFrom('quran');
@@ -10,6 +11,7 @@ export const generateMetadata = titleFrom('quran');
 export default async function QuranPage({ params }: PageProps<'/[lang]/quran'>) {
   const lang = await langOf(params);
   const s = getStrings(lang);
+  const { chapters, viewChapter } = await getBook();
 
   return (
     <BookFrame>

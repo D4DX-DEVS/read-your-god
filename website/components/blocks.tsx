@@ -1,6 +1,15 @@
 import type { Block } from '@/lib/content';
 
-/** Renders chapter text blocks (paragraph, Quran verse, hadith, quote). */
+/** "www.example.org" -> "example.org"; the address itself if it cannot be parsed. */
+function hostOf(href: string) {
+  try {
+    return new URL(href).host.replace(/^www\./, '');
+  } catch {
+    return href;
+  }
+}
+
+/** Renders chapter text blocks (paragraph, heading, list item, Quran verse, hadith, quote, credit). */
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return blocks.map((b, i) => {
     switch (b.type) {
@@ -15,12 +24,37 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             )}
           </p>
         );
+      case 'h':
+        return (
+          <h2 key={i} className="m-0 font-head text-[calc(var(--fs)*1.15)] leading-[1.5] font-bold text-plum">
+            {b.text}
+          </h2>
+        );
+      case 'li':
+        return (
+          <p key={i} className="reading border-s-2 border-line ps-4">
+            {b.text}
+            {b.href && (
+              <a href={b.href} dir="ltr" rel="noopener noreferrer" target="_blank" className="mx-2 text-[15px] font-bold text-rust underline">
+                {hostOf(b.href)}
+              </a>
+            )}
+          </p>
+        );
+      case 'credit':
+        return (
+          <p key={i} className="m-0 text-sm text-muted">
+            {b.text}
+          </p>
+        );
       case 'verse':
         return (
           <div key={i} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-cream px-7 py-6">
-            <div dir="rtl" lang="ar" className="text-center font-arabic text-[28px] leading-[1.9]">
-              {b.arabic}
-            </div>
+            {b.arabic && (
+              <div dir="rtl" lang="ar" className="text-center font-arabic text-[28px] leading-[1.9]">
+                {b.arabic}
+              </div>
+            )}
             <div className="text-[length:var(--fs)] leading-[1.8] text-muted">{b.translation}</div>
             <div dir="ltr" className="text-[13px] font-bold text-rust">
               {b.ref}

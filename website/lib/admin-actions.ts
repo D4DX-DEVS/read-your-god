@@ -1,8 +1,11 @@
 'use server';
 
-import { refresh } from 'next/cache';
+import { refresh, updateTag } from 'next/cache';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { ADMIN_COOKIE, ADMIN_PATH, adminFetch, getToken } from './admin';
+import { BOOK_TAG, type BookBlock } from './book';
+import { hasLang } from './langs';
 
 export type LoginState = { error: string } | null;
 
@@ -44,4 +47,40 @@ export async function markHandled(id: number): Promise<void> {
     // The page re-renders below and shows the backend as unreachable.
   }
   refresh();
+}
+
+export type SaveResult = { ok: true } | { ok: false; error: string };
+
+/** Saves one chapter's title and text in one language, then expires the site's cached copy of the book. */
+export async function saveChapter(id: number, lang: string, input: { title: string; blocks: BookBlock[] }): Promise<SaveResult> {
+  const token = await getToken();
+  if (!token) return { ok: false, error: 'You are signed out. Reload the page and sign in again.' };
+  if (!Number.isInteger(id) || !hasLang(lang)) return { ok: false, error: 'Unknown chapter or language.' };
+  try {
+    const res = await adminFetch(token, `/admin/book/${lang}/${id}`, { method: 'PUT', body: JSON.stringify(input) });
+    if (res.ok) {
+      updateTag(BOOK_TAG);
+      return { ok: true };
+    }
+    if (res.status === 401) return { ok: false, error: 'Your session is no longer valid. Reload the page and sign in again.' };
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    return { ok: false, error: body?.error ?? `The backend answered with status ${res.status}.` };
+  } catch {
+    return { ok: false, error: 'Cannot reach the backend.' };
+  }
+}
+
+/** Removes a chapter: in English that removes it from every language, otherwise only that translation. */
+export async function removeChapter(id: number, lang: string): Promise<void> {
+  const token = await getToken();
+  let removed = false;
+  if (token && Number.isInteger(id) && hasLang(lang)) {
+    try {
+      removed = (await adminFetch(token, `/admin/book/${lang}/${id}`, { method: 'DELETE' })).ok;
+    } catch {
+      // Reported on the list page below.
+    }
+  }
+  if (removed) updateTag(BOOK_TAG);
+  redirect(removed ? '/admin/book' : '/admin/book?failed=1');
 }

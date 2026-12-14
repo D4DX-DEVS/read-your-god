@@ -23,6 +23,16 @@ export function adminFetch(token: string, path: string, init?: RequestInit): Pro
   return fetch(`${base}${path}`, { ...init, cache: 'no-store', headers: { Authorization: `Bearer ${token}` } });
 }
 
+/** Whether the backend accepts this token. An unknown kind returns an empty list, so the call is cheap. */
+export async function checkToken(token: string): Promise<'ok' | 'unauthorized' | 'unreachable'> {
+  try {
+    const { status } = await adminFetch(token, '/admin/submissions?kind=none');
+    return status === 200 ? 'ok' : status === 401 ? 'unauthorized' : 'unreachable';
+  } catch {
+    return 'unreachable';
+  }
+}
+
 export type ListResult = { ok: true; rows: Submission[] } | { ok: false; reason: 'unauthorized' | 'unreachable' };
 
 /** Newest 1000 submissions of every kind (the backend's own cap). */

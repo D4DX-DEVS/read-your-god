@@ -6,16 +6,18 @@ import { Blocks } from '@/components/blocks';
 import { BookFrame } from '@/components/book-frame';
 import { ChapterTools, Feedback, ShareCard } from '@/components/chapter-tools';
 import { Art, Icon } from '@/components/icons';
-import { PART_LABEL, chapterBody, chapterHref, chapterIndex, chapters, getChapter, site, viewChapter } from '@/lib/content';
+import { getBook, getChapterBody } from '@/lib/book';
+import { PART_LABEL, chapterBody, chapterHref, site } from '@/lib/content';
 import { getStrings, langOf } from '@/lib/i18n';
 import { hasLang } from '@/lib/langs';
 
-export function generateStaticParams() {
-  return chapters.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getBook()).chapters.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
+  const { getChapter, viewChapter } = await getBook();
   const ch = getChapter(slug);
   return ch && hasLang(lang) ? { title: viewChapter(ch, lang).title } : {};
 }
@@ -52,12 +54,13 @@ function ChapterSkeleton() {
 async function Chapter({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const lang = await langOf(params);
   const { slug } = await params;
+  const { chapters, chapterIndex, getChapter, viewChapter } = await getBook();
   const ch = getChapter(slug);
   if (!ch) notFound();
 
   const s = getStrings(lang);
   const c = viewChapter(ch, lang);
-  const body = chapterBody(ch, lang, s);
+  const body = chapterBody(await getChapterBody(slug, lang), s);
   const i = chapterIndex(slug);
   const prev = chapters[i - 1];
   const next = chapters[i + 1];

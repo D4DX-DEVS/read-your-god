@@ -55,6 +55,9 @@ async function Inbox({ searchParams }: Pick<PageProps<'/admin'>, 'searchParams'>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="m-0 font-head text-[length:var(--h1)] font-bold text-plum">Inbox</h1>
         <div className="flex items-center gap-3">
+          <Link href="/admin/book" className={pill(false)}>
+            Book
+          </Link>
           <a href={`/admin/export${kind ? `?kind=${kind}` : ''}`} className={pill(false)}>
             Download CSV
           </a>

@@ -2,13 +2,15 @@ import Link from 'next/link';
 import { BookFrame } from '@/components/book-frame';
 import { ChapterCard, LanguageCards, VerseOfDay } from '@/components/cards';
 import { Art, Icon, type IconName } from '@/components/icons';
-import { chapterHref, questionHref, site, viewSlugs } from '@/lib/content';
+import { getBook } from '@/lib/book';
+import { chapterHref, questionHref, site } from '@/lib/content';
 import { getStrings, langOf } from '@/lib/i18n';
 import type { Lang } from '@/lib/langs';
 
 export default async function HomePage({ params }: PageProps<'/[lang]'>) {
   const lang = await langOf(params);
   const s = getStrings(lang);
+  const { viewSlugs } = await getBook();
   const features: { t: string; icon: IconName }[] = [
     { t: s.listen, icon: 'headphones' },
     { t: s.offline, icon: 'offline' },

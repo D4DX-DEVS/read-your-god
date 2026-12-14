@@ -719,8 +719,13 @@ class Chapter {
   List<Block> blocksFor(int ci) => tr[ci] ?? blocks;
 }
 
-/// The booklet text (English only for now). Filled by [loadBook] at start-up.
+/// The booklet text. Filled at start-up by [loadBook] (the copy bundled with the app) or by
+/// loadLatestBook in book_sync.dart (the backend's copy, which staff edit in the admin panel).
 List<Chapter> book = const [];
+
+/// The id of each chapter in [book], same order. Ids stay the same when staff rename or remove chapters,
+/// so saved bookmarks can follow a chapter to its new position. In the bundled files an id is the position.
+List<int> bookIds = const [];
 
 /// Translated chapter titles by content-language index, filled from the translation files.
 final Map<int, Map<String, String>> trTitles = {1: {}, 2: {}, 3: {}};
@@ -729,8 +734,11 @@ final Map<int, Map<String, String>> trTitles = {1: {}, 2: {}, 3: {}};
 /// Titles without a known translation repeat the English title.
 List<List<String>> chapters = const [];
 
-/// Index of the chapter with this English title (-1 if absent).
-int chIndex(String title) => chapters.indexWhere((c) => c[1] == title);
+/// Bundled chapter ids by English title, so [chIndex] still finds a chapter that staff renamed.
+final Map<String, int> _bundledIds = {};
+
+/// Index of the chapter that has this English title in the bundled book (-1 if it was removed).
+int chIndex(String title) => bookIds.indexOf(_bundledIds[title] ?? -1);
 
 /// After Arabic-script letters, digits become Arabic numbers and a hyphen between them splits
 /// the run, so "112:1-4" would show reversed. An LTR isolate keeps numeric ranges intact.
@@ -741,39 +749,73 @@ String _isolateNumbers(String x) => RegExp(r'[\u0600-\u06FF]').hasMatch(x)
       )
     : x;
 
+/// Loads the book bundled with the app: assets/content/en.json (built by tool/build_content.py)
+/// and one file per translation (built by tool/build_tr.py).
 Future<void> loadBook([AssetBundle? bundle]) async {
-  final raw = await (bundle ?? rootBundle).loadString('assets/content/en.json');
-  final tr = {for (final c in _protoChapters) c[1]: c};
-  book = [
-    for (final j in jsonDecode(raw) as List)
-      Chapter(j['part'] as String, j['title'] as String, j['words'] as int, [
-        for (final b in j['blocks'] as List)
-          Block(
-            b['t'] as String,
-            b['x'] as String,
-            (b['r'] ?? '') as String,
-            (b['u'] ?? '') as String,
-          ),
-      ]),
+  useBook({
+    for (final l in langs)
+      l.code: jsonDecode(
+        await (bundle ?? rootBundle).loadString(
+          'assets/content/${l.code}.json',
+        ),
+      ),
+  });
+  _bundledIds
+    ..clear()
+    ..addAll({for (var i = 0; i < book.length; i++) book[i].title: i});
+}
+
+/// Builds [book], [bookIds], [trTitles] and [chapters] from one document per language code.
+/// English is the chapter list: [{part, title, blocks, id?, words?}]. A translation is
+/// [{id (or i in the bundled files), title, blocks}], matched to English by chapter id.
+/// Throws on a malformed or empty document and then leaves the current book untouched.
+void useBook(Map<String, dynamic> docs) {
+  final en = docs['en'] as List;
+  if (en.isEmpty) throw const FormatException('empty book');
+  final ids = [for (var i = 0; i < en.length; i++) (en[i]['id'] ?? i) as int];
+  final next = [
+    for (final j in en)
+      Chapter(
+        j['part'] as String,
+        j['title'] as String,
+        j['words'] as int? ??
+            (j['blocks'] as List).fold<int>(
+              0,
+              (n, b) => n + RegExp(r'\S+').allMatches(b['x'] as String).length,
+            ),
+        [
+          for (final b in j['blocks'] as List)
+            Block(
+              b['t'] as String,
+              b['x'] as String,
+              (b['r'] ?? '') as String,
+              (b['u'] ?? '') as String,
+            ),
+        ],
+      ),
   ];
-  // Translations: assets/content/<lang>.json = [{i: chapter index, title, blocks}], built by tool/build_tr.py.
-  for (final e in const {1: 'ml', 2: 'hi', 3: 'ur'}.entries) {
-    final raw = await (bundle ?? rootBundle).loadString(
-      'assets/content/${e.value}.json',
-    );
-    for (final j in jsonDecode(raw) as List) {
-      final c = book[j['i'] as int];
-      c.tr[e.key] = [
+  final titles = <int, Map<String, String>>{1: {}, 2: {}, 3: {}};
+  for (var k = 1; k < langs.length; k++) {
+    for (final j in (docs[langs[k].code] ?? const []) as List) {
+      final at = ids.indexOf((j['id'] ?? j['i']) as int);
+      if (at < 0) continue; // translation of a chapter English no longer has
+      next[at].tr[k] = [
         for (final b in j['blocks'] as List)
           Block(
             b['t'] as String,
-            e.key == 3 ? _isolateNumbers(b['x'] as String) : b['x'] as String,
+            k == 3 ? _isolateNumbers(b['x'] as String) : b['x'] as String,
             (b['r'] ?? '') as String,
           ),
       ];
-      trTitles[e.key]![c.title] = j['title'] as String;
+      titles[k]![next[at].title] = j['title'] as String;
     }
   }
+  final tr = {for (final c in _protoChapters) c[1]: c};
+  book = next;
+  bookIds = ids;
+  trTitles
+    ..clear()
+    ..addAll(titles);
   chapters = [
     for (final c in book)
       [

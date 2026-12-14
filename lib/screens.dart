@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -476,7 +478,8 @@ Widget homeScreen(AppState a) {
                 ),
                 pill(
                   a.started ? a.s('cont') : a.s('start'),
-                  () => a.goCh(a.started ? a.ch : chIndex('Who is God?')),
+                  () =>
+                      a.goCh(a.started ? a.ch : max(0, chIndex('Who is God?'))),
                   bg: rose,
                   fg: const Color(0xFF2A1C2A),
                   bw: 0,
@@ -1735,15 +1738,16 @@ Widget aboutScreen(AppState a) =>
           a.s('bibliography'),
           chIndex('Bibliography'),
         ),
-        (Icons.link, a.s('sources'), -1),
+        (Icons.link, a.s('sources'), null),
       ])
-        tile(
-          a,
-          onTap: () => r.$3 < 0 ? a.go('sources') : a.goCh(r.$3),
-          leading: _iconBubble(a, r.$1),
-          title: _title(a, r.$2, size: 16),
-          trailing: chev(a, Icons.chevron_right, color: a.t.muted),
-        ),
+        if (r.$3 != -1) // -1: staff removed that chapter from the book
+          tile(
+            a,
+            onTap: () => r.$3 == null ? a.go('sources') : a.goCh(r.$3!),
+            leading: _iconBubble(a, r.$1),
+            title: _title(a, r.$2, size: 16),
+            trailing: chev(a, Icons.chevron_right, color: a.t.muted),
+          ),
     ]);
 
 Widget sourcesScreen(AppState a) => dirw(

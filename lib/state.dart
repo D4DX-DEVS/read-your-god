@@ -140,23 +140,19 @@ class Annot {
     'b': body,
   };
 
-  static Annot? fromJson(Object? m) {
+  /// [chapterAt] turns the saved chapter position into today's (null if that chapter is gone).
+  static Annot? fromJson(Object? m, int? Function(Object?) chapterAt) {
     if (m is! Map) return null;
     final id = m['id'],
         k = m['k'],
-        ch = m['ch'],
+        ch = chapterAt(m['ch']),
         p = m['p'],
         st = m['s'],
         e = m['e'],
         c = m['c'],
         t = m['t'],
         b = m['b'];
-    if (id is! int ||
-        (k != 'h' && k != 'n') ||
-        ch is! int ||
-        ch < 0 ||
-        ch >= chapters.length)
-      return null;
+    if (id is! int || (k != 'h' && k != 'n') || ch == null) return null;
     if (p is! int ||
         st is! int ||
         e is! int ||
@@ -468,6 +464,7 @@ class AppState extends ChangeNotifier {
     'dl': dl,
     'dla': dla,
     'ch': ch,
+    'ids': bookIds,
     'started': started,
     'chosen': langChosen || screen != 'lang',
   };
@@ -508,21 +505,31 @@ class AppState extends ChangeNotifier {
       a.theme = palettes.containsKey(m['theme'])
           ? m['theme'] as String
           : a.theme;
-      a.ch = inRange(m['ch'], 0, chapters.length - 1, 0);
+      // Chapters are saved by position, with the chapter ids of that moment in 'ids'. If the book
+      // changed since (staff removed a chapter), each position moves to where that chapter is now;
+      // positions of removed chapters drop out.
+      final ids = m['ids'];
+      int? chapterAt(Object? v) {
+        if (v is! int || v < 0) return null;
+        if (ids is! List) return v < chapters.length ? v : null;
+        final at = v < ids.length ? bookIds.indexOf(ids[v] as int) : -1;
+        return at < 0 ? null : at;
+      }
+
+      a.ch = chapterAt(m['ch']) ?? 0;
       a.started = m['started'] == true;
       if (m['marks'] is List) {
-        a.marks = [
-          for (final i in m['marks'] as List)
-            if (i is int && i >= 0 && i < chapters.length) i,
-        ];
+        a.marks = [for (final i in m['marks'] as List) ?chapterAt(i)];
       }
       if (m['annots'] is List) {
-        a.annots = [for (final x in m['annots'] as List) ?Annot.fromJson(x)];
+        a.annots = [
+          for (final x in m['annots'] as List) ?Annot.fromJson(x, chapterAt),
+        ];
       }
       if (m['progress'] is Map) {
         for (final e in (m['progress'] as Map).entries) {
-          final k = int.tryParse('${e.key}'), v = e.value;
-          if (k != null && k >= 0 && k < chapters.length && v is num)
+          final k = chapterAt(int.tryParse('${e.key}')), v = e.value;
+          if (k != null && v is num)
             a.progress[k] = v.toDouble().clamp(0.0, 1.0);
         }
       }

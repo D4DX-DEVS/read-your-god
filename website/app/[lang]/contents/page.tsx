@@ -3,7 +3,8 @@ import { Fragment } from 'react';
 import { BookFrame, PageHead } from '@/components/book-frame';
 import { ChapterRow } from '@/components/cards';
 import { Icon } from '@/components/icons';
-import { PART_LABEL, chapterHref, chapters, mainChapters, viewChapter } from '@/lib/content';
+import { getBook } from '@/lib/book';
+import { PART_LABEL, chapterHref } from '@/lib/content';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
 
 export const generateMetadata = titleFrom('contents');
@@ -21,6 +22,7 @@ const SPINE_HEIGHTS = [250, 280, 230, 300, 260, 290, 240, 270, 310, 250, 285, 23
 export default async function ContentsPage({ params }: PageProps<'/[lang]/contents'>) {
   const lang = await langOf(params);
   const s = getStrings(lang);
+  const { chapters, mainChapters, viewChapter } = await getBook();
   const others = chapters.filter((c) => c.part !== 'main');
 
   return (
