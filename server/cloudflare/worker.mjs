@@ -1,4 +1,4 @@
-// Cloudflare Worker + D1 version of ../server.mjs (same API). Secret: ADMIN_TOKEN. Binding: DB (D1).
+// Cloudflare Worker + D1 version of ../server.mjs (same API). Secrets: ADMIN_TOKEN, WEBSITE_SECRET (optional). Binding: DB (D1).
 const SCHEMA = {
   ask: { name: [1, 120], language: [0, 8], question: [1, 4000], contact: [0, 200], chapter: [0, 4], uiLang: [0, 8] },
   report: { comment: [1, 4000], chapter: [0, 4], uiLang: [0, 8] },
@@ -53,7 +53,9 @@ export default {
     if (!m) return json({ error: 'not found' }, 404);
     if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
 
-    const ip = await sha(req.headers.get('cf-connecting-ip') || 'unknown'); // hashed: no raw IPs stored
+    // The website posts forms for its visitors. When it proves itself with WEBSITE_SECRET, rate-limit the visitor IP it forwards, not its own.
+    const fromWebsite = env.WEBSITE_SECRET && req.headers.get('x-website-secret') === env.WEBSITE_SECRET;
+    const ip = await sha((fromWebsite && req.headers.get('x-client-ip')) || req.headers.get('cf-connecting-ip') || 'unknown'); // hashed: no raw IPs stored
     const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM hits WHERE ip=? AND at > datetime('now','-1 hour')").bind(ip).first();
     if (n >= LIMIT) return json({ error: 'too many requests' }, 429);
 

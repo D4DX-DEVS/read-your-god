@@ -12,7 +12,11 @@ const SCHEMA = {
 const MAX_BODY = 20_000;
 const LIMIT = 10; // submissions per IP per hour
 
-export function createServer({ dbPath = process.env.DB_PATH || 'data.db', adminToken = process.env.ADMIN_TOKEN || '' } = {}) {
+export function createServer({
+  dbPath = process.env.DB_PATH || 'data.db',
+  adminToken = process.env.ADMIN_TOKEN || '',
+  websiteSecret = process.env.WEBSITE_SECRET || '',
+} = {}) {
   const db = new DatabaseSync(dbPath);
   db.exec(`CREATE TABLE IF NOT EXISTS submissions(
     id INTEGER PRIMARY KEY, kind TEXT NOT NULL, data TEXT NOT NULL,
@@ -46,7 +50,9 @@ export function createServer({ dbPath = process.env.DB_PATH || 'data.db', adminT
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
-    const ip = req.socket.remoteAddress; // shortcut: behind a proxy this is the proxy's IP, read X-Forwarded-For once deployed
+    // The website posts forms for its visitors. When it proves itself with WEBSITE_SECRET, rate-limit the visitor IP it forwards, not its own.
+    const fromWebsite = websiteSecret && req.headers['x-website-secret'] === websiteSecret;
+    const ip = (fromWebsite && req.headers['x-client-ip']) || req.socket.remoteAddress; // shortcut: behind a proxy this is the proxy's IP, read X-Forwarded-For once deployed
 
     if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true });
 

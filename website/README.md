@@ -49,4 +49,6 @@ A chapter `body` is a list of blocks per language:
 
 Chapters without a `body` show the design's placeholder text. Languages listed in `notTranslated` show the English text with a notice.
 
-The contact and printed-copy forms post to a server action (`lib/actions.ts`) that only logs on the server until the admin inbox exists.
+The contact and printed-copy forms post to a server action (`lib/actions.ts`) that forwards them to the backend at `API_BASE` (`/v1/ask` and `/v1/printed`), where they show up in the admin inbox. Without `API_BASE`, or if the backend is down, the visitor sees a "couldn't send" message and keeps what they typed.
+
+The backend allows 10 submissions per hour per IP. Set `WEBSITE_SECRET` (server-side env) to the same value as the backend's `WEBSITE_SECRET` so that limit applies to each visitor; without it every visitor shares this server's allowance. The visitor address is the first entry of `X-Forwarded-For`, so the site must sit behind a host or proxy that sets that header itself.

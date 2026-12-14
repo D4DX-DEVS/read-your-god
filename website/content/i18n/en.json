@@ -74,5 +74,6 @@
   "gRead": "Read",
   "stepMenu": "Open the browser menu",
   "stepAdd": "Add to home screen",
-  "sent": "Thank you. Your message has been received."
+  "sent": "Thank you. Your message has been received.",
+  "sendFailed": "Couldn't send. Check your connection and try again."
 }
