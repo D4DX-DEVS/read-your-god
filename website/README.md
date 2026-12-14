@@ -21,6 +21,14 @@ All pages live under `app/[lang]/` (`en`, `ml`, `hi`, `ur`):
 | `/[lang]/quran`, `/audio`, `/downloads`, `/search?q=` | Quran & Sunnah, Audio, Downloads, Search |
 | `/[lang]/languages`, `/about`, `/sources`, `/contact`, `/printed-copy`, `/privacy` | Info pages |
 
+## Admin inbox (`/admin`)
+
+Staff view of the submissions stored by the backend (`../server`, or its Cloudflare Worker): filter by kind and open/handled, mark as handled, download CSV. English only, not indexed, outside `app/[lang]/`.
+
+- Set `API_BASE` (server-side env, e.g. in `.env.local`) to the backend URL: `API_BASE=http://localhost:8080`.
+- Sign in with the backend's `ADMIN_TOKEN`. It is checked against the backend, then kept for 12 hours in an httpOnly cookie scoped to `/admin`; every backend call is made from the server (`lib/admin.ts`, `lib/admin-actions.ts`).
+- The backend must be started with `ADMIN_TOKEN` set, otherwise its `/admin` API rejects every token.
+
 ## Content (local JSON)
 
 | File | What it holds |
