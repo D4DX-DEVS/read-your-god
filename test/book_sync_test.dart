@@ -79,7 +79,7 @@ void main() {
 
   test('without a backend the bundled book is used', () async {
     await loadLatestBook(baseUrl: '', dir: dir);
-    expect(book.length, 52);
+    expect(book.length, 51);
     expect(dir.listSync(), isEmpty);
   });
 
@@ -148,17 +148,17 @@ void main() {
     () async {
       backend.versions = {};
       await launch();
-      expect(book.length, 52);
+      expect(book.length, 51);
 
       backend.versions = {'en': 1};
       backend.docs = {'en': []}; // every chapter removed
       await launch();
-      expect(book.length, 52);
+      expect(book.length, 51);
 
       File('${dir.path}/book.json').writeAsStringSync('{not json');
       backend.online = false;
       await launch();
-      expect(book.length, 52);
+      expect(book.length, 51);
     },
   );
 
@@ -175,7 +175,7 @@ void main() {
         dir: dir,
         wait: const Duration(milliseconds: 50),
       );
-      expect(book.length, 52); // opened with the bundled book
+      expect(book.length, 51); // opened with the bundled book
       await Future<void>.delayed(
         const Duration(milliseconds: 1500),
       ); // download finishes in the background

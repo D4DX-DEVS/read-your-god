@@ -267,6 +267,8 @@ for c in out:
             r = re.sub(r'(\d+):\s*0*(\d)', r'\1:\2', r)
             b['r'] = r
 
+# The booklet's blank Notes page stays in CHAPTERS (it bounds the Bibliography's text) but is not part of the book.
+out = [c for c in out if c['title'] != 'Notes']
 json.dump(out, open('assets/content/en.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 for k, c in enumerate(out):
     kinds = {}

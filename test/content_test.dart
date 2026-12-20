@@ -20,10 +20,9 @@ void main() {
   });
 
   test(
-    'every chapter has text (except the Notes page) and sane reading time',
+    'every chapter has text and sane reading time',
     () {
       for (final c in book) {
-        if (c.title == 'Notes') continue;
         expect(c.blocks, isNotEmpty, reason: c.title);
         expect(c.words, greaterThan(15), reason: c.title);
         expect(c.minutes, inInclusiveRange(1, 20), reason: c.title);
@@ -95,8 +94,8 @@ void main() {
     }
   });
 
-  // Reference lists and the empty Notes page stay English.
-  const kUntranslated = {'Bibliography', 'Notes'};
+  // The reference list stays English.
+  const kUntranslated = {'Bibliography'};
   group('Translation drafts (Malayalam, Hindi, Urdu)', () {
     final scripts = {
       1: RegExp(r'[\u0D00-\u0D7F]'),

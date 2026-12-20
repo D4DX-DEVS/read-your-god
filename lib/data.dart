@@ -692,7 +692,6 @@ const List<List<String>> _protoChapters = [
     "زکوٰۃ تفصیل سے",
   ],
   ['pBack', "Bibliography", "ഗ്രന്ഥസൂചി", "ग्रंथ सूची", "کتابیات"],
-  ['pBack', "Notes", "കുറിപ്പുകൾ", "नोट्स", "نوٹس"],
   [
     'pBack',
     "Righteousness Defined (Quran 2:177)",
