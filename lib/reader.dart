@@ -271,8 +271,9 @@ class _ReaderViewState extends State<ReaderView> {
           if (RegExp(
             r'^read more on:?$',
             caseSensitive: false,
-          ).hasMatch(b.x.trim()))
+          ).hasMatch(b.x.trim())) {
             break;
+          }
           if (_url.hasMatch(b.x.trim())) {
             final u = b.x.trim();
             out.add(
@@ -337,7 +338,7 @@ class _ReaderViewState extends State<ReaderView> {
               onPressed: () {
                 es.hideToolbar();
                 _noteDialog(initial: '').then((body) {
-                  if (body != null)
+                  if (body != null) {
                     a.addAnnot(
                       kind: 'n',
                       para: para,
@@ -347,6 +348,7 @@ class _ReaderViewState extends State<ReaderView> {
                       text: chosen,
                       body: body,
                     );
+                  }
                 });
               },
             ),

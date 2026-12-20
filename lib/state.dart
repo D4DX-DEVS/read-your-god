@@ -161,8 +161,9 @@ class Annot {
         c is! int ||
         c < 0 ||
         c >= hlColors.length ||
-        t is! String)
+        t is! String) {
       return null;
+    }
     return Annot(
       id: id,
       kind: k as String,
@@ -295,8 +296,9 @@ class AppState extends ChangeNotifier {
   void goCh(int i) => update(() {
     ch = i;
     started = true;
-    if (stack.last == 'reader')
+    if (stack.last == 'reader') {
       return; // prev/next replace rather than stack up
+    }
     stack = [...stack, 'reader'];
   });
 
@@ -529,8 +531,9 @@ class AppState extends ChangeNotifier {
       if (m['progress'] is Map) {
         for (final e in (m['progress'] as Map).entries) {
           final k = chapterAt(int.tryParse('${e.key}')), v = e.value;
-          if (k != null && v is num)
+          if (k != null && v is num) {
             a.progress[k] = v.toDouble().clamp(0.0, 1.0);
+          }
         }
       }
       if (m['recents'] is List) {

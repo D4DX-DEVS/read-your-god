@@ -787,13 +787,14 @@ class _SearchViewState extends State<SearchView> {
   Widget snippet(AppState a, String snip, String q) {
     final base = fnt('DM Sans', size: 13, c: a.t.muted, h: 1.5);
     final at = snip.toLowerCase().indexOf(q);
-    if (at < 0)
+    if (at < 0) {
       return Text(
         snip,
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
         style: base,
       );
+    }
     return Text.rich(
       TextSpan(
         style: base,
@@ -1989,8 +1990,9 @@ class _FormScreenState extends State<FormScreen> {
                   if (f.$3 && t.isEmpty) return a.s('required');
                   if (f.$4 == TextInputType.number &&
                       t.isNotEmpty &&
-                      (int.tryParse(t) == null || int.parse(t) < 1))
+                      (int.tryParse(t) == null || int.parse(t) < 1)) {
                     return a.s('required');
+                  }
                   return null;
                 },
               ),
@@ -2086,9 +2088,7 @@ Widget audioScreen(AppState a) {
       ],
     ),
   );
-  final remaining = a.sleepEnd == null
-      ? null
-      : a.sleepEnd!.difference(DateTime.now());
+  final remaining = a.sleepEnd?.difference(DateTime.now());
   return ListView(
     padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
     children: [

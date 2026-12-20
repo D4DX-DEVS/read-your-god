@@ -102,30 +102,34 @@ Widget pill(
   FontWeight w = FontWeight.w700,
   EdgeInsetsGeometry pad = const EdgeInsets.symmetric(horizontal: 16),
   Widget? icon,
-}) => box(
-  onTap: onTap,
-  bg: bg,
-  border: border,
-  bw: bw,
-  radius: radius,
-  minH: minH,
-  pad: pad,
-  align: Alignment.center,
-  child: Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: 8,
-    children: [
-      ?icon,
-      Flexible(
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: fnt(font, size: size, w: w, c: fg),
+}) {
+  final button = box(
+    onTap: onTap,
+    bg: bg,
+    border: border,
+    bw: bw,
+    radius: radius,
+    minH: minH,
+    pad: pad,
+    align: Alignment.center,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        ?icon,
+        Flexible(
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: fnt(font, size: size, w: w, c: fg),
+          ),
         ),
-      ),
-    ],
-  ),
-);
+      ],
+    ),
+  );
+  // No action (first or last chapter): draw it dimmed so it does not look tappable.
+  return onTap == null ? Opacity(opacity: 0.4, child: button) : button;
+}
 
 /// 48dp icon button.
 Widget iconBtn(
