@@ -6,10 +6,12 @@ import 'package:share_plus/share_plus.dart';
 import 'backend.dart';
 import 'config.dart';
 import 'data.dart';
+import 'flip.dart';
+import 'pages.dart';
 import 'state.dart';
 import 'widgets.dart';
 
-const _pad = EdgeInsets.fromLTRB(20, 8, 20, 24);
+const _pad = EdgeInsets.fromLTRB(0, 8, 0, 24);
 
 Widget _list(List<Widget> children, {EdgeInsets pad = _pad, double gap = 12}) =>
     ListView.separated(
@@ -40,7 +42,8 @@ Future<void> shareText(AppState a, String text) async {
   }
 }
 
-/// A list row: leading widget, title (+ optional subtitle), trailing widget.
+/// A flat list row: leading widget, title (+ optional subtitle), trailing widget.
+/// Rows sit in a [group] separated by hairlines rather than each in its own card.
 Widget tile(
   AppState a, {
   Widget? leading,
@@ -53,13 +56,13 @@ Widget tile(
   Color? bg,
 }) => box(
   onTap: onTap,
-  bg: bg ?? a.t.card,
-  border: a.t.line,
+  bg: bg,
+  radius: 10,
   minH: minH,
-  pad: pad ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+  pad: pad ?? const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
   align: AlignmentDirectional.centerStart,
   child: Row(
-    spacing: 14,
+    spacing: 16,
     children: [
       ?leading,
       Expanded(
@@ -94,236 +97,177 @@ Widget _sub(AppState a, String s, {String? font, TextDirection? dir}) => dirw(
   Text(s, style: fnt(font ?? a.ui.family, size: 13, c: a.t.muted, h: 1.4)),
 );
 
-Widget _iconBubble(AppState a, IconData i, {Color? bg, Color? fg}) => Container(
-  width: 40,
-  height: 40,
-  decoration: BoxDecoration(color: bg ?? a.t.chip, shape: BoxShape.circle),
-  child: Icon(i, size: 20, color: fg ?? a.t.primary),
-);
+Widget _icon(AppState a, IconData i) => Icon(i, size: 22, color: a.t.primary);
+
+Widget _chevron(AppState a) => chev(a, Icons.chevron_right, color: a.t.muted);
 
 // ------------------------------------------------------------ language picker
 Widget langScreen(AppState a) {
   final device = deviceLangCode();
-  return Container(
-    color: plum,
-    child: ListView(
-      padding: const EdgeInsets.fromLTRB(28, 40, 28, 28),
-      children: [
-        Center(child: logo(72, cross: true, dot: 6)),
-        const SizedBox(height: 12),
-        Center(
-          child: dirw(
-            a.uiDir,
-            Text(
-              a.s('appName'),
-              style: fnt(
-                a.lang == 'en' ? 'Fraunces' : a.ui.family,
-                size: 34,
-                w: FontWeight.w700,
-                c: blush,
-                ls: -0.5,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
+  return ListView(
+    padding: const EdgeInsets.only(top: 8, bottom: 8),
+    children: [
+      Center(child: BookTitle(a, color: a.t.fg, width: 230)),
+      const SizedBox(height: 10),
+      dirw(
+        a.uiDir,
         Text(
           a.s('noAds'),
           textAlign: TextAlign.center,
-          style: fnt(a.ui.family, size: 14, c: sand, h: 1.6),
+          style: fnt(a.ui.family, size: 14, c: a.t.muted, h: 1.6),
         ),
-        const SizedBox(height: 24),
-        ltr(
-          Text(
-            'Choose your language · ഭാഷ തിരഞ്ഞെടുക്കുക · अपनी भाषा चुनें · اپنی زبان منتخب کریں',
-            textAlign: TextAlign.center,
-            style: fnt(
-              'DM Sans',
-              size: 13,
-              w: FontWeight.w700,
-              c: rose,
-              h: 1.6,
-            ),
+      ),
+      const SizedBox(height: 44),
+      for (final (l, text) in [
+        (langs[0], 'Choose your language'),
+        (langs[1], 'ഭാഷ തിരഞ്ഞെടുക്കുക'),
+        (langs[2], 'अपनी भाषा चुनें'),
+        (langs[3], 'اپنی زبان منتخب کریں'),
+      ])
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          textDirection: l.rtl ? TextDirection.rtl : TextDirection.ltr,
+          style: fnt(
+            l.family,
+            size: 14,
+            w: FontWeight.w700,
+            c: a.t.fg,
+            h: l.rtl ? 2 : 1.6,
           ),
         ),
-        const SizedBox(height: 16),
-        for (final l in langs) ...[
+      const SizedBox(height: 20),
+      group(a, [
+        for (final l in langs)
           dirw(
             l.rtl ? TextDirection.rtl : TextDirection.ltr,
             box(
               onTap: () => a.chooseLang(l.code),
               label: l.native,
-              bg: Colors.white.withValues(alpha: 0.07),
-              border: blush.withValues(alpha: 0.25),
-              bw: 2,
-              radius: 16,
-              minH: 64,
-              pad: const EdgeInsets.symmetric(horizontal: 20),
+              radius: 6,
+              minH: 62,
+              pad: const EdgeInsets.symmetric(horizontal: 4),
               align: AlignmentDirectional.centerStart,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                spacing: 12,
                 children: [
-                  Flexible(
+                  Expanded(
                     child: Text(
                       l.native,
-                      style: fnt(l.family, size: l.size, c: blush),
+                      style: fnt(l.family, size: l.size - 2, c: a.t.fg),
                     ),
                   ),
                   if (l.code == device)
                     ltr(
                       Text(
                         'Device language',
-                        style: fnt('DM Sans', size: 12, c: sand),
+                        style: fnt('Lato', size: 13, c: a.t.muted),
                       ),
                     ),
+                  // arrow_forward mirrors itself in right-to-left rows
+                  Icon(Icons.arrow_forward, size: 18, color: a.t.fg),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
-        ],
-        const SizedBox(height: 8),
-        ltr(
-          Text(
-            'Device language is preselected when supported.\nFonts are bundled, so every language works offline.',
-            textAlign: TextAlign.center,
-            style: fnt('DM Sans', size: 12, c: sand, h: 1.6),
-          ),
-        ),
-      ],
-    ),
+      ]),
+    ],
   );
 }
 
-// ------------------------------------------------------------ headers + nav
-Widget tabHeader(AppState a) => Padding(
-  padding: const EdgeInsets.fromLTRB(20, 8, 12, 4),
-  child: Row(
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            dirw(
-              a.uiDir,
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  a.s('appName'),
-                  maxLines: 1,
-                  style: fnt(
-                    a.lang == 'en' ? 'Fraunces' : a.ui.family,
-                    size: 20,
-                    w: FontWeight.w700,
-                    c: a.t.primary,
-                    h: a.lang == 'ur' ? 1.9 : null,
-                  ),
-                ),
-              ),
-            ),
-            Text(
-              a.s(a.screen),
-              style: fnt(
-                a.ui.family,
-                size: 13,
-                c: a.t.muted,
-                h: a.lang == 'ur' ? 1.9 : 1.4,
-              ),
-            ),
-          ],
-        ),
+// ------------------------------------------------------------ page margins + nav
+/// Top margin of the tab pages: only the language switch.
+List<Widget> tabStrip(AppState a) => [
+  const Spacer(),
+  Semantics(
+    button: true,
+    label: a.s('language'),
+    child: TextButton.icon(
+      onPressed: () => a.go('langset'),
+      style: TextButton.styleFrom(
+        foregroundColor: a.t.muted,
+        minimumSize: const Size(48, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
       ),
-      const SizedBox(width: 14),
-      box(
-        onTap: () => a.go('langset'),
-        label: a.s('language'),
-        bg: a.t.card,
-        border: a.t.line,
-        radius: 24,
-        minH: 48,
-        pad: const EdgeInsets.symmetric(horizontal: 14),
-        align: Alignment.center,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            Icon(Icons.language, size: 18, color: a.t.fg),
-            Text(
-              a.ui.short,
-              style: fnt(a.ui.family, size: 14, w: FontWeight.w700, c: a.t.fg),
-            ),
-          ],
-        ),
+      icon: const Icon(Icons.language, size: 18),
+      label: Text(
+        a.ui.short,
+        style: fnt(a.ui.family, size: 13, w: FontWeight.w700, h: 1.2),
       ),
-    ],
+    ),
   ),
-);
+];
 
-Widget subHeader(AppState a) => Container(
-  padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 16, 4),
-  decoration: BoxDecoration(
-    border: Border(bottom: BorderSide(color: a.t.line)),
+/// Top margin of every other page: the way back.
+List<Widget> backStrip(AppState a, [List<Widget> more = const []]) => [
+  iconBtn(
+    Icons.arrow_back,
+    a.back,
+    tip: a.s('back'),
+    color: a.t.muted,
+    size: 20,
+    // arrow_back already points the right way in right-to-left layouts
   ),
-  child: Row(
-    spacing: 4,
-    children: [
-      iconBtn(
-        Icons.arrow_back,
-        a.back,
-        tip: a.s('back'),
-        color: a.t.fg,
-        flip: true,
-        a: a,
-      ),
-      Expanded(
-        child: Text(
-          a.s(AppState.subs[a.screen] ?? 'menu'),
-          style: fnt(
-            a.ui.family,
-            size: 18,
-            w: FontWeight.w700,
-            c: a.t.fg,
-            h: 1.4,
-          ),
-        ),
-      ),
-    ],
-  ),
-);
+  const Spacer(),
+  ...more,
+];
 
+/// The tab bar: a rounded brown bar floating above the foot of the page.
 Widget bottomNav(AppState a) {
   const icons = [
-    Icons.home_outlined,
-    Icons.menu_book_outlined,
-    Icons.search,
-    Icons.bookmarks_outlined,
-    Icons.menu,
+    (Icons.auto_stories_outlined, Icons.auto_stories),
+    (Icons.list_alt_outlined, Icons.list_alt),
+    (Icons.search, Icons.search),
+    (Icons.bookmark_border, Icons.bookmark),
+    (Icons.menu, Icons.menu),
   ];
-  const sel = [
-    Icons.home,
-    Icons.menu_book,
-    Icons.search,
-    Icons.bookmarks,
-    Icons.menu,
-  ];
-  return NavigationBar(
-    selectedIndex: AppState.tabs.indexOf(a.screen).clamp(0, 4),
-    onDestinationSelected: (i) => a.go(AppState.tabs[i]),
-    height: 72,
-    backgroundColor: a.t.card,
-    surfaceTintColor: Colors.transparent,
-    indicatorColor: a.t.chip,
-    labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-    destinations: [
-      for (var i = 0; i < 5; i++)
-        NavigationDestination(
-          icon: Icon(icons[i], color: a.t.muted),
-          selectedIcon: Icon(sel[i], color: a.t.primary),
-          label: a.s(AppState.tabs[i]),
-          tooltip: a.s(AppState.tabs[i]),
+  return Builder(
+    builder: (context) => Container(
+      margin: EdgeInsets.fromLTRB(
+        14,
+        8,
+        14,
+        max(12, MediaQuery.viewPaddingOf(context).bottom),
+      ),
+      decoration: BoxDecoration(
+        color: a.t.panel,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x3D2A1608),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      clipBehavior: Clip.antiAlias,
+      // the bar would pad itself for the status bar and home indicator as well
+      child: MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        removeBottom: true,
+        child: NavigationBar(
+          selectedIndex: AppState.tabs.indexOf(a.screen).clamp(0, 4),
+          onDestinationSelected: (i) => a.go(AppState.tabs[i]),
+          height: 68,
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          indicatorColor: tan,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          destinations: [
+            for (final (i, (icon, selected)) in icons.indexed)
+              NavigationDestination(
+                icon: Icon(icon, size: 22, color: creamMuted),
+                selectedIcon: Icon(selected, size: 22, color: brown),
+                label: a.s(AppState.tabs[i]),
+                tooltip: a.s(AppState.tabs[i]),
+              ),
+          ],
         ),
-    ],
+      ),
+    ),
   );
 }
 
@@ -333,400 +277,226 @@ Widget _chapterTitle(
   int i, {
   double size = 15,
   FontWeight w = FontWeight.w400,
+  bool display = false,
 }) => _title(
   a,
   a.titleOf(i),
   size: size,
   w: w,
-  font: a.fontOf(i),
+  font: display ? a.fontOf(i) : a.fontOf(i),
   dir: a.dirOf(i),
 );
 
-Widget _numBubble(AppState a, int i) {
-  final n = a.numOf(i);
-  final done = (a.progress[i] ?? 0) >= 0.95;
-  return Container(
-    width: 36,
-    height: 36,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: done ? a.t.primary : a.t.chip,
-      shape: BoxShape.circle,
-    ),
-    child: done
-        ? Icon(Icons.check, size: 18, color: a.t.onPrimary)
-        : n.isEmpty
-        ? Icon(Icons.article_outlined, size: 18, color: a.t.primary)
-        : Text(
-            n,
-            style: fnt('DM Sans', size: 14, w: FontWeight.w700, c: a.t.primary),
+// ------------------------------------------------------------ title page
+/// The booklet's title page, set from its own first chapter. [action] sits above the author's name.
+Widget titlePage(AppState a, {Widget? action}) {
+  final i = chIndex('Title page');
+  final bi = i < 0 || a.isMissing(i) ? 0 : a.ci;
+  final lines = i < 0 ? const <Block>[] : book[i].blocksFor(bi);
+  final font = langs[bi].family;
+  final h = bi == 3 ? 2.1 : (bi == 0 ? 1.25 : 1.6);
+  Widget text(int k, double size) => k >= lines.length
+      ? const SizedBox.shrink()
+      : dirw(
+          langs[bi].rtl ? TextDirection.rtl : TextDirection.ltr,
+          Text(
+            lines[k].x,
+            textAlign: TextAlign.center,
+            style: fnt(font, size: size, c: a.t.fg, h: h),
           ),
-  );
-}
-
-Widget _chapterTile(AppState a, int i, {bool showProgress = true}) {
-  final p = a.progress[i] ?? 0;
-  return box(
-    onTap: () => a.goCh(i),
-    bg: a.t.card,
-    border: a.t.line,
-    minH: 64,
-    pad: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-    align: AlignmentDirectional.centerStart,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Row(
-          spacing: 12,
-          children: [
-            _numBubble(a, i),
-            Expanded(child: _chapterTitle(a, i)),
-            if (a.isMissing(i))
-              box(
-                bg: noteBg,
-                radius: 10,
-                pad: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                child: Text(
-                  'EN',
-                  style: fnt(
-                    'DM Sans',
-                    size: 12,
-                    w: FontWeight.w700,
-                    c: noteFg,
-                  ),
-                ),
-              ),
-            chev(a, Icons.chevron_right, color: a.t.muted),
-          ],
+        );
+  return LayoutBuilder(
+    builder: (_, box) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: box.maxHeight,
+          minWidth: box.maxWidth,
+          maxWidth: box.maxWidth,
         ),
-        if (showProgress && p > 0.01 && p < 0.95)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: LinearProgressIndicator(
-              value: p,
-              minHeight: 4,
-              backgroundColor: a.t.line,
-              color: a.t.primary,
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-// ------------------------------------------------------------ home
-Widget homeScreen(AppState a) {
-  const verse = 'قُلْ هُوَ ٱللَّهُ أَحَدٌ';
-  final pct = ((a.progress[a.ch] ?? 0) * 100).round();
-  return _list(gap: 18, [
-    Container(
-      clipBehavior: Clip.antiAlias,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: plum,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          PositionedDirectional(
-            end: -52,
-            top: -52,
-            child: Opacity(
-              opacity: 0.35,
-              child: logo(150, stroke: 1.5, ring: 14),
-            ),
-          ),
-          ltr(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: 20,
+          children: [
             Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 14,
               children: [
-                Padding(
-                  // keeps the label off the compass art
-                  padding: EdgeInsets.only(right: a.lang == 'ur' ? 0 : 70),
-                  child: Text(
-                    a.s('freeBooklet'),
+                BookTitle(a, color: a.t.fg, width: box.maxWidth * 0.88),
+                if (a.lang == 'en')
+                  Text(
+                    'A Must Read for ALL',
                     style: fnt(
-                      a.ui.family,
-                      size: 12,
-                      w: FontWeight.w700,
-                      c: rose,
-                      ls: 1.5,
-                    ),
-                  ),
-                ),
-                Text(
-                  a.lang == 'en' ? 'READ\nyour GOD' : a.s('appName'),
-                  style: fnt(
-                    a.lang == 'en' ? 'Fraunces' : a.ui.family,
-                    size: 30,
-                    w: FontWeight.w700,
-                    c: blush,
-                    h: a.lang == 'ur' ? 1.9 : 1.1,
-                  ),
-                ),
-                Text(
-                  a.s('compiledBy'),
-                  style: fnt(
-                    a.ui.family,
-                    size: 13,
-                    c: sand,
-                    h: a.lang == 'ur' ? 1.9 : null,
-                  ),
-                ),
-                pill(
-                  a.started ? a.s('cont') : a.s('start'),
-                  () =>
-                      a.goCh(a.started ? a.ch : max(0, chIndex('Who is God?'))),
-                  bg: rose,
-                  fg: const Color(0xFF2A1C2A),
-                  bw: 0,
-                  size: 16,
-                  font: a.ui.family,
-                  pad: const EdgeInsets.symmetric(horizontal: 24),
-                  icon: const Icon(
-                    Icons.menu_book,
-                    size: 20,
-                    color: Color(0xFF2A1C2A),
-                  ),
-                ),
-                if (a.started)
-                  dirw(
-                    a.ctDir,
-                    Text(
-                      '${a.titleOf(a.ch)}${pct > 0 ? ' · \u2066$pct%\u2069 ${a.s('read')}' : ''}',
-                      style: fnt(a.fontOf(a.ch), size: 13, c: sand, h: 1.5),
+                      'Lato',
+                      size: 18,
+                      w: FontWeight.w900,
+                      c: a.t.muted,
                     ),
                   ),
               ],
             ),
-          ),
-        ],
-      ),
-    ),
-    box(
-      bg: a.t.card,
-      border: a.t.line,
-      radius: 18,
-      pad: const EdgeInsets.fromLTRB(18, 14, 8, 14),
-      child: Column(
-        spacing: 6,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  a.s('votd'),
-                  style: fnt(
-                    a.ui.family,
-                    size: 12,
-                    w: FontWeight.w700,
-                    c: a.t.accent,
-                    ls: 1,
-                  ),
-                ),
-              ),
-              iconBtn(
-                Icons.copy_outlined,
-                () => copyText(a, '$verse\n${a.s('quran')} 112:1'),
-                tip: a.s('copy'),
-                size: 20,
-                color: a.t.muted,
-              ),
-              iconBtn(
-                Icons.share_outlined,
-                () => shareText(
-                  a,
-                  '$verse\n${a.s('quran')} 112:1\n${a.s('appName')}',
-                ),
-                tip: a.s('share'),
-                size: 20,
-                color: a.t.muted,
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 10),
-            child: dirw(
-              TextDirection.rtl,
-              Text(
-                verse,
-                textAlign: TextAlign.center,
-                style: fnt('Amiri', size: 28, h: 1.8, c: a.t.fg),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 10),
-            child: Text(
-              '${a.s('quran')} 112:1',
-              style: fnt(a.ui.family, size: 13, c: a.t.muted),
-            ),
-          ),
-        ],
-      ),
-    ),
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              a.s('contents'),
-              style: fnt(a.ui.family, size: 18, w: FontWeight.w700, c: a.t.fg),
-            ),
-            TextButton(
-              onPressed: () => a.go('contents'),
-              child: Text(
-                a.s('seeAll'),
-                style: fnt(
-                  a.ui.family,
-                  size: 14,
-                  w: FontWeight.w700,
-                  c: a.t.primary,
-                ),
-              ),
-            ),
+            text(0, 16),
+            text(1, 14.5),
+            ?action,
+            text(2, 14.5),
           ],
         ),
-        for (final i in [3, 4, 5]) _chapterTile(a, i),
-      ],
+      ),
     ),
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        Text(
-          a.s('questions'),
-          style: fnt(a.ui.family, size: 18, w: FontWeight.w700, c: a.t.fg),
+  );
+}
+
+/// First tab: the title page.
+class HomeView extends StatelessWidget {
+  final AppState a;
+  const HomeView(this.a, {super.key});
+
+  @override
+  Widget build(BuildContext context) => bookPage(
+    a,
+    PageSize.of(context),
+    top: tabStrip(a),
+    body: titlePage(a, action: _start(a)),
+    nav: bottomNav(a),
+    recto: true,
+  );
+
+  /// Start or continue reading, in the outline of the book's header capsule.
+  Widget _start(AppState a) => Column(
+    spacing: 8,
+    children: [
+      pill(
+        a.started ? a.s('cont') : a.s('start'),
+        () => a.goCh(a.started ? a.ch : max(0, chIndex('Who is God?'))),
+        fg: a.t.fg,
+        border: a.t.fg,
+        bw: 1.4,
+        radius: 24,
+        size: 16,
+        w: FontWeight.w700,
+        font: a.ui.family,
+        pad: const EdgeInsets.symmetric(horizontal: 28),
+      ),
+      if (a.started)
+        dirw(
+          a.dirOf(a.ch),
+          Text(
+            a.titleOf(a.ch),
+            textAlign: TextAlign.center,
+            style: fnt(a.fontOf(a.ch), size: 14, c: a.t.muted, h: 1.5),
+          ),
         ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final i in [29, 23, 28, 35])
-              box(
-                onTap: () => a.goCh(i),
-                bg: a.t.chip,
-                border: a.t.line,
-                radius: 24,
-                minH: 48,
-                pad: const EdgeInsets.symmetric(horizontal: 16),
-                align: Alignment.center,
-                child: _chapterTitle(a, i, size: 14),
-              ),
-          ],
-        ),
-      ],
-    ),
-  ]);
+    ],
+  );
 }
 
 // ------------------------------------------------------------ contents
-Widget contentsScreen(AppState a) {
-  final items = <Object>[]; // String = part label, int = chapter index
-  if (a.tab == 'toc') {
-    var last = '';
-    for (var i = 0; i < chapters.length; i++) {
-      if (chapters[i][0] != last) {
-        last = chapters[i][0];
-        items.add(last);
-      }
-      items.add(i);
-    }
-  } else {
-    for (var i = 0; i < chapters.length; i++) {
-      if (chapters[i][0] == 'pQA') items.add(i);
-    }
+/// Contents, where the app starts: a tile for every chapter, with its page number.
+class ContentsView extends StatelessWidget {
+  final AppState a;
+  const ContentsView(this.a, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = BookLayout.of(context, a);
+    return bookPage(
+      a,
+      PageSize.of(context),
+      top: tabStrip(a),
+      head: runningHead(a, a.s('contents'), heading: true),
+      nav: bottomNav(a),
+      // page numbers appear as the rest of the book is laid out
+      body: ValueListenableBuilder(
+        valueListenable: layoutTick,
+        builder: (_, _, _) => ListView.builder(
+          key: const PageStorageKey('contents'),
+          padding: const EdgeInsets.only(bottom: 12),
+          itemCount: chapters.length,
+          itemBuilder: (_, i) => i > 0 && chapters[i - 1][0] == chapters[i][0]
+              ? _tile(i, layout)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [_heading(chapters[i][0]), _tile(i, layout)],
+                ),
+        ),
+      ),
+    );
   }
-  return Column(
-    children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-        child: SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: 'toc',
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    a.s('contents'),
-                    maxLines: 1,
-                    style: fnt(a.ui.family, size: 14, w: FontWeight.w700),
-                  ),
+
+  Widget _heading(String part) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 14, 4, 10),
+    child: Semantics(
+      header: true,
+      child: Text(
+        a.sc(part),
+        style: fnt(
+          a.ct.family,
+          size: 18,
+          w: FontWeight.w900,
+          c: a.t.primary,
+          h: a.cl == 'ur' ? 1.9 : 1.3,
+        ),
+      ),
+    ),
+  );
+
+  Widget _tile(int i, BookLayout layout) {
+    final num = a.numOf(i);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: dirw(
+        a.ctDir,
+        Material(
+          color: a.t.card,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: a.t.line),
+          ),
+          child: ListTile(
+            onTap: () => a.goCh(i),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+            horizontalTitleGap: 12,
+            leading: Container(
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: a.t.chip,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: num.isEmpty
+                  ? Icon(Icons.article_outlined, size: 19, color: a.t.primary)
+                  : Text(
+                      num,
+                      style: fnt(
+                        'Lato',
+                        size: 15,
+                        w: FontWeight.w900,
+                        c: a.t.primary,
+                      ),
+                    ),
+            ),
+            title: dirw(
+              a.dirOf(i),
+              Text(
+                a.titleOf(i),
+                style: fnt(
+                  a.fontOf(i),
+                  size: 15.5,
+                  w: FontWeight.w700,
+                  c: a.t.fg,
+                  h: a.dirOf(i) == TextDirection.rtl ? 1.9 : 1.3,
                 ),
               ),
-              ButtonSegment(
-                value: 'q',
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    a.s('questions'),
-                    maxLines: 1,
-                    style: fnt(a.ui.family, size: 14, w: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-            selected: {a.tab},
-            onSelectionChanged: (v) => a.update(() => a.tab = v.first),
+            ),
+            trailing: Text(
+              '${a.isMissing(i) ? 'EN  ' : ''}${layout.number(i, 0) ?? ''}',
+              style: fnt('Lato', size: 14, c: a.t.muted),
+            ),
           ),
         ),
       ),
-      Expanded(
-        child: ListView.builder(
-          key: PageStorageKey('toc-${a.tab}'),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          itemCount: items.length,
-          itemBuilder: (_, k) {
-            final it = items[k];
-            if (it is String) {
-              final n = chapters.where((c) => c[0] == it).length;
-              return Padding(
-                padding: EdgeInsets.only(top: k == 0 ? 4 : 18, bottom: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        a.sc(it),
-                        style: fnt(
-                          a.ui.family,
-                          size: 12,
-                          w: FontWeight.w700,
-                          c: a.t.accent,
-                          ls: 1,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '$n ${a.s('chaptersCount')}',
-                      style: fnt(a.ui.family, size: 12, c: a.t.muted),
-                    ),
-                  ],
-                ),
-              );
-            }
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _chapterTile(a, it as int),
-            );
-          },
-        ),
-      ),
-    ],
-  );
+    );
+  }
 }
 
 // ------------------------------------------------------------ search
@@ -753,17 +523,20 @@ class _SearchViewState extends State<SearchView> {
   }
 
   /// Full-text search: chapters whose title or text contains [q] (case-insensitive), with the first matching sentence.
-  List<({int ch, int count, String snip})> hits(String q) {
+  List<({int ch, int count, String snip, int block, int off})> hits(String q) {
     final a = widget.a;
     if (q.isEmpty) return [];
-    final out = <({int ch, int count, String snip})>[];
+    final out = <({int ch, int count, String snip, int block, int off})>[];
     for (var i = 0; i < chapters.length; i++) {
       final inTitle =
           chapters[i][1].toLowerCase().contains(q) ||
           chapters[i][a.ci + 1].toLowerCase().contains(q);
       var count = 0;
       var snip = '';
-      for (final b in book[i].blocksFor(a.isMissing(i) ? 0 : a.ci)) {
+      var block = -1, off = 0;
+      final bs = book[i].blocksFor(a.isMissing(i) ? 0 : a.ci);
+      for (var n = 0; n < bs.length; n++) {
+        final b = bs[n];
         final lo = b.x.toLowerCase();
         final ref = b.r.toLowerCase();
         var at = lo.indexOf(q);
@@ -773,19 +546,23 @@ class _SearchViewState extends State<SearchView> {
           count++;
         }
         if (snip.isEmpty) {
+          block = n;
+          off = at;
           final from = (at - 45).clamp(0, lo.length);
           final to = (at + q.length + 80).clamp(0, lo.length);
           snip =
               '${from > 0 ? '…' : ''}${b.x.substring(from, to)}${to < lo.length ? '…' : ''}';
         }
       }
-      if (inTitle || count > 0) out.add((ch: i, count: count, snip: snip));
+      if (inTitle || count > 0) {
+        out.add((ch: i, count: count, snip: snip, block: block, off: off));
+      }
     }
     return out;
   }
 
   Widget snippet(AppState a, String snip, String q) {
-    final base = fnt('DM Sans', size: 13, c: a.t.muted, h: 1.5);
+    final base = fnt('Lato', size: 13, c: a.t.muted, h: 1.5);
     final at = snip.toLowerCase().indexOf(q);
     if (at < 0) {
       return Text(
@@ -802,10 +579,10 @@ class _SearchViewState extends State<SearchView> {
           TextSpan(text: snip.substring(0, at)),
           TextSpan(
             text: snip.substring(at, at + q.length),
-            style: const TextStyle(
-              backgroundColor: noteBg,
-              color: noteFg,
-              fontWeight: FontWeight.w700,
+            style: TextStyle(
+              backgroundColor: hlColors[0].withValues(alpha: 0.5),
+              color: a.t.fg,
+              fontWeight: FontWeight.w600,
             ),
           ),
           TextSpan(text: snip.substring(at + q.length)),
@@ -819,7 +596,13 @@ class _SearchViewState extends State<SearchView> {
   Widget highlighted(AppState a, int i, String q) {
     final title = a.titleOf(i);
     final at = title.toLowerCase().indexOf(q);
-    final base = fnt(a.fontOf(i), size: 15, c: a.t.fg, h: 1.35);
+    final base = fnt(
+      a.fontOf(i),
+      size: 17,
+      w: FontWeight.w500,
+      c: a.t.fg,
+      h: 1.35,
+    );
     if (at < 0) return dirw(a.dirOf(i), Text(title, style: base));
     return dirw(
       a.dirOf(i),
@@ -830,10 +613,10 @@ class _SearchViewState extends State<SearchView> {
             TextSpan(text: title.substring(0, at)),
             TextSpan(
               text: title.substring(at, at + q.length),
-              style: const TextStyle(
-                backgroundColor: noteBg,
-                color: noteFg,
-                fontWeight: FontWeight.w700,
+              style: TextStyle(
+                backgroundColor: hlColors[0].withValues(alpha: 0.5),
+                color: a.t.fg,
+                fontWeight: FontWeight.w600,
               ),
             ),
             TextSpan(text: title.substring(at + q.length)),
@@ -856,31 +639,29 @@ class _SearchViewState extends State<SearchView> {
         run(t);
       },
       bg: a.t.chip,
-      radius: 24,
+      radius: 10,
       minH: 48,
       pad: const EdgeInsets.symmetric(horizontal: 16),
       align: Alignment.center,
       // isolate keeps "112:1–4" from reversing in right-to-left layouts
       child: Text(
         '\u2068$t\u2069',
-        style: fnt(family ?? 'DM Sans', size: 14, c: a.t.fg),
+        style: fnt(family ?? 'Lato', size: 14, c: a.t.fg),
       ),
     );
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+          padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
           child: box(
-            bg: a.t.card,
-            border: a.t.primary,
-            bw: 2,
-            radius: 28,
-            minH: 56,
+            bg: a.t.chip,
+            radius: 12,
+            minH: 52,
             pad: const EdgeInsetsDirectional.only(start: 16, end: 4),
             child: Row(
               spacing: 10,
               children: [
-                Icon(Icons.search, size: 22, color: a.t.primary),
+                Icon(Icons.search, size: 22, color: a.t.muted),
                 Expanded(
                   child: TextField(
                     controller: c,
@@ -926,36 +707,30 @@ class _SearchViewState extends State<SearchView> {
         Expanded(
           child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            padding: const EdgeInsets.fromLTRB(0, 4, 0, 24),
             children: [
               if (q.isEmpty) ...[
                 Text(
                   a.s('searchHint'),
-                  style: fnt(a.ui.family, size: 14, c: a.t.muted, h: 1.6),
+                  style: fnt(a.ui.family, size: 15, c: a.t.muted, h: 1.6),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 if (a.recents.isNotEmpty) ...[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        a.s('recent'),
-                        style: fnt(
-                          a.ui.family,
-                          size: 12,
-                          w: FontWeight.w700,
-                          c: a.t.accent,
-                          ls: 1,
-                        ),
-                      ),
+                      Flexible(child: sectionLabel(a, a.s('recent'))),
                       TextButton(
                         onPressed: () => a.update(() => a.recents = []),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
                         child: Text(
                           a.s('clear'),
                           style: fnt(
                             a.ui.family,
-                            size: 13,
-                            w: FontWeight.w700,
+                            size: 15,
+                            w: FontWeight.w600,
                             c: a.t.primary,
                           ),
                         ),
@@ -986,7 +761,7 @@ class _SearchViewState extends State<SearchView> {
                         ],
                       ),
                     ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
                 ],
                 dirw(
                   a.uiDir,
@@ -1010,41 +785,42 @@ class _SearchViewState extends State<SearchView> {
                 )
               else ...[
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
                     '${a.s('results')} · ${res.length}',
                     style: fnt(
                       a.ui.family,
-                      size: 12,
-                      w: FontWeight.w700,
-                      c: a.t.accent,
-                      ls: 1,
+                      size: 13,
+                      w: FontWeight.w600,
+                      c: a.t.muted,
+                      h: a.lang == 'ur' ? 1.9 : null,
                     ),
                   ),
                 ),
-                for (final h in res.take(40))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: tile(
+                group(a, [
+                  for (final h in res.take(40))
+                    tile(
                       a,
                       onTap: () {
                         a.rememberSearch(a.q);
                         focus.unfocus();
-                        a.goCh(h.ch);
+                        a.goCh(h.ch, block: h.block, off: h.off);
                       },
-                      leading: _numBubble(a, h.ch),
+                      pad: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 14,
+                      ),
                       title: highlighted(a, h.ch, q),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 2,
+                        spacing: 4,
                         children: [
                           _sub(a, a.sc(chapters[h.ch][0])),
                           if (h.snip.isNotEmpty) snippet(a, h.snip, q),
                         ],
                       ),
-                      trailing: chev(a, Icons.chevron_right, color: a.t.muted),
                     ),
-                  ),
+                ]),
               ],
             ],
           ),
@@ -1077,10 +853,7 @@ Widget libraryScreen(AppState a) {
     background: Container(
       alignment: AlignmentDirectional.centerEnd,
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: BoxDecoration(
-        color: const Color(0xFFB3261E),
-        borderRadius: BorderRadius.circular(14),
-      ),
+      color: const Color(0xFFB3261E),
       child: const Icon(Icons.delete_outline, color: Colors.white),
     ),
     onDismissed: (_) {
@@ -1099,8 +872,7 @@ Widget libraryScreen(AppState a) {
           tile(
             a,
             onTap: () => a.goCh(i),
-            leading: _numBubble(a, i),
-            title: _chapterTitle(a, i, w: FontWeight.w700),
+            title: _chapterTitle(a, i, size: 17, w: FontWeight.w500),
             subtitle: _sub(
               a,
               '${a.sc('chapter')}${a.numOf(i).isEmpty ? '' : ' \u2066${a.numOf(i)}\u2069'} · \u2066${((a.progress[i] ?? 0) * 100).round()}%\u2069 ${a.s('read')}',
@@ -1118,20 +890,18 @@ Widget libraryScreen(AppState a) {
         swipe(
           'an${x.id}',
           box(
-            onTap: () => a.goCh(x.ch),
-            bg: a.t.card,
-            border: a.t.line,
-            radius: 16,
-            pad: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            onTap: () => a.goCh(x.ch, block: x.para, off: x.start),
+            radius: 10,
+            pad: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
             child: IntrinsicHeight(
               child: Row(
-                spacing: 12,
+                spacing: 14,
                 children: [
                   Container(
-                    width: 5,
+                    width: 3,
                     decoration: BoxDecoration(
                       color: hlColors[x.color],
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                   Expanded(
@@ -1143,7 +913,7 @@ Widget libraryScreen(AppState a) {
                           _title(
                             a,
                             x.body,
-                            w: FontWeight.w700,
+                            w: FontWeight.w600,
                             dir: a.ctDir,
                             font: a.ct.family,
                           ),
@@ -1169,7 +939,7 @@ Widget libraryScreen(AppState a) {
                                   ? Icons.sticky_note_2_outlined
                                   : Icons.brush,
                               size: 14,
-                              color: a.t.accent,
+                              color: a.t.muted,
                             ),
                             Expanded(
                               child: Text(
@@ -1178,9 +948,8 @@ Widget libraryScreen(AppState a) {
                                 overflow: TextOverflow.ellipsis,
                                 style: fnt(
                                   a.fontOf(x.ch),
-                                  size: 12,
-                                  w: FontWeight.w700,
-                                  c: a.t.accent,
+                                  size: 13,
+                                  c: a.t.muted,
                                   h: 1.4,
                                 ),
                               ),
@@ -1216,7 +985,7 @@ Widget libraryScreen(AppState a) {
   return Column(
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
         child: SizedBox(
           width: double.infinity,
           child: SegmentedButton<String>(
@@ -1230,7 +999,7 @@ Widget libraryScreen(AppState a) {
                     child: Text(
                       '${labels[k]}${counts[k]! > 0 ? ' ${counts[k]}' : ''}',
                       maxLines: 1,
-                      style: fnt(a.ui.family, size: 13, w: FontWeight.w700),
+                      style: fnt(a.ui.family, size: 13, w: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -1253,15 +1022,15 @@ Widget libraryScreen(AppState a) {
                 ),
               )
             : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                padding: const EdgeInsets.fromLTRB(0, 8, 0, 12),
                 itemCount: rows.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => hairline(a),
                 itemBuilder: (_, i) => rows[i],
               ),
       ),
       if (canExport)
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+          padding: const EdgeInsets.fromLTRB(0, 4, 0, 12),
           child: SizedBox(
             width: double.infinity,
             child: pill(
@@ -1275,10 +1044,9 @@ Widget libraryScreen(AppState a) {
                 }
                 shareText(a, b.toString());
               },
-              border: a.t.primary,
+              border: a.t.line,
               fg: a.t.primary,
               font: a.ui.family,
-              size: 14,
               icon: Icon(Icons.ios_share, size: 18, color: a.t.primary),
             ),
           ),
@@ -1319,69 +1087,31 @@ Widget menuScreen(AppState a) {
       ),
     ],
   ];
-  return _list(gap: 16, [
+  return _list(gap: 28, [
     for (final g in groups)
-      box(
-        bg: a.t.card,
-        border: a.t.line,
-        radius: 16,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Column(
-            children: [
-              for (var k = 0; k < g.length; k++) ...[
-                if (k > 0)
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    indent: 60,
-                    endIndent: 0,
-                    color: a.t.line,
-                  ),
-                InkWell(
-                  onTap: g[k].$4,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 56),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        spacing: 16,
-                        children: [
-                          Icon(g[k].$1, size: 24, color: a.t.primary),
-                          Expanded(
-                            child: Text(
-                              g[k].$2,
-                              style: fnt(
-                                a.ui.family,
-                                size: 16,
-                                c: a.t.fg,
-                                h: 1.35,
-                              ),
-                            ),
-                          ),
-                          if (g[k].$3.isNotEmpty)
-                            Text(
-                              g[k].$3,
-                              style: fnt(a.ui.family, size: 14, c: a.t.muted),
-                            ),
-                          chev(a, Icons.chevron_right, color: a.t.muted),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+      group(a, indent: 42, [
+        for (final it in g)
+          tile(
+            a,
+            onTap: it.$4,
+            leading: _icon(a, it.$1),
+            title: Text(
+              it.$2,
+              style: fnt(a.ui.family, size: 16, c: a.t.fg, h: 1.35),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                if (it.$3.isNotEmpty)
+                  Text(it.$3, style: fnt(a.ui.family, size: 15, c: a.t.muted)),
+                _chevron(a),
               ],
-            ],
+            ),
           ),
-        ),
-      ),
-    box(
-      bg: a.t.chip,
-      radius: 14,
-      pad: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      ]),
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Text(
         a.s('noAds'),
         textAlign: TextAlign.center,
@@ -1391,62 +1121,48 @@ Widget menuScreen(AppState a) {
   ]);
 }
 
-Widget _langOptions(AppState a, String cur, void Function(String) pick) => box(
-  bg: a.t.card,
-  border: a.t.line,
-  radius: 16,
-  child: ClipRRect(
-    borderRadius: BorderRadius.circular(16),
-    child: Column(
-      children: [
-        for (var k = 0; k < langs.length; k++) ...[
-          if (k > 0) Divider(height: 1, thickness: 1, color: a.t.line),
-          InkWell(
-            onTap: () => pick(langs[k].code),
-            child: dirw(
-              langs[k].rtl ? TextDirection.rtl : TextDirection.ltr,
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 60),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          langs[k].native,
-                          style: fnt(
-                            langs[k].family,
-                            size: langs[k].size - 4,
-                            c: a.t.fg,
-                            h: langs[k].rtl ? 1.9 : 1.4,
-                          ),
-                        ),
-                      ),
-                      if (cur == langs[k].code)
-                        Icon(Icons.check_circle, color: a.t.primary)
-                      else
-                        Icon(Icons.radio_button_unchecked, color: a.t.line),
-                    ],
+Widget _langOptions(AppState a, String cur, void Function(String) pick) =>
+    group(a, [
+      for (final l in langs)
+        dirw(
+          l.rtl ? TextDirection.rtl : TextDirection.ltr,
+          box(
+            onTap: () => pick(l.code),
+            selected: cur == l.code,
+            radius: 10,
+            minH: 60,
+            pad: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            align: AlignmentDirectional.centerStart,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l.native,
+                    style: fnt(
+                      l.family,
+                      size: l.size - 4,
+                      c: a.t.fg,
+                      h: l.rtl ? 1.9 : 1.4,
+                    ),
                   ),
                 ),
-              ),
+                if (cur == l.code)
+                  Icon(Icons.check_circle, color: a.t.primary)
+                else
+                  Icon(Icons.radio_button_unchecked, color: a.t.line),
+              ],
             ),
           ),
-        ],
-      ],
-    ),
-  ),
-);
+        ),
+    ]);
 
-Widget langsetScreen(AppState a) => _list([
-  sectionLabel(a, a.s('uiLang')),
-  _langOptions(a, a.lang, (c) => a.update(() => a.lang = c)),
-  sectionLabel(a, a.s('contentLang'), top: 12),
-  _langOptions(a, a.cl, (c) => a.update(() => a.cl = c)),
-]);
+Widget langsetScreen(AppState a) =>
+    _list(gap: 4, pad: const EdgeInsets.fromLTRB(0, 20, 0, 24), [
+      sectionLabel(a, a.s('uiLang')),
+      _langOptions(a, a.lang, (c) => a.update(() => a.lang = c)),
+      sectionLabel(a, a.s('contentLang'), top: 28),
+      _langOptions(a, a.cl, (c) => a.update(() => a.cl = c)),
+    ]);
 
 Widget downloadsScreen(AppState a) {
   Widget item(Lang l, String kind, Map<String, bool> m, String group) {
@@ -1492,7 +1208,7 @@ Widget downloadsScreen(AppState a) {
     }
     return tile(
       a,
-      leading: _iconBubble(
+      leading: _icon(
         a,
         group == 'dl' ? Icons.menu_book_outlined : Icons.headphones_outlined,
       ),
@@ -1518,40 +1234,40 @@ Widget downloadsScreen(AppState a) {
             .replaceAll(RegExp(r' · $'), ''),
       ),
       trailing: action,
-      pad: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 8),
-      minH: 84,
+      pad: const EdgeInsetsDirectional.fromSTEB(4, 8, 0, 8),
+      minH: 76,
     );
   }
 
-  return _list(gap: 10, [
+  return _list(gap: 4, pad: const EdgeInsets.fromLTRB(0, 20, 0, 24), [
     sectionLabel(a, a.s('contents')),
-    for (final l in langs) item(l, a.s('contents'), a.dl, 'dl'),
-    sectionLabel(a, a.s('audio'), top: 12),
-    for (final l in langs) item(l, a.s('audio'), a.dla, 'dla'),
+    group(a, indent: 42, [
+      for (final l in langs) item(l, a.s('contents'), a.dl, 'dl'),
+    ]),
+    sectionLabel(a, a.s('audio'), top: 28),
+    group(a, indent: 42, [
+      for (final l in langs) item(l, a.s('audio'), a.dla, 'dla'),
+    ]),
   ]);
 }
 
-Widget sizeButtons(AppState a, {Color? bg}) => ltr(
+Widget sizeButtons(AppState a) => ltr(
   Row(
     spacing: 8,
     children: [
       for (var n = 1; n <= 5; n++)
         Expanded(
-          child: box(
+          child: choice(
+            a,
+            on: a.size == n,
             onTap: () => a.update(() => a.size = n),
             label: '${a.s('textSize')} $n',
-            bg: bg ?? a.t.card,
-            border: a.size == n ? a.t.primary : a.t.line,
-            bw: 2,
-            radius: 12,
-            minH: 48,
-            align: Alignment.center,
             child: Text(
               'A',
               style: fnt(
-                'Fraunces',
+                'Lato',
                 size: 12.0 + n * 3,
-                w: FontWeight.w700,
+                w: FontWeight.w500,
                 c: a.t.fg,
               ),
             ),
@@ -1562,102 +1278,70 @@ Widget sizeButtons(AppState a, {Color? bg}) => ltr(
 );
 
 Widget themeButtons(AppState a) {
-  const defs = [
-    ('light', Color(0xFFFBF6F4), Color(0xFF2A1C2A)),
-    ('sepia', Color(0xFFF1E4C8), Color(0xFF3B2F1E)),
-    ('dark', Color(0xFF2A1C2A), Color(0xFFFBF6F4)),
-  ];
+  // each button is a swatch of its own theme
   return Row(
     spacing: 8,
     children: [
-      for (final d in defs)
+      for (final k in ['light', 'sepia', 'dark'])
         Expanded(
-          child: pill(
-            a.s(d.$1 == 'dark' ? 'night' : d.$1),
-            () => a.update(() => a.theme = d.$1),
-            bg: d.$2,
-            fg: d.$3,
-            border: a.theme == d.$1 ? a.t.primary : a.t.line,
-            bw: 2,
-            radius: 12,
-            font: a.ui.family,
-            pad: EdgeInsets.zero,
+          child: box(
+            onTap: () => a.update(() => a.theme = k),
+            selected: a.theme == k,
+            bg: palettes[k]!.bg,
+            border: a.theme == k ? a.t.primary : a.t.line,
+            bw: a.theme == k ? 2 : 1,
+            radius: 10,
+            minH: 48,
+            align: Alignment.center,
+            child: Text(
+              a.s(k == 'dark' ? 'night' : k),
+              textAlign: TextAlign.center,
+              style: fnt(
+                a.ui.family,
+                size: 15,
+                w: FontWeight.w600,
+                c: palettes[k]!.fg,
+              ),
+            ),
           ),
         ),
     ],
   );
 }
 
-Widget modeButtons(AppState a) => Row(
-  spacing: 8,
-  children: [
-    for (final (i, k) in [(0, 'scroll'), (1, 'pages')])
-      Expanded(
-        child: pill(
-          a.s(k),
-          () => a.update(() => a.reading = i),
-          bg: a.t.card,
-          fg: a.t.fg,
-          border: a.reading == i ? a.t.primary : a.t.line,
-          bw: 2,
-          radius: 12,
-          font: a.ui.family,
-          pad: EdgeInsets.zero,
-        ),
-      ),
-  ],
-);
-
 Widget settingsScreen(AppState a) {
   final px = const [14.0, 16.0, 18.0, 21.0, 25.0][a.size - 1];
-  return _list(gap: 10, [
-    box(
-      bg: a.t.card,
-      border: a.t.line,
-      radius: 16,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Column(
-          children: [
-            for (final (k, key) in ['verse', 'alerts', 'stats'].indexed) ...[
-              if (k > 0) Divider(height: 1, thickness: 1, color: a.t.line),
-              SwitchListTile(
-                value: a.tog[key]!,
-                onChanged: (v) => a.update(() => a.tog[key] = v),
-                title: Text(
-                  a.s(key),
-                  style: fnt(a.ui.family, size: 16, c: a.t.fg, h: 1.35),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
-              ),
-            ],
-          ],
+  return _list(gap: 12, pad: const EdgeInsets.fromLTRB(0, 12, 0, 24), [
+    group(a, [
+      for (final key in ['alerts', 'stats'])
+        SwitchListTile(
+          value: a.tog[key]!,
+          onChanged: (v) => a.update(() => a.tog[key] = v),
+          title: Text(
+            a.s(key),
+            style: fnt(a.ui.family, size: 16, c: a.t.fg, h: 1.35),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 4,
+            vertical: 4,
+          ),
         ),
-      ),
-    ),
-    sectionLabel(a, a.s('textSize'), top: 12),
+    ]),
+    sectionLabel(a, a.s('textSize'), top: 20),
     sizeButtons(a),
-    box(
-      bg: a.t.verse,
-      border: a.t.line,
-      radius: 14,
-      pad: const EdgeInsets.all(16),
+    Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: a.t.verse,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
+        spacing: 6,
         children: [
           Text(
             a.s('preview'),
-            style: fnt(
-              a.ui.family,
-              size: 12,
-              w: FontWeight.w700,
-              c: a.t.accent,
-              ls: 1,
-            ),
+            style: fnt(a.ui.family, size: 13, w: FontWeight.w600, c: a.t.muted),
           ),
           dirw(
             a.ctDir,
@@ -1674,59 +1358,38 @@ Widget settingsScreen(AppState a) {
         ],
       ),
     ),
-    sectionLabel(a, a.s('theme'), top: 12),
+    sectionLabel(a, a.s('theme'), top: 20),
     themeButtons(a),
-    sectionLabel(a, a.s('readingMode'), top: 12),
-    modeButtons(a),
   ]);
 }
 
-Widget aboutScreen(AppState a) =>
-    _list(gap: 10, pad: const EdgeInsets.all(20), [
-      Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: plum,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: dirw(
-          a.uiDir,
-          Row(
-            spacing: 16,
-            children: [
-              logo(48, cross: true, dot: 4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 6,
-                  children: [
-                    Text(
-                      a.s('appName'),
-                      style: fnt(
-                        a.lang == 'en' ? 'Fraunces' : a.ui.family,
-                        size: 24,
-                        w: FontWeight.w700,
-                        c: blush,
-                        h: a.lang == 'ur' ? 1.9 : null,
-                      ),
-                    ),
-                    Text(
-                      a.s('compiledEdited'),
-                      style: fnt(
-                        a.ui.family,
-                        size: 13,
-                        c: sand,
-                        h: a.lang == 'ur' ? 1.9 : 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+Widget aboutScreen(AppState a) => _list(
+  gap: 4,
+  pad: const EdgeInsets.fromLTRB(0, 28, 0, 24),
+  [
+    dirw(
+      a.uiDir,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          Align(child: SizedBox(width: 150, height: 245, child: BookCover(a))),
+          const SizedBox(height: 14),
+          Text(
+            a.s('compiledEdited'),
+            textAlign: TextAlign.center,
+            style: fnt(
+              a.ui.family,
+              size: 15,
+              c: a.t.muted,
+              h: a.lang == 'ur' ? 1.9 : 1.5,
+            ),
           ),
-        ),
+        ],
       ),
-      const SizedBox(height: 6),
+    ),
+    const SizedBox(height: 24),
+    group(a, indent: 42, [
       for (final r in [
         (
           Icons.volunteer_activism_outlined,
@@ -1745,28 +1408,32 @@ Widget aboutScreen(AppState a) =>
           tile(
             a,
             onTap: () => r.$3 == null ? a.go('sources') : a.goCh(r.$3!),
-            leading: _iconBubble(a, r.$1),
+            leading: _icon(a, r.$1),
             title: _title(a, r.$2, size: 16),
-            trailing: chev(a, Icons.chevron_right, color: a.t.muted),
+            trailing: _chevron(a),
           ),
-    ]);
+    ]),
+  ],
+);
 
 Widget sourcesScreen(AppState a) => dirw(
   a.uiDir,
-  _list(gap: 10, pad: const EdgeInsets.all(20), [
-    for (final s in sourceSites)
-      tile(
-        a,
-        onTap: () => openUrl(a, 'https://$s'),
-        leading: _iconBubble(a, Icons.public),
-        title: Text(s, style: fnt('DM Sans', size: 16, c: a.t.fg)),
-        trailing: Icon(Icons.open_in_new, size: 18, color: a.t.primary),
-      ),
+  _list(gap: 0, pad: const EdgeInsets.fromLTRB(0, 12, 0, 24), [
+    group(a, indent: 42, [
+      for (final s in sourceSites)
+        tile(
+          a,
+          onTap: () => openUrl(a, 'https://$s'),
+          leading: _icon(a, Icons.public),
+          title: Text(s, style: fnt('Lato', size: 16, c: a.t.fg)),
+          trailing: Icon(Icons.open_in_new, size: 18, color: a.t.muted),
+        ),
+    ]),
   ]),
 );
 
 Widget contactScreen(AppState a) =>
-    _list(gap: 12, pad: const EdgeInsets.all(20), [
+    _list(gap: 12, pad: const EdgeInsets.fromLTRB(0, 20, 0, 24), [
       if (kWhatsAppNumber.isNotEmpty)
         pill(
           'WhatsApp',
@@ -1774,8 +1441,7 @@ Widget contactScreen(AppState a) =>
           bg: const Color(0xFF1F8F5F),
           fg: Colors.white,
           bw: 0,
-          minH: 56,
-          radius: 28,
+          minH: 52,
           size: 16,
           icon: const Icon(Icons.chat, color: Colors.white, size: 20),
         ),
@@ -1783,47 +1449,51 @@ Widget contactScreen(AppState a) =>
         pill(
           a.s('email'),
           () => openUrl(a, 'mailto:$kContactEmail'),
-          border: a.t.primary,
-          bw: 2,
+          border: a.t.line,
           fg: a.t.primary,
-          minH: 56,
-          radius: 28,
+          minH: 52,
           size: 16,
           font: a.ui.family,
           icon: Icon(Icons.mail_outline, color: a.t.primary, size: 20),
         ),
-      tile(
-        a,
-        onTap: () => a.go('ask'),
-        leading: _iconBubble(a, Icons.help_outline),
-        title: _title(a, a.s('askQ'), size: 16),
-        trailing: chev(a, Icons.chevron_right, color: a.t.muted),
-      ),
-      tile(
-        a,
-        onTap: () => a.go('printed'),
-        leading: _iconBubble(a, Icons.local_shipping_outlined),
-        title: _title(a, a.s('printed'), size: 16),
-        trailing: chev(a, Icons.chevron_right, color: a.t.muted),
-      ),
+      const SizedBox(height: 4),
+      group(a, indent: 42, [
+        tile(
+          a,
+          onTap: () => a.go('ask'),
+          leading: _icon(a, Icons.help_outline),
+          title: _title(a, a.s('askQ'), size: 16),
+          trailing: _chevron(a),
+        ),
+        tile(
+          a,
+          onTap: () => a.go('printed'),
+          leading: _icon(a, Icons.local_shipping_outlined),
+          title: _title(a, a.s('printed'), size: 16),
+          trailing: _chevron(a),
+        ),
+      ]),
     ]);
 
 Widget privacyScreen(AppState a) =>
-    _list(gap: 12, pad: const EdgeInsets.all(20), [
-      for (final (k, ic) in [
-        ('priv1', Icons.lock_open_outlined),
-        ('priv2', Icons.mail_lock_outlined),
-        ('priv3', Icons.block),
-      ])
-        tile(
-          a,
-          leading: _iconBubble(a, ic),
-          title: Text(
-            a.s(k),
-            style: fnt(a.ui.family, size: 15, h: 1.7, c: a.t.fg),
+    _list(gap: 0, pad: const EdgeInsets.fromLTRB(0, 12, 0, 24), [
+      group(a, indent: 42, [
+        for (final (k, ic) in [
+          ('priv1', Icons.lock_open_outlined),
+          ('priv2', Icons.mail_lock_outlined),
+          ('priv3', Icons.block),
+        ])
+          tile(
+            a,
+            leading: _icon(a, ic),
+            title: Text(
+              a.s(k),
+              style: fnt(a.ui.family, size: 15, h: 1.7, c: a.t.fg),
+            ),
+            pad: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
+            minH: 72,
           ),
-          minH: 72,
-        ),
+      ]),
     ]);
 
 // ------------------------------------------------------------ forms
@@ -1860,11 +1530,11 @@ class _FormScreenState extends State<FormScreen> {
           child: Column(
             spacing: 16,
             children: [
-              Icon(Icons.check_circle_outline, size: 72, color: a.t.primary),
+              Icon(Icons.check_circle_outline, size: 56, color: a.t.primary),
               Text(
                 a.s('thanks'),
                 textAlign: TextAlign.center,
-                style: fnt(a.ui.family, size: 18, h: 1.7, c: a.t.fg),
+                style: fnt(a.ui.family, size: 17, h: 1.7, c: a.t.fg),
               ),
               const SizedBox(height: 8),
               pill(
@@ -1905,23 +1575,23 @@ class _FormScreenState extends State<FormScreen> {
     // Label sits above the field: floating outline labels clip tall scripts.
     InputDecoration deco() => InputDecoration(
       filled: true,
-      fillColor: a.t.card,
+      fillColor: a.t.chip,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: a.t.line),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: a.t.primary, width: 2),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: a.t.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide(color: errC),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: errC, width: 2),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: errC, width: 1.5),
       ),
       errorStyle: fnt(a.ui.family, size: 12, c: errC),
     );
@@ -1929,27 +1599,28 @@ class _FormScreenState extends State<FormScreen> {
       key: key,
       child: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         children: [
           if (a.screen != 'printed') ...[
             tile(
               a,
-              bg: a.t.chip,
               minH: 48,
+              pad: const EdgeInsets.symmetric(vertical: 4),
               leading: Icon(
                 Icons.menu_book_outlined,
                 size: 20,
-                color: a.t.primary,
+                color: a.t.muted,
               ),
               title: dirw(
                 a.ctDir,
                 Text(
                   '${a.sc('chapter')} · ${a.titleOf(a.ch)}',
-                  style: fnt(a.ct.family, size: 14, c: a.t.fg, h: 1.4),
+                  style: fnt(a.ct.family, size: 15, c: a.t.muted, h: 1.4),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            hairline(a),
+            const SizedBox(height: 20),
           ],
           for (final f in fields) ...[
             Padding(
@@ -1959,8 +1630,8 @@ class _FormScreenState extends State<FormScreen> {
                 style: fnt(
                   a.ui.family,
                   size: 13,
-                  w: FontWeight.w700,
-                  c: a.t.muted,
+                  w: FontWeight.w600,
+                  c: a.t.fg,
                   h: a.lang == 'ur' ? 1.9 : null,
                 ),
               ),
@@ -2028,7 +1699,6 @@ class _FormScreenState extends State<FormScreen> {
             fg: a.t.onPrimary,
             bw: 0,
             minH: 52,
-            radius: 26,
             size: 16,
             font: a.ui.family,
             icon: sending
@@ -2058,7 +1728,6 @@ Widget audioScreen(AppState a) {
   Widget skip(String t, double d) => box(
     onTap: () => a.seek(a.pos + d),
     label: t,
-    bg: a.t.card,
     border: a.t.line,
     radius: 28,
     w: 56,
@@ -2066,7 +1735,7 @@ Widget audioScreen(AppState a) {
     align: Alignment.center,
     child: Text(
       t,
-      style: fnt('DM Sans', size: 14, w: FontWeight.w700, c: a.t.fg),
+      style: fnt('Lato', size: 14, w: FontWeight.w700, c: a.t.fg),
     ),
   );
   Widget chips(List<String> labels, int cur, void Function(int) pick) => ltr(
@@ -2075,14 +1744,22 @@ Widget audioScreen(AppState a) {
       children: [
         for (var i = 0; i < labels.length; i++)
           Expanded(
-            child: pill(
-              labels[i],
-              () => a.update(() => pick(i)),
+            child: box(
+              onTap: () => a.update(() => pick(i)),
+              selected: cur == i,
               bg: cur == i ? a.t.primary : a.t.chip,
-              fg: cur == i ? a.t.onPrimary : a.t.fg,
-              bw: 0,
-              size: 13,
-              pad: EdgeInsets.zero,
+              radius: 10,
+              minH: 48,
+              align: Alignment.center,
+              child: Text(
+                labels[i],
+                style: fnt(
+                  'Lato',
+                  size: 13,
+                  w: FontWeight.w600,
+                  c: cur == i ? a.t.onPrimary : a.t.fg,
+                ),
+              ),
             ),
           ),
       ],
@@ -2090,19 +1767,10 @@ Widget audioScreen(AppState a) {
   );
   final remaining = a.sleepEnd?.difference(DateTime.now());
   return ListView(
-    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+    padding: const EdgeInsets.symmetric(vertical: 8),
     children: [
-      Center(
-        child: box(
-          bg: plum,
-          radius: 28,
-          w: 200,
-          h: 200,
-          align: Alignment.center,
-          child: logo(120, stroke: 1.5, ring: 14, dot: 4),
-        ),
-      ),
-      const SizedBox(height: 20),
+      Center(child: SizedBox(width: 118, height: 193, child: BookCover(a))),
+      const SizedBox(height: 24),
       dirw(
         a.dirOf(a.ch),
         Text(
@@ -2110,9 +1778,9 @@ Widget audioScreen(AppState a) {
           textAlign: TextAlign.center,
           style: fnt(
             a.fontOf(a.ch),
-            size: 20,
-            w: FontWeight.w700,
-            h: 1.6,
+            size: 24,
+            w: FontWeight.w600,
+            h: a.dirOf(a.ch) == TextDirection.rtl ? 1.9 : 1.3,
             c: a.t.fg,
           ),
         ),
@@ -2123,7 +1791,7 @@ Widget audioScreen(AppState a) {
           children: [
             SliderTheme(
               data: SliderTheme.of(overlayContext).copyWith(
-                trackHeight: 5,
+                trackHeight: 4,
                 activeTrackColor: a.t.primary,
                 inactiveTrackColor: a.t.line,
                 thumbColor: a.t.primary,
@@ -2139,13 +1807,10 @@ Widget audioScreen(AppState a) {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    mmss(a.pos),
-                    style: fnt('DM Sans', size: 12, c: a.t.muted),
-                  ),
+                  Text(mmss(a.pos), style: fnt('Lato', size: 12, c: a.t.muted)),
                   Text(
                     mmss(audioSeconds),
-                    style: fnt('DM Sans', size: 12, c: a.t.muted),
+                    style: fnt('Lato', size: 12, c: a.t.muted),
                   ),
                 ],
               ),
@@ -2174,7 +1839,7 @@ Widget audioScreen(AppState a) {
           ],
         ),
       ),
-      const SizedBox(height: 24),
+      const SizedBox(height: 28),
       sectionLabel(a, a.s('speed')),
       const SizedBox(height: 8),
       chips(
@@ -2198,11 +1863,11 @@ Widget audioScreen(AppState a) {
       ),
       const SizedBox(height: 8),
       chips(['—', '15', '30', '60'], a.sleep, a.setSleep),
-      const SizedBox(height: 24),
+      const SizedBox(height: 28),
       pill(
         '${a.s('download')} · ${a.s('audio')}',
         () => a.go('downloads'),
-        border: a.t.primary,
+        border: a.t.line,
         fg: a.t.primary,
         font: a.ui.family,
         icon: Icon(Icons.download_outlined, size: 18, color: a.t.primary),

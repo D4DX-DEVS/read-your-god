@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import 'book_sync.dart';
 import 'config.dart';
+import 'flip.dart';
+import 'pages.dart';
 import 'reader.dart';
 import 'screens.dart';
 import 'state.dart';
@@ -36,9 +38,9 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
       case 'lang':
         return langScreen(a);
       case 'home':
-        return homeScreen(a);
+        return HomeView(a);
       case 'contents':
-        return contentsScreen(a);
+        return ContentsView(a);
       case 'search':
         return SearchView(a);
       case 'library':
@@ -66,7 +68,7 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
       case 'audio':
         return audioScreen(a);
       case 'reader':
-        return ReaderView(a, key: ValueKey('reader-${a.ch}'));
+        return ReaderView(a);
     }
     return const SizedBox.shrink();
   }
@@ -76,7 +78,7 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
     final dark = a.theme == 'dark';
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: plum,
+          seedColor: brown,
           brightness: dark ? Brightness.dark : Brightness.light,
         ).copyWith(
           primary: t.primary,
@@ -97,6 +99,8 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
       fontFamily: a.ui.family,
       scaffoldBackgroundColor: t.bg,
       dividerColor: t.line,
+      dividerTheme: DividerThemeData(color: t.line, thickness: 1, space: 1),
+      splashFactory: InkRipple.splashFactory,
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: t.primary,
         selectionColor: t.primary.withValues(alpha: 0.28),
@@ -105,32 +109,34 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: t.fg,
         contentTextStyle: fnt(a.ui.family, size: 14, c: t.bg),
-        actionTextColor: rose,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        actionTextColor: t.bg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       navigationBarTheme: NavigationBarThemeData(
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => fnt(
             a.ui.family,
-            size: 12,
+            size: 11.5,
             w: s.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w500,
-            c: s.contains(WidgetState.selected) ? t.primary : t.muted,
+                ? FontWeight.w600
+                : FontWeight.w400,
+            c: s.contains(WidgetState.selected) ? cream : creamMuted,
           ),
         ),
-        indicatorShape: const StadiumBorder(),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
           backgroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? t.primary : t.card,
+            (s) => s.contains(WidgetState.selected) ? t.primary : t.bg,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? t.onPrimary : t.fg,
+            (s) => s.contains(WidgetState.selected) ? t.onPrimary : t.muted,
           ),
           side: WidgetStatePropertyAll(BorderSide(color: t.line)),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 8),
           ),
@@ -141,13 +147,14 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? t.primary
-              : (dark ? const Color(0xFF6B5868) : const Color(0xFF9A8892)),
+              : (dark ? const Color(0xFF6B5545) : const Color(0xFFA08C7B)),
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: t.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: t.primary,
@@ -161,9 +168,7 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
     listenable: a,
     builder: (context, _) {
       final t = a.t;
-      final isLang = a.screen == 'lang';
-      final light = isLang || a.theme == 'dark';
-      final key = a.screen == 'reader' ? 'reader-${a.ch}' : a.screen;
+      final light = a.theme == 'dark';
       return MaterialApp(
         title: kAppName,
         debugShowCheckedModeBanner: false,
@@ -200,39 +205,25 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
                   : Brightness.dark,
             ),
             child: Scaffold(
-              backgroundColor: isLang ? plum : t.bg,
+              backgroundColor: light
+                  ? const Color(0xFF2A1F18)
+                  : const Color(0xFFDCCBB8), // the table the book lies on
               resizeToAvoidBottomInset: true,
-              body: SafeArea(
-                bottom: !a.isTab,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 600),
-                    child: Column(
-                      children: [
-                        if (a.isTab) tabHeader(a),
-                        if (AppState.subs.containsKey(a.screen)) subHeader(a),
-                        Expanded(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            switchInCurve: Curves.easeOutCubic,
-                            transitionBuilder: (child, anim) => FadeTransition(
-                              opacity: anim,
-                              child: SlideTransition(
-                                position: Tween(
-                                  begin: Offset(a.rtl ? -0.04 : 0.04, 0),
-                                  end: Offset.zero,
-                                ).animate(anim),
-                                child: child,
-                              ),
-                            ),
-                            child: KeyedSubtree(
-                              key: ValueKey(key),
-                              child: body(),
-                            ),
-                          ),
+              body: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: pageMaxWidth),
+                  child: Builder(
+                    builder: (context) => BookOpening(
+                      a,
+                      child: PageFlip(
+                        backward: _backward(),
+                        rtl: a.rtl,
+                        paper: t.bg,
+                        child: KeyedSubtree(
+                          key: ValueKey(a.screen),
+                          child: _page(context),
                         ),
-                        if (a.isTab) bottomNav(a),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -243,4 +234,36 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
       );
     },
   );
+
+  List<String> _shown = const [];
+
+  /// Whether the screen about to be shown lies before the current one in the book.
+  bool _backward() {
+    final from = _shown, to = a.stack;
+    _shown = to;
+    if (from.isEmpty) return false;
+    final i = AppState.tabs.indexOf(from.last),
+        j = AppState.tabs.indexOf(to.last);
+    if (i >= 0 && j >= 0) return j < i; // tab to tab: the bar's own order
+    return to.length < from.length;
+  }
+
+  /// Every screen is a page of the book. Title page, contents and chapters draw their own.
+  Widget _page(BuildContext context) {
+    if (const {'home', 'contents', 'reader'}.contains(a.screen)) return body();
+    final size = PageSize.of(context);
+    if (a.screen == 'lang') return bookPage(a, size, body: body());
+    return bookPage(
+      a,
+      size,
+      top: a.isTab ? tabStrip(a) : backStrip(a),
+      head: runningHead(
+        a,
+        a.s(AppState.subs[a.screen] ?? a.screen),
+        heading: true,
+      ),
+      body: body(),
+      nav: a.isTab ? bottomNav(a) : null,
+    );
+  }
 }

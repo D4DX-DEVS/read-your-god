@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:read_your_god/backend.dart';
 import 'package:read_your_god/data.dart';
+import 'package:read_your_god/flip.dart';
 import 'package:read_your_god/main.dart';
+import 'package:read_your_god/pages.dart';
+import 'package:read_your_god/reader.dart';
 import 'package:read_your_god/state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,15 +15,28 @@ Future<AppState> boot(
   Map<String, Object> prefs = const {},
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
-  await t.binding.setSurfaceSize(const Size(412, 892));
+  t.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(412, 892);
+  addTearDown(t.view.reset);
   final a = await AppState.load();
   await t.pumpWidget(ReadYourGodApp(a));
   await t.pumpAndSettle();
   return a;
 }
 
+const swipe = Offset(-200, 0); // finger moving towards the spine
+
 void main() {
-  setUpAll(loadBook);
+  setUpAll(() async {
+    await loadBook();
+    // the real typeface: line breaks depend on it
+    final lato = FontLoader('Lato');
+    for (final w in ['Regular', 'Bold', 'Black']) {
+      lato.addFont(rootBundle.load('assets/fonts/Lato-$w.ttf'));
+    }
+    await lato.load();
+  });
 
   testWidgets('bibliography: website inside the entry text is a tappable link', (
     t,
@@ -36,47 +53,59 @@ void main() {
       }
     }
 
-    for (final w in t.widgetList<SelectableText>(find.byType(SelectableText))) {
-      if (w.textSpan != null) walk(w.textSpan!);
+    // the list runs over several pages: turn them to the end of the book's last chapter but one
+    final ch = a.ch;
+    while (a.ch == ch) {
+      for (final w in t.widgetList<SelectableText>(
+        find.byType(SelectableText),
+      )) {
+        if (w.textSpan != null) walk(w.textSpan!);
+      }
+      await t.fling(find.byType(BookPager<(int, int)>), swipe, 1500);
+      await t.pumpAndSettle();
     }
     expect(linked, contains('www.islamtomorrow.com'));
     expect(linked, contains('islamqa.info'));
-    // only the chapter footer keeps a button; no per-entry "Read more" buttons
-    expect(find.textContaining('Read more'), findsOneWidget);
-  });
-  testWidgets('first launch: language picker -> Home, then choice persists', (
-    t,
-  ) async {
-    final a = await boot(t);
-    expect(a.screen, 'lang');
-    await t.tap(find.text('हिन्दी').first);
-    await t.pumpAndSettle();
-    expect((a.screen, a.lang), ('home', 'hi'));
-    expect(
-      find.text(strings['home']![2]),
-      findsWidgets,
-    ); // bottom nav localised
-    await t.pump(const Duration(milliseconds: 50));
-    SharedPreferences.setMockInitialValues(
-      (await SharedPreferences.getInstance()).getKeys().isEmpty
-          ? {}
-          : {
-              'ryg_state_v1': (await SharedPreferences.getInstance()).getString(
-                'ryg_state_v1',
-              )!,
-            },
-    );
-    final b = await AppState.load();
-    expect((b.screen, b.lang), ('home', 'hi')); // picker skipped on relaunch
   });
 
-  testWidgets('bottom nav switches tabs and Back returns Home', (t) async {
+  testWidgets(
+    'first launch: language picker -> Contents, then choice persists',
+    (t) async {
+      final a = await boot(t);
+      expect(a.screen, 'lang');
+      await t.tap(find.text('हिन्दी').first);
+      await t.pumpAndSettle();
+      expect((a.screen, a.lang), ('contents', 'hi'));
+      expect(
+        find.text(strings['home']![2]),
+        findsWidgets,
+      ); // bottom nav localised
+      await t.pump(const Duration(milliseconds: 50));
+      SharedPreferences.setMockInitialValues(
+        (await SharedPreferences.getInstance()).getKeys().isEmpty
+            ? {}
+            : {
+                'ryg_state_v1': (await SharedPreferences.getInstance())
+                    .getString('ryg_state_v1')!,
+              },
+      );
+      final b = await AppState.load();
+      expect(
+        (b.screen, b.lang),
+        ('contents', 'hi'),
+      ); // picker skipped on relaunch
+    },
+  );
+
+  testWidgets('bottom nav switches tabs and Back returns to Contents', (
+    t,
+  ) async {
     final a = await boot(
       t,
       prefs: {'ryg_state_v1': '{"chosen":true,"lang":"en","cl":"en"}'},
     );
-    expect(a.screen, 'home');
-    for (final k in ['contents', 'search', 'library', 'menu']) {
+    expect(a.screen, 'contents');
+    for (final k in ['home', 'search', 'library', 'menu']) {
       await t.tap(
         find.descendant(
           of: find.byType(NavigationBar),
@@ -88,7 +117,7 @@ void main() {
     }
     a.back();
     await t.pumpAndSettle();
-    expect(a.screen, 'home');
+    expect(a.screen, 'contents');
   });
 
   testWidgets('open a chapter from Contents, reader shows, Back returns', (
@@ -143,6 +172,152 @@ void main() {
     );
     final ctx = t.element(find.byType(NavigationBar));
     expect(Directionality.of(ctx), TextDirection.rtl);
+  });
+
+  group('book pages', () {
+    const saved = {'ryg_state_v1': '{"chosen":true,"lang":"en","cl":"en"}'};
+    (int, int) open(WidgetTester t) =>
+        t.widget<BookPager<(int, int)>>(find.byType(BookPager<(int, int)>)).pos;
+
+    testWidgets('the closed book opens by itself and only then takes taps', (
+      t,
+    ) async {
+      SharedPreferences.setMockInitialValues(saved);
+      final a = await AppState.load();
+      await t.pumpWidget(ReadYourGodApp(a));
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.byType(BookCover), findsOneWidget);
+      await t.tap(find.text(strings['home']![0]), warnIfMissed: false);
+      expect(a.screen, 'contents');
+      await t.pumpAndSettle();
+      expect(find.byType(BookCover), findsNothing);
+      await t.tap(find.text(strings['home']![0]));
+      expect(a.screen, 'home');
+      await t.pumpAndSettle();
+    });
+
+    testWidgets('swipes turn pages, across chapters and back', (t) async {
+      final a = await boot(t, prefs: saved);
+      a.goCh(4);
+      await t.pumpAndSettle();
+      expect(open(t), (4, 0));
+      final pager = find.byType(BookPager<(int, int)>);
+      await t.fling(pager, -swipe, 1500);
+      await t.pumpAndSettle();
+      final (ch, page) = open(t); // last page of the chapter before
+      expect((ch, a.ch), (3, 3));
+      expect(page, greaterThan(0));
+      await t.fling(pager, swipe, 1500);
+      await t.pumpAndSettle();
+      expect(open(t), (4, 0));
+      // a short, slow drag falls back
+      await t.timedDrag(
+        pager,
+        const Offset(-60, 0),
+        const Duration(milliseconds: 400),
+      );
+      await t.pumpAndSettle();
+      expect(open(t), (4, 0));
+    });
+
+    testWidgets('Urdu turns the other way', (t) async {
+      final a = await boot(
+        t,
+        prefs: {'ryg_state_v1': '{"chosen":true,"lang":"ur","cl":"ur"}'},
+      );
+      a.goCh(4);
+      await t.pumpAndSettle();
+      await t.fling(find.byType(BookPager<(int, int)>), -swipe, 1500);
+      await t.pumpAndSettle();
+      expect(open(t), (4, 1));
+    });
+
+    testWidgets('every line is on exactly one page, at every text size', (
+      t,
+    ) async {
+      final a = await boot(t, prefs: saved);
+      a.goCh(3);
+      for (final (lang, size) in [('en', 1), ('en', 5), ('ml', 3), ('ur', 5)]) {
+        a.update(() {
+          a.cl = lang;
+          a.size = size;
+        });
+        await t.pumpAndSettle();
+        final l = BookLayout.of(t.element(find.byType(ReaderView)), a);
+        for (var c = 0; c < book.length; c++) {
+          if (specialPage(c) != null) continue;
+          var block = -3, line = 0, lines = 0;
+          final seen = <int>{};
+          for (final page in l.pages(c)) {
+            expect(page, isNotEmpty);
+            var y = 0.0;
+            for (final p in page) {
+              if (p.block != block) {
+                expect(line, lines); // the block before was finished
+                expect(p.from, 0);
+                (block, lines) = (p.block, p.lines);
+                seen.add(block);
+              } else {
+                expect(p.from, line);
+              }
+              line = p.to;
+              y += p.gap + (p.to - p.from) * p.lineH;
+            }
+            expect(y, lessThanOrEqualTo(l.size.bodyH + 0.5));
+          }
+          expect(line, lines);
+          expect(
+            seen.where((b) => b >= 0).length,
+            book[c].blocksFor(l.bodyLang(c)).length,
+          );
+        }
+      }
+    });
+
+    testWidgets('text is drawn with the line breaks that were measured', (
+      t,
+    ) async {
+      final a = await boot(t, prefs: saved);
+      for (final lang in ['en', 'ml', 'hi', 'ur']) {
+        a.update(() => a.cl = lang);
+        for (final ch in [3, 9, 19, 21, 49]) {
+          a.goCh(ch);
+          await t.pumpAndSettle();
+          final l = BookLayout.of(t.element(find.byType(ReaderView)), a);
+          final texts = l.pages(ch)[0].where((p) => p.block >= 0).toList();
+          final drawn = find.byType(SelectableText);
+          expect(drawn, findsNWidgets(texts.length));
+          for (final (i, p) in texts.indexed) {
+            expect(
+              t.getSize(drawn.at(i)).height,
+              closeTo(p.lines * p.lineH, 1),
+              reason: '$lang chapter $ch block ${p.block}',
+            );
+          }
+        }
+      }
+    });
+
+    testWidgets('the open page is remembered', (t) async {
+      final a = await boot(t, prefs: saved);
+      a.goCh(9);
+      await t.pumpAndSettle();
+      final pager = find.byType(BookPager<(int, int)>);
+      for (var i = 0; i < 3; i++) {
+        await t.fling(pager, swipe, 1500);
+        await t.pumpAndSettle();
+      }
+      final at = open(t);
+      expect(at, (9, 3));
+      a.back();
+      await t.pumpAndSettle();
+      a.goCh(9);
+      await t.pumpAndSettle();
+      expect(open(t), at);
+      final b = await AppState.load();
+      expect(b.ch, 9);
+      expect(b.at, a.at);
+    });
   });
 
   group('reader annotations', () {
@@ -210,10 +385,7 @@ void main() {
 
     testWidgets('tap annotation -> Delete -> Undo restores it', (t) async {
       final a = await openReader(t);
-      final first = t
-          .widget<SelectableText>(find.byType(SelectableText).first)
-          .textSpan!
-          .toPlainText();
+      final first = book[3].blocks[0].x;
       final x = a.addAnnot(
         kind: 'n',
         para: 0,
@@ -225,7 +397,7 @@ void main() {
       );
       await t.pumpAndSettle();
       final r = t.getTopLeft(find.byType(SelectableText).first);
-      await t.tapAt(r + const Offset(4, 8));
+      await t.tapAt(r + const Offset(30, 8)); // past the indent
       await t.pumpAndSettle();
       expect(find.text('hello'), findsWidgets);
       await t.tap(find.text(strings['delete']![0]));

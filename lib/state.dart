@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'backend.dart';
 import 'data.dart';
 
+/// Colour roles. Light is the printed book's page with brown ink.
 class Pal {
   final Color bg,
       fg,
@@ -18,7 +19,8 @@ class Pal {
       verse,
       primary,
       onPrimary,
-      accent;
+      accent,
+      panel; // the one dark surface (tab bar, share card)
   const Pal(
     this.bg,
     this.fg,
@@ -30,54 +32,57 @@ class Pal {
     this.primary,
     this.onPrimary,
     this.accent,
+    this.panel,
   );
 }
 
 const palettes = {
+  // brown ink on white paper
   'light': Pal(
-    Color(0xFFFBF6F4),
-    Color(0xFF2A1C2A),
+    Color(0xFFFFFCF8),
+    Color(0xFF38241A),
     Color(0xFFFFFFFF),
-    Color(0xFF6B5868),
-    Color(0xFFE8DAD6),
-    Color(0xFFF3E8E6),
-    Color(0xFFFBEFE8),
-    Color(0xFF4A2F47),
+    Color(0xFF78604F),
+    Color(0xFFE6D8CA),
+    Color(0xFFF6ECE1),
+    Color(0xFFF6ECE1),
+    Color(0xFF6B4226),
     Color(0xFFFFFFFF),
-    Color(0xFF8F4F3C),
+    Color(0xFF8A5A34),
+    Color(0xFF4A2C1A),
   ),
   'sepia': Pal(
-    Color(0xFFF1E4C8),
-    Color(0xFF3B2F1E),
-    Color(0xFFF8EEDA),
-    Color(0xFF65543A),
-    Color(0xFFDCCBA6),
-    Color(0xFFE8D8B5),
-    Color(0xFFF8EEDA),
-    Color(0xFF4A2F47),
-    Color(0xFFFFFFFF),
-    Color(0xFF7A4630),
+    Color(0xFFF2E3C9),
+    Color(0xFF3A2616),
+    Color(0xFFF9EFDB),
+    Color(0xFF6B5237),
+    Color(0xFFD8C29D),
+    Color(0xFFE8D5B2),
+    Color(0xFFE8D5B2),
+    Color(0xFF6B4226),
+    Color(0xFFFFF8EA),
+    Color(0xFF7D4E2A),
+    Color(0xFF4A2C1A),
   ),
   'dark': Pal(
-    Color(0xFF241724),
-    Color(0xFFFBF6F4),
-    Color(0xFF3A2640),
-    Color(0xFFD8C3C6),
-    Color(0xFF5A3F58),
-    Color(0xFF47304A),
-    Color(0xFF47304A),
-    Color(0xFFE3B7A3),
-    Color(0xFF2A1C2A),
-    Color(0xFFE8DAD6),
+    Color(0xFF1D1510),
+    Color(0xFFF0E4D6),
+    Color(0xFF2A1F18),
+    Color(0xFFB9A592),
+    Color(0xFF46372C),
+    Color(0xFF35281F),
+    Color(0xFF35281F),
+    Color(0xFFDDB48C),
+    Color(0xFF2A1A10),
+    Color(0xFFDDB48C),
+    Color(0xFF3A2A1F),
   ),
 };
 
-const plum = Color(0xFF4A2F47);
-const rose = Color(0xFFD9A58F);
-const blush = Color(0xFFFBF6F4);
-const sand = Color(0xFFE8CFC4);
-const noteBg = Color(0xFFF8E6DE);
-const noteFg = Color(0xFF5A2E22);
+const brown = Color(0xFF5A3620); // the book's cover
+const tan = Color(0xFFE0B88F);
+const cream = Color(0xFFF8EFE4); // text on dark brown panels
+const creamMuted = Color(0xFFCDB8A4); // secondary text on dark brown panels
 const hlColors = [
   Color(0xFFF6D860),
   Color(0xFF9ED9A8),
@@ -85,27 +90,24 @@ const hlColors = [
   Color(0xFFF0A9C0),
 ];
 
-// Amiri is static (Regular/Bold); the other bundled fonts are variable, so set the wght axis explicitly.
+// Lato and Amiri are static fonts; the Noto fonts are variable, so set their wght axis explicitly.
 TextStyle fnt(
   String family, {
   double size = 14,
   FontWeight w = FontWeight.w400,
   Color? c,
   double? h,
-  double? ls,
-  FontStyle? italic,
 }) => TextStyle(
   fontFamily: family,
   fontSize: size,
   fontWeight: w,
   color: c,
   height: h,
-  // tracking breaks joined/shaped scripts (Urdu, Malayalam, Devanagari)
-  letterSpacing: (family == 'DM Sans' || family == 'Fraunces') ? ls : null,
-  fontStyle: italic,
-  fontVariations: family == 'Amiri'
-      ? null
-      : [FontVariation('wght', w.value.toDouble())],
+  letterSpacing:
+      0, // not Material's own: page breaks are measured with exactly this style
+  fontVariations: family.startsWith('Noto')
+      ? [FontVariation('wght', w.value.toDouble())]
+      : null,
 );
 
 /// A highlight ('h') or note ('n') on a span of a paragraph.
@@ -194,20 +196,23 @@ class AppState extends ChangeNotifier {
 
   String lang = 'en', cl = 'en';
   int ch = 0,
-      reading = 0,
       size = 3,
-      space = 2,
+      space =
+          0, // the printed book's line spacing
       speed = 1,
       sleep = 0,
       helpful = 0;
-  String theme = 'light', libTab = 'bm', tab = 'toc', q = '';
+  String theme = 'light', libTab = 'bm', q = '';
   List<int> marks = [];
   List<Annot> annots = [];
   Map<int, double> progress = {};
   List<String> recents = [];
+
+  /// Where the book is open: chapter, block, character in that block.
+  List<int> at = [0, -1, 0];
   bool started = false, sbs = false, playing = false, sent = false;
   Backend backend = defaultBackend();
-  Map<String, bool> tog = {'verse': true, 'alerts': false, 'stats': true};
+  Map<String, bool> tog = {'alerts': false, 'stats': true};
   Map<String, bool> dl = {'en': true, 'ml': false, 'hi': false, 'ur': false};
   Map<String, bool> dla = {'en': false, 'ml': false, 'hi': false, 'ur': false};
   Map<String, double> dlProg = {}; // in-flight downloads: key -> 0..1
@@ -278,11 +283,11 @@ class AppState extends ChangeNotifier {
     _save();
   }
 
-  /// Opens a screen: tabs reset the stack (Back from a tab goes Home), anything else is pushed.
+  /// Opens a screen: tabs reset the stack (Back from a tab goes to Contents, where the app starts), anything else is pushed.
   void go(String to) => update(() {
     sent = false;
     if (tabs.contains(to)) {
-      stack = to == 'home' ? ['home'] : ['home', to];
+      stack = to == 'contents' ? ['contents'] : ['contents', to];
     } else if (stack.last != to) {
       stack = [...stack, to];
     }
@@ -293,7 +298,9 @@ class AppState extends ChangeNotifier {
     if (stack.length > 1) stack = stack.sublist(0, stack.length - 1);
   });
 
-  void goCh(int i) => update(() {
+  /// Opens chapter [i], at [block] and [off] if given, else where it was last left.
+  void goCh(int i, {int? block, int off = 0}) => update(() {
+    if (block != null || at[0] != i) at = [i, block ?? -1, off];
     ch = i;
     started = true;
     if (stack.last == 'reader') {
@@ -305,7 +312,7 @@ class AppState extends ChangeNotifier {
   void chooseLang(String code) => update(() {
     lang = code;
     cl = code;
-    stack = ['home'];
+    stack = ['contents'];
   });
 
   // ---- bookmarks, annotations, progress ----
@@ -455,7 +462,6 @@ class AppState extends ChangeNotifier {
     'cl': cl,
     'size': size,
     'space': space,
-    'reading': reading,
     'theme': theme,
     'marks': marks,
     'annots': [for (final a in annots) a.toJson()],
@@ -466,6 +472,7 @@ class AppState extends ChangeNotifier {
     'dl': dl,
     'dla': dla,
     'ch': ch,
+    'at': at,
     'ids': bookIds,
     'started': started,
     'chosen': langChosen || screen != 'lang',
@@ -502,7 +509,6 @@ class AppState extends ChangeNotifier {
       a.cl = code(m['cl']);
       a.size = inRange(m['size'], 1, 5, a.size);
       a.space = inRange(m['space'], 0, 2, a.space);
-      a.reading = inRange(m['reading'], 0, 1, a.reading);
       a.speed = inRange(m['speed'], 0, speedSteps.length - 1, a.speed);
       a.theme = palettes.containsKey(m['theme'])
           ? m['theme'] as String
@@ -519,6 +525,13 @@ class AppState extends ChangeNotifier {
       }
 
       a.ch = chapterAt(m['ch']) ?? 0;
+      final at = m['at'];
+      if (at is List &&
+          at.length == 3 &&
+          at.every((v) => v is int) &&
+          chapterAt(at[0]) == a.ch) {
+        a.at = [a.ch, at[1] as int, at[2] as int];
+      }
       a.started = m['started'] == true;
       if (m['marks'] is List) {
         a.marks = [for (final i in m['marks'] as List) ?chapterAt(i)];
@@ -546,7 +559,7 @@ class AppState extends ChangeNotifier {
       a.dl = flags(m['dl'], a.dl);
       a.dla = flags(m['dla'], a.dla);
       a.langChosen = m['chosen'] == true;
-      if (a.langChosen) a.stack = ['home']; // skip the first-launch picker
+      if (a.langChosen) a.stack = ['contents']; // skip the first-launch picker
     } catch (_) {
       // corrupt data: keep defaults
     }

@@ -7,38 +7,38 @@ void main() {
     test(
       'tabs reset the stack; sub screens push; back pops; never below 1',
       () {
-        final a = AppState()..stack = ['home'];
-        a.go('contents');
-        expect(a.stack, ['home', 'contents']);
+        final a = AppState()..stack = ['contents'];
+        a.go('home');
+        expect(a.stack, ['contents', 'home']);
         a.go('about');
-        expect(a.stack, ['home', 'contents', 'about']);
+        expect(a.stack, ['contents', 'home', 'about']);
         a.go('about'); // duplicate push ignored
         expect(a.stack.length, 3);
         a.go('library');
-        expect(a.stack, ['home', 'library']);
-        a.go('home');
-        expect(a.stack, ['home']);
+        expect(a.stack, ['contents', 'library']);
+        a.go('contents');
+        expect(a.stack, ['contents']);
         a.back();
-        expect(a.stack, ['home']);
-        expect(a.canPop, isTrue); // lets the OS close the app from Home
+        expect(a.stack, ['contents']);
+        expect(a.canPop, isTrue); // lets the OS close the app from Contents
       },
     );
 
     test('goCh opens reader once; prev/next replace instead of stacking', () {
-      final a = AppState()..stack = ['home', 'contents'];
+      final a = AppState()..stack = ['contents'];
       a.goCh(5);
       expect((a.ch, a.screen, a.started), (5, 'reader', true));
       a.goCh(6);
-      expect(a.stack, ['home', 'contents', 'reader']);
+      expect(a.stack, ['contents', 'reader']);
       a.back();
       expect(a.screen, 'contents');
     });
 
-    test('chooseLang sets UI + content language and goes Home', () {
+    test('chooseLang sets UI + content language and opens Contents', () {
       final a = AppState();
       a.chooseLang('hi');
       expect((a.lang, a.cl), ('hi', 'hi'));
-      expect(a.stack, ['home']);
+      expect(a.stack, ['contents']);
       expect(a.rtl, isFalse);
       a.chooseLang('ur');
       expect(a.rtl, isTrue);

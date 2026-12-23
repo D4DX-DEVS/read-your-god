@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'config.dart';
 import 'data.dart';
+import 'flip.dart';
+import 'pages.dart';
 import 'screens.dart';
 import 'state.dart';
 import 'widgets.dart';
@@ -22,35 +24,25 @@ class ReaderView extends StatefulWidget {
 
 class _ReaderViewState extends State<ReaderView> {
   AppState get a => widget.a;
-  final sc = ScrollController();
   final _recs = <TapGestureRecognizer>[];
   int helpful = 0;
 
   @override
   void initState() {
     super.initState();
-    sc.addListener(_onScroll);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!sc.hasClients) return;
-      final max = sc.position.maxScrollExtent;
-      final saved = a.progress[a.ch] ?? 0;
-      if (max <= 0) {
-        a.setProgress(a.ch, 1);
-      } else if (saved > 0.02 && saved < 0.97) {
-        sc.jumpTo(saved * max);
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _seen());
   }
 
-  void _onScroll() {
-    if (!sc.hasClients) return;
-    final max = sc.position.maxScrollExtent;
-    if (max > 0) a.setProgress(a.ch, sc.offset / max);
+  /// Records how far the open chapter has been read.
+  void _seen() {
+    if (!mounted) return;
+    final l = BookLayout.of(context, a);
+    final n = l.pages(a.ch).length;
+    a.setProgress(a.ch, (l.pageAt(a.ch, a.at[1], a.at[2]) + 1) / n);
   }
 
   @override
   void dispose() {
-    sc.dispose();
     for (final r in _recs) {
       r.dispose();
     }
@@ -64,22 +56,22 @@ class _ReaderViewState extends State<ReaderView> {
   }
 
   // ---------------------------------------------------------------- annotations
-  List<InlineSpan> _spans(int para, List<_Seg> segs) {
-    final full = segs.map((g) => g.text).join();
+  List<InlineSpan> _spans(int ch, int para, List<_Seg> segs, int skip) {
+    final block = book[ch].blocksFor(a.isMissing(ch) ? 0 : a.ci)[para].x;
     // only marks whose text still sits at their offsets: a note made in one content language must not land on garbage in another
     final an = a.annots
         .where(
           (x) =>
-              x.ch == a.ch &&
+              x.ch == ch &&
               x.para == para &&
-              x.end <= full.length &&
-              full.substring(x.start, x.end) == x.text,
+              x.end <= block.length &&
+              block.substring(x.start, x.end) == x.text,
         )
         .toList();
     final cuts = <int>{
       for (final x in an) ...[x.start, x.end],
     };
-    var pos = 0;
+    var pos = skip;
     final out = <InlineSpan>[];
     for (final seg in segs) {
       final s0 = pos, e0 = pos + seg.text.length;
@@ -100,9 +92,8 @@ class _ReaderViewState extends State<ReaderView> {
         if (seg.url != null) {
           final u = seg.url!;
           style = TextStyle(
-            color: a.t.primary,
             decoration: TextDecoration.underline,
-            decorationColor: a.t.primary,
+            decorationColor: a.t.fg,
           );
           rec = _rec(() => openUrl(a, u));
         }
@@ -147,170 +138,44 @@ class _ReaderViewState extends State<ReaderView> {
     ];
   }
 
-  static final _url = RegExp(r'^(https?://|www\.)\S+$');
-
-  List<Widget> _blocks(
-    double px,
-    double lh,
-    String bf,
-    TextStyle body,
-    TextStyle small,
-  ) {
-    final t = a.t;
-    final bs = book[a.ch].blocksFor(a.isMissing(a.ch) ? 0 : a.ci);
-    final out = <Widget>[];
-    for (var i = 0; i < bs.length; i++) {
-      final b = bs[i];
-      switch (b.t) {
-        case 'h':
-          out.add(
-            Padding(
-              padding: EdgeInsets.only(top: px * 0.4),
-              child: Text(
-                b.x,
-                style: fnt(
-                  bf,
-                  size: (px * 1.2).roundToDouble(),
-                  w: FontWeight.w700,
-                  h: 1.45,
-                  c: t.primary,
-                ),
-              ),
+  /// One block of text. Selections are stored as positions in the block, not in what is shown.
+  Widget _selectable(int ch, Piece p) {
+    final s = p.set;
+    final para = p.block;
+    final count = a.annots.where((x) => x.ch == ch && x.para == para).length;
+    final own = s.text.substring(s.skip);
+    final segs = BookLayout.isUrl(s.text)
+        ? [
+            _Seg(
+              own,
+              own.startsWith('http') ? own.trim() : 'https://${own.trim()}',
             ),
-          );
-        case 'li':
-          out.add(
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 10,
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(top: px * lh * 0.42),
-                  child: Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: t.fg,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: _selectable(
-                    i,
-                    _linkSegs(b.x, book[a.ch].blocks[i].u),
-                    body,
-                  ),
-                ),
-              ],
-            ),
-          );
-        case 'verse':
-          out.add(
-            box(
-              bg: t.verse,
-              border: t.line,
-              radius: 16,
-              pad: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [
-                  _selectable(
-                    i,
-                    [_Seg(b.x)],
-                    bf == 'DM Sans'
-                        ? body.copyWith(fontStyle: FontStyle.italic)
-                        : body,
-                  ), // faux italic skews Indic/Urdu scripts
-                  if (b.r.isNotEmpty)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${a.sc('quran')} \u2066${b.r}\u2069',
-                            style: small,
-                          ),
-                        ),
-                        iconBtn(
-                          Icons.copy_outlined,
-                          () => copyText(a, '${b.x}\n${a.sc('quran')} ${b.r}'),
-                          tip: a.s('copy'),
-                          size: 18,
-                          color: t.muted,
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          );
-        case 'hadith':
-          out.add(
-            box(
-              bg: t.chip,
-              radius: 16,
-              pad: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 6,
-                children: [
-                  if (b.r.isNotEmpty)
-                    Text(
-                      '${a.sc('hadithLbl')} · ${a.hadithSrc(b.r)}',
-                      style: small,
-                    ),
-                  _selectable(i, [_Seg(b.x)], body),
-                ],
-              ),
-            ),
-          );
-        case 'credit':
-          out.add(Text(b.x, style: fnt(bf, size: 13, h: 1.6, c: t.muted)));
-        default:
-          if (RegExp(
-            r'^read more on:?$',
-            caseSensitive: false,
-          ).hasMatch(b.x.trim())) {
-            break;
-          }
-          if (_url.hasMatch(b.x.trim())) {
-            final u = b.x.trim();
-            out.add(
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: pill(
-                  a.s('readMore'),
-                  () => openUrl(a, u.startsWith('http') ? u : 'https://$u'),
-                  border: t.line,
-                  fg: t.primary,
-                  font: a.ui.family,
-                  icon: Icon(Icons.open_in_new, size: 18, color: t.primary),
-                ),
-              ),
-            );
-          } else {
-            out.add(_selectable(i, [_Seg(b.x)], body));
-          }
-      }
-    }
-    return out;
-  }
-
-  Widget _selectable(int para, List<_Seg> segs, TextStyle base) {
-    final count = a.annots.where((x) => x.ch == a.ch && x.para == para).length;
+          ]
+        : _linkSegs(own, book[ch].blocks.elementAtOrNull(para)?.u ?? '');
     return SelectableText.rich(
-      TextSpan(style: base, children: _spans(para, segs)),
+      TextSpan(
+        style: s.style,
+        children: [
+          if (s.indent) s.lead,
+          ..._spans(ch, para, segs, s.skip),
+          if (s.suffix.isNotEmpty) TextSpan(text: s.suffix),
+        ],
+      ),
       key: ValueKey(
-        'p$para-$count',
+        'p$ch-$para-${p.from}-$count',
       ), // rebuilt after an annotation so the old selection clears
+      textAlign: s.align,
+      textDirection: s.dir,
+      strutStyle: s.strut,
       cursorColor: a.t.primary,
       contextMenuBuilder: (ctx, es) {
-        final v = es.textEditingValue;
-        final sel = v.selection;
-        final chosen = sel.isCollapsed
-            ? ''
-            : v.text.substring(sel.start, sel.end);
+        final sel = es.textEditingValue.selection;
+        final start = sel.isValid ? s.toText(sel.start) : 0;
+        final end = sel.isValid ? s.toText(sel.end) : 0;
+        final chosen = book[ch]
+            .blocksFor(a.isMissing(ch) ? 0 : a.ci)[para]
+            .x
+            .substring(start, end);
         final items = <ContextMenuButtonItem>[
           for (final i in es.contextMenuButtonItems)
             if (i.type == ContextMenuButtonType.copy ||
@@ -325,8 +190,8 @@ class _ReaderViewState extends State<ReaderView> {
                   (c) => a.addAnnot(
                     kind: 'h',
                     para: para,
-                    start: sel.start,
-                    end: sel.end,
+                    start: start,
+                    end: end,
                     color: c,
                     text: chosen,
                   ),
@@ -342,8 +207,8 @@ class _ReaderViewState extends State<ReaderView> {
                     a.addAnnot(
                       kind: 'n',
                       para: para,
-                      start: sel.start,
-                      end: sel.end,
+                      start: start,
+                      end: end,
                       color: 2,
                       text: chosen,
                       body: body,
@@ -377,7 +242,7 @@ class _ReaderViewState extends State<ReaderView> {
       children: [
         Text(
           a.s('chooseColor'),
-          style: fnt(a.ui.family, size: 18, w: FontWeight.w700, c: a.t.fg),
+          style: fnt(a.ui.family, size: 20, w: FontWeight.w600, c: a.t.fg),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -418,7 +283,7 @@ class _ReaderViewState extends State<ReaderView> {
         backgroundColor: a.t.card,
         title: Text(
           a.s('addNote'),
-          style: fnt(a.ui.family, size: 18, w: FontWeight.w700, c: a.t.fg),
+          style: fnt(a.ui.family, size: 20, w: FontWeight.w600, c: a.t.fg),
         ),
         content: TextField(
           controller: c,
@@ -430,7 +295,7 @@ class _ReaderViewState extends State<ReaderView> {
           decoration: InputDecoration(
             hintText: a.s('noteHint'),
             hintStyle: fnt(a.ui.family, size: 16, c: a.t.muted),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
         ),
         actions: [
@@ -440,8 +305,8 @@ class _ReaderViewState extends State<ReaderView> {
               a.s('cancel'),
               style: fnt(
                 a.ui.family,
-                size: 14,
-                w: FontWeight.w700,
+                size: 15,
+                w: FontWeight.w600,
                 c: a.t.muted,
               ),
             ),
@@ -451,11 +316,14 @@ class _ReaderViewState extends State<ReaderView> {
               backgroundColor: a.t.primary,
               foregroundColor: a.t.onPrimary,
               minimumSize: const Size(64, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () => Navigator.of(ctx).pop(c.text.trim()),
             child: Text(
               a.s('save'),
-              style: fnt(a.ui.family, size: 14, w: FontWeight.w700),
+              style: fnt(a.ui.family, size: 15, w: FontWeight.w600),
             ),
           ),
         ],
@@ -472,17 +340,17 @@ class _ReaderViewState extends State<ReaderView> {
         children: [
           box(
             bg: a.t.verse,
-            radius: 14,
-            pad: const EdgeInsets.all(14),
+            radius: 16,
+            pad: const EdgeInsets.all(16),
             child: IntrinsicHeight(
               child: Row(
-                spacing: 12,
+                spacing: 14,
                 children: [
                   Container(
-                    width: 5,
+                    width: 3,
                     decoration: BoxDecoration(
                       color: hlColors[x.color],
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                   Expanded(
@@ -595,18 +463,8 @@ class _ReaderViewState extends State<ReaderView> {
   // ---------------------------------------------------------------- sheets
   void _settingsSheet() => openSheet(a, (ctx) {
     Widget label(String s) => Padding(
-      padding: EdgeInsets.only(top: 14, bottom: a.lang == 'ur' ? 10 : 6),
-      child: Text(
-        s,
-        style: fnt(
-          a.ui.family,
-          size: 12,
-          w: FontWeight.w700,
-          c: a.t.muted,
-          h: a.lang == 'ur' ? 1.9 : null,
-          ls: 0.5,
-        ),
-      ),
+      padding: EdgeInsets.only(top: 18, bottom: a.lang == 'ur' ? 6 : 8),
+      child: sectionLabel(a, s),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -616,16 +474,17 @@ class _ReaderViewState extends State<ReaderView> {
           children: [
             Text(
               'Aa',
-              style: fnt('Fraunces', size: 20, w: FontWeight.w700, c: a.t.fg),
+              style: fnt('Lato', size: 24, w: FontWeight.w600, c: a.t.fg),
             ),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               child: Text(
                 a.s('done'),
                 style: fnt(
                   a.ui.family,
-                  size: 14,
-                  w: FontWeight.w700,
+                  size: 15,
+                  w: FontWeight.w600,
                   c: a.t.primary,
                 ),
               ),
@@ -633,7 +492,7 @@ class _ReaderViewState extends State<ReaderView> {
           ],
         ),
         label(a.s('textSize')),
-        sizeButtons(a, bg: a.t.bg),
+        sizeButtons(a),
         label(a.s('spacing')),
         ltr(
           Row(
@@ -641,17 +500,20 @@ class _ReaderViewState extends State<ReaderView> {
             children: [
               for (final (i, k) in ['compact', 'normal', 'relaxed'].indexed)
                 Expanded(
-                  child: pill(
-                    a.s(k),
-                    () => a.update(() => a.space = i),
-                    bg: a.t.bg,
-                    fg: a.t.fg,
-                    border: a.space == i ? a.t.primary : a.t.line,
-                    bw: 2,
-                    radius: 12,
-                    size: 13,
-                    font: a.ui.family,
-                    pad: EdgeInsets.zero,
+                  child: choice(
+                    a,
+                    on: a.space == i,
+                    onTap: () => a.update(() => a.space = i),
+                    child: Text(
+                      a.s(k),
+                      textAlign: TextAlign.center,
+                      style: fnt(
+                        a.ui.family,
+                        size: 13,
+                        w: FontWeight.w600,
+                        c: a.t.fg,
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -659,8 +521,24 @@ class _ReaderViewState extends State<ReaderView> {
         ),
         label(a.s('theme')),
         themeButtons(a),
-        label(a.s('readingMode')),
-        modeButtons(a),
+        const SizedBox(height: 14),
+        hairline(a),
+        tile(
+          a,
+          onTap: () {
+            Navigator.of(ctx).pop();
+            a.go('langset');
+          },
+          leading: Icon(Icons.language, size: 22, color: a.t.fg),
+          title: Text(
+            a.s('language'),
+            style: fnt(a.ui.family, size: 16, c: a.t.fg),
+          ),
+          trailing: Text(
+            a.ct.native,
+            style: fnt(a.ct.family, size: 15, c: a.t.muted),
+          ),
+        ),
         if (a.cl != 'en')
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -685,14 +563,14 @@ class _ReaderViewState extends State<ReaderView> {
         children: [
           Text(
             a.s('shareChapter'),
-            style: fnt(a.ui.family, size: 18, w: FontWeight.w700, c: a.t.fg),
+            style: fnt(a.ui.family, size: 20, w: FontWeight.w600, c: a.t.fg),
           ),
           dirw(
             a.ctDir,
             box(
-              bg: plum,
+              bg: a.t.panel,
               radius: 16,
-              pad: const EdgeInsets.all(18),
+              pad: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 10,
@@ -701,10 +579,10 @@ class _ReaderViewState extends State<ReaderView> {
                     a.titleOf(a.ch),
                     style: fnt(
                       a.fontOf(a.ch),
-                      size: 18,
-                      w: FontWeight.w700,
-                      c: blush,
-                      h: 1.6,
+                      size: 20,
+                      w: FontWeight.w600,
+                      c: cream,
+                      h: a.dirOf(a.ch) == TextDirection.rtl ? 1.9 : 1.3,
                     ),
                   ),
                   ltr(
@@ -712,7 +590,7 @@ class _ReaderViewState extends State<ReaderView> {
                       kWebsite.isEmpty
                           ? a.s('appName')
                           : '${a.s('appName')} · $kWebsite',
-                      style: fnt('DM Sans', size: 12, c: sand),
+                      style: fnt('Lato', size: 13, c: creamMuted),
                     ),
                   ),
                 ],
@@ -729,7 +607,6 @@ class _ReaderViewState extends State<ReaderView> {
             fg: Colors.white,
             bw: 0,
             minH: 52,
-            radius: 26,
             size: 15,
             icon: const Icon(Icons.chat, color: Colors.white, size: 20),
           ),
@@ -771,6 +648,264 @@ class _ReaderViewState extends State<ReaderView> {
     );
   }
 
+  /// What the old end-of-chapter buttons offered; the printed page has no room for them.
+  void _moreSheet() => openSheet(a, (ctx) {
+    void leave(VoidCallback f) {
+      Navigator.of(ctx).pop();
+      f();
+    }
+
+    Widget row(IconData icon, String text, VoidCallback f) => tile(
+      a,
+      onTap: () => leave(f),
+      leading: Icon(icon, size: 22, color: a.t.fg),
+      title: Text(text, style: fnt(a.ui.family, size: 16, c: a.t.fg, h: 1.4)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        group(a, [
+          row(Icons.ios_share, a.s('shareChapter'), _shareSheet),
+          row(Icons.headphones_outlined, a.s('audio'), () => a.go('audio')),
+          row(
+            Icons.open_in_new,
+            a.s('readMore'),
+            () => openUrl(a, 'https://aboutislam.net'),
+          ),
+          row(Icons.help_outline, a.s('askQ'), () => a.go('ask')),
+          row(Icons.flag_outlined, a.s('report'), () => a.go('report')),
+        ]),
+        hairline(a),
+        const SizedBox(height: 16),
+        Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: Text(
+                a.s('helpful'),
+                style: fnt(a.ui.family, size: 15, c: a.t.fg, h: 1.4),
+              ),
+            ),
+            for (final (k, v) in [('yes', 1), ('no', 2)])
+              choice(
+                a,
+                on: helpful == v,
+                onTap: () => leave(() => setState(() => helpful = v)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Text(
+                    a.s(k),
+                    style: fnt(a.ui.family, size: 15, c: a.t.fg),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Text(
+          a.s('courtesy'),
+          textAlign: TextAlign.center,
+          style: fnt(a.ui.family, size: 13, c: a.t.muted),
+        ),
+      ],
+    );
+  });
+
+  // ---------------------------------------------------------------- pages
+  /// The lines of a block that fall on this page. The whole block is laid out and the rest clipped
+  /// away, so justified lines break exactly where they do on the neighbouring page.
+  Widget _piece(int ch, Piece p) {
+    final s = p.set;
+    Widget text = p.block < 0
+        ? Semantics(
+            header: p.block == -1,
+            child: Text.rich(
+              s.span,
+              textAlign: s.align,
+              textDirection: s.dir,
+              strutStyle: s.strut,
+            ),
+          )
+        : _selectable(ch, p);
+    if (!p.whole) {
+      text = SizedBox(
+        height: (p.to - p.from) * p.lineH,
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: 0,
+            maxHeight: double.infinity,
+            child: Transform.translate(
+              offset: Offset(0, -p.from * p.lineH),
+              child: text,
+            ),
+          ),
+        ),
+      );
+    }
+    if (s.inset > 0) {
+      text = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: s.inset,
+            child: p.from == 0
+                ? Text(s.marker, strutStyle: s.strut, style: s.style)
+                : null,
+          ),
+          Expanded(child: text),
+        ],
+      );
+    }
+    return Padding(
+      padding: EdgeInsets.only(top: p.gap),
+      child: dirw(s.dir, SizedBox(width: double.infinity, child: text)),
+    );
+  }
+
+  /// Dedication and the closing verse, in their frames from the book.
+  Widget _framedPage(int ch, String which, BookLayout l) {
+    final bi = l.bodyLang(ch);
+    final dedication = which == 'Dedication';
+    final bs = book[ch].blocksFor(bi);
+    TextStyle sized(TextStyle s, double k) =>
+        s.copyWith(fontSize: s.fontSize! * k);
+    // the reference is printed under the verse, not in the heading
+    final title = a.titleOf(ch).replaceFirst(RegExp(r'\s*\(.*\)$'), '');
+    final titleStyle = fnt(
+      a.fontOf(ch),
+      size: l.px * (dedication ? 1.02 : 1.25),
+      w: FontWeight.w900,
+      c: a.t.fg,
+      h: a.dirOf(ch) == TextDirection.rtl ? 2 : 1.3,
+    );
+    List<Setting> settings(double k) => [
+      for (final b in bs)
+        Setting(
+          style: sized(l.bodyStyle(ch), k),
+          align: dedication
+              ? TextAlign.center
+              : b.t == 'h' || bi == 1
+              ? TextAlign.start
+              : TextAlign.justify,
+          dir: langs[bi].rtl ? TextDirection.rtl : TextDirection.ltr,
+          text: bi == 0 ? curly(b.x) : b.x,
+          indent: !dedication && b.t != 'h' && !langs[bi].rtl,
+        ),
+    ];
+    double height(double k, double width) {
+      double of(InlineSpan s, StrutStyle? strut, double w) {
+        final tp = TextPainter(
+          text: s,
+          textDirection: a.ctDir,
+          strutStyle: strut,
+          textScaler: l.scaler,
+        )..layout(maxWidth: w);
+        final h = tp.height;
+        tp.dispose();
+        return h;
+      }
+
+      return of(
+            TextSpan(text: title, style: sized(titleStyle, k)),
+            null,
+            width,
+          ) +
+          l.px * k +
+          settings(k).fold(0, (y, s) => y + of(s.span, s.strut, width - 3));
+    }
+
+    Widget text(double k) {
+      final ss = settings(k);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            textDirection: a.dirOf(ch),
+            style: sized(titleStyle, k),
+          ),
+          SizedBox(height: l.px * k),
+          for (var i = 0; i < ss.length; i++)
+            _selectable(ch, Piece(i, ss[i], 0, 1, 1, 0, 0, 0)),
+        ],
+      );
+    }
+
+    return dedication
+        ? Framed.dedication(color: a.t.fg, height: height, child: text)
+        : Framed.verse(color: a.t.fg, height: height, child: text);
+  }
+
+  Widget _page(BookLayout l, int ch, int p) {
+    final special = specialPage(ch);
+    final n = l.number(ch, p);
+    final opening = p == 0;
+    // Left-hand pages carry the chapter's name, right-hand and opening pages the book's.
+    final left = (n ?? p + 1).isEven;
+    final marked = a.marks.contains(ch);
+    final front = special == 'Title page';
+    return bookPage(
+      a,
+      l.size,
+      recto: !left,
+      top: backStrip(a, [
+        iconBtn(
+          marked ? Icons.bookmark : Icons.bookmark_border,
+          () {
+            final added = a.toggleMark(ch);
+            snack(
+              a,
+              a.s(added ? 'bmAdded' : 'bmRemoved'),
+              action: a.s('undo'),
+              onAction: () => a.toggleMark(ch),
+            );
+          },
+          color: marked ? a.t.fg : a.t.muted,
+          size: 20,
+          tip: a.s('bookmarks'),
+        ),
+        iconBtn(
+          Icons.text_fields,
+          _settingsSheet,
+          color: a.t.muted,
+          size: 20,
+          tip: a.s('textSize'),
+        ),
+        iconBtn(
+          Icons.more_horiz,
+          _moreSheet,
+          color: a.t.muted,
+          size: 20,
+          tip: a.s('more'),
+        ),
+      ]),
+      head: front
+          ? null
+          : left && !opening
+          ? runningHead(a, a.titleOf(ch), font: a.fontOf(ch))
+          : runningHead(a, a.sc('appName'), font: a.ct.family),
+      foot: front ? null : folio(a, n),
+      body: front
+          ? titlePage(a)
+          : special != null
+          ? _framedPage(ch, special, l)
+          : ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                minHeight: 0,
+                maxHeight: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [for (final x in l.pages(ch)[p]) _piece(ch, x)],
+                ),
+              ),
+            ),
+    );
+  }
+
   // ---------------------------------------------------------------- build
   @override
   Widget build(BuildContext context) {
@@ -778,469 +913,30 @@ class _ReaderViewState extends State<ReaderView> {
       r.dispose();
     }
     _recs.clear();
-
-    final t = a.t;
-    final px = const [14.0, 16.0, 18.0, 21.0, 25.0][a.size - 1];
-    final bi = a.isMissing(a.ch)
-        ? 0
-        : a.ci; // body language index: English until translations exist
-    final lh = const [
-      [1.5, 1.7, 1.9],
-      [1.7, 1.9, 2.1],
-      [1.9, 2.1, 2.3],
-      [2.2, 2.4, 2.6],
-    ][bi][a.space];
-    final bf = langs[bi].family;
-    final body = fnt(bf, size: px, h: lh, c: t.fg);
-    final small = fnt(bf, size: 12, w: FontWeight.w700, c: t.accent);
-    final marked = a.marks.contains(a.ch);
-    final progress = a.progress[a.ch] ?? 0;
-
-    final topBar = Container(
-      padding: EdgeInsetsDirectional.fromSTEB(4, 4, 4, a.lang == 'ur' ? 8 : 0),
-      child: Row(
-        children: [
-          iconBtn(
-            Icons.arrow_back,
-            a.back,
-            tip: a.s('back'),
-            color: t.fg,
-            flip: true,
-            a: a,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                dirw(
-                  a.dirOf(a.ch),
-                  Text(
-                    a.titleOf(a.ch),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: fnt(
-                      a.fontOf(a.ch),
-                      size: 15,
-                      w: FontWeight.w700,
-                      c: t.fg,
-                      // Nastaliq glyphs are tall; extra line height keeps them off the subtitle.
-                      h: a.dirOf(a.ch) == TextDirection.rtl ? 2.2 : 1.4,
-                    ),
-                  ),
-                ),
-                dirw(
-                  a.uiDir,
-                  Text(
-                    (a.numOf(a.ch).isEmpty
-                        ? a.s(chapters[a.ch][0])
-                        : '${a.s('chapter')} ${a.numOf(a.ch)}'),
-                    style: fnt(
-                      a.ui.family,
-                      size: 12,
-                      c: t.muted,
-                      h: a.lang == 'ur' ? 1.8 : null,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Tooltip(
-            message: a.s('language'),
-            child: InkResponse(
-              onTap: () => a.go('langset'),
-              radius: 24,
-              child: SizedBox(
-                width: 44,
-                height: 48,
-                child: Center(
-                  child: Text(
-                    a.ct.short,
-                    style: fnt(
-                      a.ui.family,
-                      size: 13,
-                      w: FontWeight.w700,
-                      c: t.fg,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          iconBtn(
-            marked ? Icons.bookmark : Icons.bookmark_border,
-            () {
-              final added = a.toggleMark(a.ch);
-              snack(
-                a,
-                a.s(added ? 'bmAdded' : 'bmRemoved'),
-                action: a.s('undo'),
-                onAction: () => a.toggleMark(a.ch),
-              );
-            },
-            color: t.accent,
-            tip: a.s('bookmarks'),
-          ),
-          iconBtn(
-            Icons.text_fields,
-            _settingsSheet,
-            color: t.primary,
-            tip: a.s('textSize'),
-          ),
-        ],
+    final l = BookLayout.of(context, a);
+    return ValueListenableBuilder(
+      valueListenable: layoutTick,
+      builder: (_, _, _) => BookPager<(int, int)>(
+        a,
+        pos: (a.ch, l.pageAt(a.ch, a.at[1], a.at[2])),
+        next: (p) => p.$2 + 1 < l.pages(p.$1).length
+            ? (p.$1, p.$2 + 1)
+            : p.$1 + 1 < chapters.length
+            ? (p.$1 + 1, 0)
+            : null,
+        prev: (p) => p.$2 > 0
+            ? (p.$1, p.$2 - 1)
+            : p.$1 > 0
+            ? (p.$1 - 1, l.pages(p.$1 - 1).length - 1)
+            : null,
+        onTurn: (p) {
+          final page = l.pages(p.$1)[p.$2];
+          final first = page.isEmpty ? null : page.first;
+          a.goCh(p.$1, block: first?.block ?? -1, off: first?.start ?? 0);
+          _seen();
+        },
+        page: (p) => _page(l, p.$1, p.$2),
       ),
-    );
-
-    final content = dirw(
-      langs[bi].rtl ? TextDirection.rtl : TextDirection.ltr,
-      SingleChildScrollView(
-        controller: sc,
-        padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: (px * 1.1).roundToDouble(),
-              children: [
-                Text(
-                  '${a.sc(chapters[a.ch][0])} · ${a.sc('readMin').replaceFirst('6', '${book[a.ch].minutes}')}',
-                  style: fnt(
-                    bf,
-                    size: 12,
-                    w: FontWeight.w700,
-                    c: t.accent,
-                    ls: 1,
-                  ),
-                ),
-                dirw(
-                  a.dirOf(a.ch),
-                  Text(
-                    a.titleOf(a.ch),
-                    style: fnt(
-                      a.fontOf(a.ch),
-                      size: (px * 1.5).roundToDouble(),
-                      w: FontWeight.w700,
-                      h: 1.4,
-                      c: t.fg,
-                    ),
-                  ),
-                ),
-                if (a.isMissing(a.ch))
-                  dirw(
-                    a.uiDir,
-                    box(
-                      bg: noteBg,
-                      radius: 14,
-                      pad: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 10,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 3),
-                            child: Icon(
-                              Icons.info_outline,
-                              size: 18,
-                              color: noteFg,
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              a.sc('notice'),
-                              style: fnt(
-                                a.ui.family,
-                                size: 13,
-                                h: 1.7,
-                                c: noteFg,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                if (a.isDraft(a.ch))
-                  dirw(
-                    a.uiDir,
-                    box(
-                      bg: noteBg,
-                      radius: 14,
-                      pad: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 10,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 3),
-                            child: Icon(
-                              Icons.info_outline,
-                              size: 18,
-                              color: noteFg,
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              a.s('draftTr'),
-                              style: fnt(
-                                a.ui.family,
-                                size: 13,
-                                h: 1.7,
-                                c: noteFg,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ..._blocks(px, lh, bf, body, small),
-                dirw(
-                  a.uiDir,
-                  Row(
-                    spacing: 10,
-                    children: [
-                      Expanded(
-                        child: pill(
-                          a.s('prev'),
-                          a.ch > 0 ? () => a.goCh(a.ch - 1) : null,
-                          bg: t.card,
-                          fg: t.fg,
-                          border: t.line,
-                          radius: 24,
-                          size: 14,
-                          w: FontWeight.w400,
-                          font: a.ui.family,
-                        ),
-                      ),
-                      Expanded(
-                        child: pill(
-                          a.s('next'),
-                          a.ch < chapters.length - 1
-                              ? () => a.goCh(a.ch + 1)
-                              : null,
-                          bg: t.primary,
-                          fg: t.onPrimary,
-                          bw: 0,
-                          radius: 24,
-                          size: 14,
-                          font: a.ui.family,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                dirw(
-                  a.uiDir,
-                  pill(
-                    a.s('readMore'),
-                    () => openUrl(a, 'https://aboutislam.net'),
-                    border: t.primary,
-                    fg: t.primary,
-                    radius: 24,
-                    size: 14,
-                    font: a.ui.family,
-                    icon: Icon(Icons.open_in_new, size: 18, color: t.primary),
-                  ),
-                ),
-                dirw(
-                  a.uiDir,
-                  Text(
-                    a.s('courtesy'),
-                    textAlign: TextAlign.center,
-                    style: fnt(a.ui.family, size: 12, c: t.muted),
-                  ),
-                ),
-                dirw(
-                  a.uiDir,
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      Text(
-                        a.s('helpful'),
-                        style: fnt(a.ui.family, size: 13, c: t.muted),
-                      ),
-                      pill(
-                        a.s('yes'),
-                        () => setState(() => helpful = 1),
-                        bg: helpful == 1 ? t.chip : t.card,
-                        fg: t.fg,
-                        border: t.line,
-                        w: FontWeight.w400,
-                        font: a.ui.family,
-                        size: 13,
-                      ),
-                      pill(
-                        a.s('no'),
-                        () => setState(() => helpful = 2),
-                        bg: helpful == 2 ? t.chip : t.card,
-                        fg: t.fg,
-                        border: t.line,
-                        w: FontWeight.w400,
-                        font: a.ui.family,
-                        size: 13,
-                      ),
-                      pill(
-                        a.s('report'),
-                        () => a.go('report'),
-                        bg: t.card,
-                        fg: t.fg,
-                        border: t.line,
-                        w: FontWeight.w400,
-                        font: a.ui.family,
-                        size: 13,
-                      ),
-                      pill(
-                        a.s('askQ'),
-                        () => a.go('ask'),
-                        bg: t.card,
-                        fg: t.fg,
-                        border: t.line,
-                        w: FontWeight.w400,
-                        font: a.ui.family,
-                        size: 13,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    // Page-turn mode: tap the left or right edge to move a screen at a time.
-    final pageable = GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTapUp: a.reading == 1
-          ? (d) {
-              final w = context.size?.width ?? 360;
-              final step = sc.position.viewportDimension * 0.9;
-              final dx = d.localPosition.dx;
-              final left = dx < w * 0.25, right = dx > w * 0.75;
-              if (!left && !right) return;
-              final backward = a.rtl ? right : left;
-              sc.animateTo(
-                (sc.offset + (backward ? -step : step)).clamp(
-                  0.0,
-                  sc.position.maxScrollExtent,
-                ),
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOut,
-              );
-            }
-          : null,
-      child: content,
-    );
-
-    final player = ltr(
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: t.card,
-          border: Border(top: BorderSide(color: t.line)),
-        ),
-        child: Row(
-          spacing: 4,
-          children: [
-            IconButton.filled(
-              onPressed: a.togglePlay,
-              tooltip: a.playing ? 'Pause' : 'Play',
-              style: IconButton.styleFrom(
-                backgroundColor: t.primary,
-                foregroundColor: t.onPrimary,
-                fixedSize: const Size(44, 44),
-              ),
-              icon: Icon(a.playing ? Icons.pause : Icons.play_arrow, size: 24),
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: InkWell(
-                onTap: () => a.go('audio'),
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  height: 48,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 6,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          value: a.pos / audioSeconds,
-                          minHeight: 4,
-                          backgroundColor: t.line,
-                          color: t.primary,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              '${a.s('audio')} · ',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: fnt(a.ui.family, size: 12, c: t.muted),
-                            ),
-                          ),
-                          ltr(
-                            Text(
-                              '${mmss(a.pos)} / ${mmss(audioSeconds)}',
-                              style: fnt(a.ui.family, size: 12, c: t.muted),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () => a.go('audio'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              child: Text(
-                '${speedSteps[a.speed]}x'.replaceAll('.0x', 'x'),
-                style: fnt('DM Sans', size: 13, w: FontWeight.w700, c: t.fg),
-              ),
-            ),
-            iconBtn(
-              Icons.share_outlined,
-              _shareSheet,
-              tip: a.s('share'),
-              color: t.fg,
-            ),
-          ],
-        ),
-      ),
-    );
-
-    return Column(
-      children: [
-        topBar,
-        LinearProgressIndicator(
-          value: progress,
-          minHeight: 2,
-          backgroundColor: t.line,
-          color: t.primary,
-        ),
-        Expanded(child: pageable),
-        player,
-      ],
     );
   }
 }

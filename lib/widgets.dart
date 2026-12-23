@@ -14,6 +14,26 @@ Widget dirw(TextDirection d, Widget child) =>
     Directionality(textDirection: d, child: child);
 Widget ltr(Widget child) => dirw(TextDirection.ltr, child);
 
+/// Hairline divider in the theme's line colour.
+Widget hairline(AppState a, {double indent = 0}) => Divider(
+  height: 1,
+  thickness: 1,
+  indent: indent,
+  endIndent: 0,
+  color: a.t.line,
+);
+
+/// Rows separated by hairlines: lists read through spacing and rules, not boxes.
+Widget group(AppState a, List<Widget> rows, {double indent = 0}) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    for (var k = 0; k < rows.length; k++) ...[
+      if (k > 0) hairline(a, indent: indent),
+      rows[k],
+    ],
+  ],
+);
+
 /// Rounded, optionally bordered container. With [onTap] it becomes a proper Material button with ripple.
 Widget box({
   Widget? child,
@@ -29,6 +49,7 @@ Widget box({
   VoidCallback? onTap,
   VoidCallback? onLongPress,
   String? label,
+  bool? selected,
 }) {
   // Align (not Container.alignment) so chips in a Wrap hug their content instead of filling the row.
   Widget inner = child == null
@@ -73,6 +94,7 @@ Widget box({
   return Semantics(
     button: true,
     label: label,
+    selected: selected,
     child: Material(
       color: bg ?? Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -96,10 +118,10 @@ Widget pill(
   Color? border,
   double bw = 1,
   double minH = 48,
-  double radius = 24,
-  String font = 'DM Sans',
-  double size = 14,
-  FontWeight w = FontWeight.w700,
+  double radius = 12,
+  String font = 'Lato',
+  double size = 15,
+  FontWeight w = FontWeight.w600,
   EdgeInsetsGeometry pad = const EdgeInsets.symmetric(horizontal: 16),
   Widget? icon,
 }) {
@@ -164,12 +186,43 @@ Widget chev(AppState a, IconData icon, {double size = 20, Color? color}) =>
       child: Icon(icon, size: size, color: color),
     );
 
+/// Sentence-case section heading.
 Widget sectionLabel(AppState a, String text, {double top = 0}) => Padding(
-  padding: EdgeInsets.only(top: top, bottom: 2),
-  child: Text(
-    text,
-    style: fnt(a.ui.family, size: 12, w: FontWeight.w700, c: a.t.accent, ls: 1),
+  padding: EdgeInsets.only(top: top, bottom: 4),
+  child: Semantics(
+    header: true,
+    child: Text(
+      text,
+      style: fnt(
+        a.ui.family,
+        size: 15,
+        w: FontWeight.w600,
+        c: a.t.fg,
+        h: a.lang == 'ur' ? 1.9 : 1.4,
+      ),
+    ),
   ),
+);
+
+/// One option of a small set (text size, spacing, theme, mode): hairline outline, brown outline + tinted fill when chosen.
+Widget choice(
+  AppState a, {
+  required bool on,
+  required VoidCallback onTap,
+  required Widget child,
+  String? label,
+  Color? bg,
+}) => box(
+  onTap: onTap,
+  label: label,
+  selected: on,
+  bg: bg ?? (on ? a.t.chip : null),
+  border: on ? a.t.primary : a.t.line,
+  bw: on ? 1.5 : 1,
+  radius: 10,
+  minH: 48,
+  align: Alignment.center,
+  child: child,
 );
 
 /// Centered icon + title + hint, used for empty lists and empty search results.
@@ -178,29 +231,25 @@ Widget emptyState(AppState a, IconData icon, String title, String hint) =>
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 12,
+        spacing: 10,
         children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(color: a.t.chip, shape: BoxShape.circle),
-            child: Icon(icon, size: 32, color: a.t.primary),
-          ),
+          Icon(icon, size: 32, color: a.t.muted),
+          const SizedBox(height: 2),
           Text(
             title,
             textAlign: TextAlign.center,
             style: fnt(
               a.ui.family,
-              size: 17,
-              w: FontWeight.w700,
+              size: 20,
+              w: FontWeight.w600,
               c: a.t.fg,
-              h: 1.4,
+              h: a.lang == 'ur' ? 1.9 : 1.3,
             ),
           ),
           Text(
             hint,
             textAlign: TextAlign.center,
-            style: fnt(a.ui.family, size: 14, c: a.t.muted, h: 1.6),
+            style: fnt(a.ui.family, size: 15, c: a.t.muted, h: 1.6),
           ),
         ],
       ),
@@ -228,7 +277,7 @@ void snack(AppState a, String text, {String? action, VoidCallback? onAction}) {
             ? null
             : SnackBarAction(
                 label: action,
-                textColor: rose,
+                textColor: tan,
                 onPressed: onAction ?? () {},
               ),
       ),
@@ -266,7 +315,7 @@ Future<T?> openSheet<T>(
   barrierColor: Colors.black54,
   constraints: const BoxConstraints(maxWidth: 560),
   shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
   ),
   builder: (ctx) => ListenableBuilder(
     listenable: a,
@@ -307,7 +356,7 @@ class LogoPainter extends CustomPainter {
   final double dot; // radius of filled centre dot (0 = none)
   final Color dotColor;
   const LogoPainter({
-    this.color = rose,
+    this.color = tan,
     this.stroke = 2,
     this.cross = false,
     this.ring = 0,
@@ -352,7 +401,7 @@ class LogoPainter extends CustomPainter {
 
 Widget logo(
   double size, {
-  Color color = rose,
+  Color color = tan,
   double stroke = 2,
   bool cross = false,
   double ring = 0,

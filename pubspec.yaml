@@ -29,14 +29,16 @@ flutter:
     - assets/content/ml.json
     - assets/content/hi.json
     - assets/content/ur.json
-  # Bundled Google Fonts (SIL OFL). Variable fonts: weight is set via fontVariations in lib/state.dart.
+    - assets/book/ # title lettering and frames taken from the book's PDF
+  # Bundled Google Fonts (SIL OFL). Noto fonts are variable: weight is set via fontVariations in lib/state.dart.
   fonts:
-    - family: Fraunces
+    - family: Lato # the printed book's typeface
       fonts:
-        - asset: assets/fonts/Fraunces.ttf
-    - family: DM Sans
-      fonts:
-        - asset: assets/fonts/DMSans.ttf
+        - asset: assets/fonts/Lato-Regular.ttf
+        - asset: assets/fonts/Lato-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Lato-Black.ttf
+          weight: 900
     - family: Noto Sans Malayalam
       fonts:
         - asset: assets/fonts/NotoSansMalayalam.ttf

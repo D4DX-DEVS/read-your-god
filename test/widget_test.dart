@@ -72,7 +72,7 @@ void main() {
       ];
       a.progress[3] = 0.5;
       a.tog['alerts'] = true;
-      a.stack = ['home'];
+      a.stack = ['contents'];
     });
     await Future<void>.delayed(Duration.zero);
     final b = await AppState.load();
@@ -82,7 +82,7 @@ void main() {
     expect((b.annots[1].body, b.annots[0].color), ('note', 1));
     expect(b.progress[3], 0.5);
     expect(b.tog['alerts'], isTrue);
-    expect(b.screen, 'home'); // picker skipped once a language was chosen
+    expect(b.screen, 'contents'); // picker skipped once a language was chosen
   });
 
   test('corrupt saved data falls back to defaults', () async {
