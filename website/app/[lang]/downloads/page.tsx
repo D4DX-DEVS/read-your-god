@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { BookFrame, PageHead } from '@/components/book-frame';
-import { Icon, type IconName } from '@/components/icons';
+import { Icon } from '@/components/icons';
+import { Page, PageHead } from '@/components/page-shell';
+import { btnSecondary } from '@/components/ui';
 import { site } from '@/lib/content';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
 import { LANGS, LANG_INFO } from '@/lib/langs';
@@ -10,83 +11,81 @@ export const generateMetadata = titleFrom('downloads');
 export default async function DownloadsPage({ params }: PageProps<'/[lang]/downloads'>) {
   const lang = await langOf(params);
   const s = getStrings(lang);
-  const steps: { icon: IconName; t: string }[] = [
-    { icon: 'list', t: s.stepMenu },
-    { icon: 'phone', t: s.stepAdd },
-    { icon: 'offline', t: s.offline },
-  ];
+  const steps = [s.stepMenu, s.stepAdd, s.offline];
   const stores = [
     ['Google Play', site.links.googlePlay],
     ['App Store', site.links.appStore],
   ];
 
   return (
-    <BookFrame>
-      <PageHead lang={lang} homeLabel={s.home} title={s.downloads} icon="download" art="a" />
-      <div className="flex flex-col gap-8">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-5">
-          {LANGS.map((l) => {
-            const info = LANG_INFO[l];
-            const pdf = site.pdf[l];
-            return (
-              <div key={l} className="flex flex-col gap-3.5 rounded-[18px] border border-line bg-blush p-[22px]">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-14 w-12 items-center justify-center rounded-[6px_10px_10px_6px] bg-rose text-sand shadow-[3px_3px_0_#D9A58F]">
-                    <Icon name="file" size={22} />
+    <Page>
+      <PageHead lang={lang} homeLabel={s.home} title={s.downloads} />
+      <div className="flex flex-col gap-16">
+        <section>
+          <h2 className="mb-2 text-[15px] font-semibold text-muted">{s.wholeBook}</h2>
+          <ul className="m-0 list-none border-t border-line p-0">
+            {LANGS.map((l) => {
+              const info = LANG_INFO[l];
+              const pdf = site.pdf[l];
+              return (
+                <li key={l} className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-line py-4">
+                  <span className="flex items-center gap-4">
+                    <Icon name="file" size={22} className="text-rust" />
+                    <span dir={info.dir} lang={l} className={`text-2xl font-semibold text-ink ${info.font}`}>
+                      {info.native}
+                    </span>
                   </span>
-                  <span dir={info.dir} className={`font-bold text-plum ${info.font} ${l === 'ur' ? 'text-[26px]' : 'text-[22px]'}`}>
-                    {info.native}
-                  </span>
-                </div>
-                <div className="text-sm text-muted">{s.wholeBook}</div>
-                {pdf ? (
-                  <a href={pdf} download className="flex min-h-12 items-center justify-center gap-2 rounded-3xl bg-plum font-bold text-white">
-                    <Icon name="download" />
-                    {s.download}
-                  </a>
-                ) : (
-                  <span aria-disabled="true" className="flex min-h-12 items-center justify-center gap-2 rounded-3xl bg-plum/40 font-bold text-white">
-                    <Icon name="download" />
-                    {s.download}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <div className="flex flex-wrap gap-5">
-          <div className="flex flex-[1_1_320px] flex-col gap-3.5 rounded-[18px] bg-night p-[26px] text-blush">
-            <div className="flex items-center gap-2.5 text-lg font-bold">
-              <Icon name="phone" size={24} stroke="#D9A58F" />
-              {s.getApp}
-            </div>
-            <div dir="ltr" className="flex flex-wrap gap-2.5">
+                  {pdf ? (
+                    <a href={pdf} download className={btnSecondary}>
+                      <Icon name="download" />
+                      {s.download}
+                    </a>
+                  ) : (
+                    <span aria-disabled="true" className={`${btnSecondary} pointer-events-none opacity-45`}>
+                      <Icon name="download" />
+                      {s.download}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section className="flex flex-col gap-6 rounded-[28px] bg-night p-8 text-paper sm:p-10">
+            <h2 className="display m-0 text-[28px] leading-tight">{s.getApp}</h2>
+            <div dir="ltr" className="flex flex-wrap gap-3">
               {stores.map(([label, url]) =>
                 url ? (
-                  <Link key={label} href={url} className="flex min-h-[52px] items-center rounded-xl border border-white/35 px-5 font-bold">
+                  <Link key={label} href={url} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-paper px-5 font-en font-semibold text-ink">
+                    <Icon name="phone" size={18} />
                     {label}
                   </Link>
                 ) : (
-                  <span key={label} className="flex min-h-[52px] items-center rounded-xl border border-white/35 px-5 font-bold opacity-60">
+                  <span key={label} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-paper/25 px-5 font-en font-semibold text-paper/60">
+                    <Icon name="phone" size={18} />
                     {label}
                   </span>
                 ),
               )}
             </div>
-          </div>
-          <div className="flex flex-[2_1_420px] flex-col gap-3.5 rounded-[18px] bg-peach p-[26px] text-brown">
-            <div className="text-lg font-bold">{s.installWeb}</div>
-            <ol className="flex flex-wrap gap-3">
-              {steps.map((p) => (
-                <li key={p.icon} className="flex flex-[1_1_150px] items-center gap-2.5 rounded-[14px] bg-paper p-3.5 text-sm font-bold">
-                  <Icon name={p.icon} size={22} stroke="#4A2F47" />
-                  {p.t}
+          </section>
+          <section className="flex flex-col gap-6 rounded-[28px] bg-mist p-8 sm:p-10">
+            <h2 className="display m-0 text-[28px] leading-tight text-ink">{s.installWeb}</h2>
+            <ol className="m-0 flex list-none flex-col gap-4 p-0">
+              {steps.map((t, i) => (
+                <li key={t} className="flex items-center gap-4 text-[17px] text-ink">
+                  <span dir="ltr" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-paper font-serif text-lg font-semibold text-plum">
+                    {i + 1}
+                  </span>
+                  {t}
                 </li>
               ))}
             </ol>
-          </div>
+          </section>
         </div>
       </div>
-    </BookFrame>
+    </Page>
   );
 }

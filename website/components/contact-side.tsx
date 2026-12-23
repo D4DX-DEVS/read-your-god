@@ -7,31 +7,38 @@ import type { Lang } from '@/lib/langs';
 /** WhatsApp, email, printed copy and ask-a-question shortcuts beside the forms. */
 export function ContactSide({ lang, s }: { lang: Lang; s: Strings }) {
   const { whatsapp, email } = site.links;
-  const big = 'flex min-h-[60px] items-center justify-center gap-2.5 rounded-[30px] text-base font-bold';
-  const small = 'flex min-h-14 items-center justify-center gap-2 rounded-[14px] border border-line bg-white text-[15px]';
+  const row = 'group flex min-h-16 items-center gap-4 border-b border-line text-[17px] font-medium';
   return (
-    <div className="flex flex-[0_1_300px] flex-col gap-3">
+    <aside className="flex flex-col gap-6">
       <a
         dir="ltr"
         href={whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, '')}` : undefined}
         aria-disabled={!whatsapp}
-        className={`${big} bg-whatsapp text-white ${whatsapp ? '' : 'opacity-60'}`}
+        className={`flex min-h-14 items-center justify-center gap-2.5 rounded-xl bg-whatsapp font-en text-base font-semibold text-paper ${whatsapp ? '' : 'opacity-50'}`}
       >
-        <Icon name="chat" size={22} />
+        <Icon name="chat" size={21} />
         WhatsApp
       </a>
-      <a href={email ? `mailto:${email}` : undefined} aria-disabled={!email} className={`${big} border-2 border-plum text-plum ${email ? '' : 'opacity-60'}`}>
-        <Icon name="mail" size={22} />
-        {s.email}
-      </a>
-      <Link href={`/${lang}/printed-copy`} className={small}>
-        <Icon name="print" size={20} />
-        {s.printed}
-      </Link>
-      <Link href={`/${lang}/contact`} className={small}>
-        <Icon name="help" size={20} />
-        {s.askQ}
-      </Link>
-    </div>
+      <ul className="m-0 list-none border-t border-line p-0">
+        <li>
+          <a href={email ? `mailto:${email}` : undefined} aria-disabled={!email} className={`${row} ${email ? 'text-ink hover:text-plum' : 'text-muted'}`}>
+            <Icon name="mail" size={20} className="text-rust" />
+            {s.email}
+          </a>
+        </li>
+        <li>
+          <Link href={`/${lang}/printed-copy`} className={`${row} text-ink hover:text-plum`}>
+            <Icon name="print" size={20} className="text-rust" />
+            {s.printed}
+          </Link>
+        </li>
+        <li>
+          <Link href={`/${lang}/contact`} className={`${row} text-ink hover:text-plum`}>
+            <Icon name="help" size={20} className="text-rust" />
+            {s.askQ}
+          </Link>
+        </li>
+      </ul>
+    </aside>
   );
 }

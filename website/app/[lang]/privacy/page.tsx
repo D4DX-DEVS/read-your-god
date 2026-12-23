@@ -1,5 +1,5 @@
-import { BookFrame, PageHead } from '@/components/book-frame';
 import { Icon, type IconName } from '@/components/icons';
+import { Page, PageHead } from '@/components/page-shell';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
 
 export const generateMetadata = titleFrom('privacy');
@@ -14,18 +14,18 @@ export default async function PrivacyPage({ params }: PageProps<'/[lang]/privacy
   ];
 
   return (
-    <BookFrame>
-      <PageHead lang={lang} homeLabel={s.home} title={s.privacy} icon="shield" art="c" />
-      <ul className="flex max-w-[820px] flex-col gap-3.5 text-lg leading-loose">
+    <Page>
+      <PageHead lang={lang} homeLabel={s.home} title={s.privacy} />
+      <ul className="m-0 max-w-3xl list-none border-t border-line p-0">
         {points.map((p) => (
-          <li key={p.icon} className="flex items-center gap-4 rounded-2xl border border-line bg-white px-6 py-5">
-            <span className="flex size-11 flex-none items-center justify-center rounded-full bg-sage text-mauve">
-              <Icon name={p.icon} size={22} />
+          <li key={p.icon} className="flex items-start gap-5 border-b border-line py-6">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sage text-moss">
+              <Icon name={p.icon} size={21} />
             </span>
-            {p.t}
+            <span className="pt-2 text-lg leading-relaxed text-ink">{p.t}</span>
           </li>
         ))}
       </ul>
-    </BookFrame>
+    </Page>
   );
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { BookFrame, PageHead } from '@/components/book-frame';
 import { ChapterRow } from '@/components/cards';
-import { Art } from '@/components/icons';
+import { Art, Icon } from '@/components/icons';
+import { Page, PageHead } from '@/components/page-shell';
 import { getBook } from '@/lib/book';
 import { QA_SLUG, questionHref } from '@/lib/content';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
@@ -16,27 +16,34 @@ export default async function QuestionsPage({ params }: PageProps<'/[lang]/quest
   const women = womenChapter && viewChapter(womenChapter, lang);
 
   return (
-    <BookFrame>
-      <PageHead lang={lang} homeLabel={s.home} title={s.questions} icon="help" art="f" />
-      <div className="flex flex-col gap-6">
-        <Link href={questionHref(lang, QA_SLUG)} className="lift flex flex-wrap overflow-hidden rounded-[20px] bg-plum text-start text-blush">
-          <span className="h-[180px] flex-[1_1_260px]">
-            <Art id="f" />
-          </span>
-          <span className="flex flex-[2_1_360px] flex-col justify-center gap-2.5 px-8 py-7">
-            <span className="text-[13px] font-bold tracking-[1.5px] text-rose">{s.featured}</span>
-            <span className="font-head text-2xl leading-normal font-bold">{women?.title}</span>
-            <span className="text-[15px] text-sand">{s.topicsNote}</span>
-          </span>
-        </Link>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-[18px]">
+    <Page>
+      <PageHead lang={lang} homeLabel={s.home} title={s.questions} />
+      <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+        {women && (
+          <Link href={questionHref(lang, QA_SLUG)} className="group flex flex-col overflow-hidden rounded-[28px] bg-night text-paper lg:sticky lg:top-24">
+            <span className="block aspect-[16/9]">
+              <Art id="f" />
+            </span>
+            <span className="flex flex-col gap-3 p-8">
+              <span className="text-sm text-rose">{s.featured}</span>
+              <span dir={women.dir} className={`display text-[30px] leading-tight ${women.font}`}>
+                {women.title}
+              </span>
+              <span className="text-[15px] leading-relaxed text-paper/75">{s.topicsNote}</span>
+              <Icon name="arrow" size={22} className="mt-2 text-rose transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
+            </span>
+          </Link>
+        )}
+        <ul className="m-0 list-none border-t border-line p-0">
           {chapters
-            .filter((c) => c.part === 'qa')
+            .filter((c) => c.part === 'qa' && c.slug !== QA_SLUG)
             .map((ch) => (
-              <ChapterRow key={ch.slug} c={viewChapter(ch, lang)} href={questionHref(lang, ch.slug)} arrow />
+              <li key={ch.slug}>
+                <ChapterRow c={viewChapter(ch, lang)} href={questionHref(lang, ch.slug)} badge />
+              </li>
             ))}
-        </div>
+        </ul>
       </div>
-    </BookFrame>
+    </Page>
   );
 }

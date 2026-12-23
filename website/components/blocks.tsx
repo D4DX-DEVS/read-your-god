@@ -15,10 +15,10 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
     switch (b.type) {
       case 'p':
         return (
-          <p key={i} className="reading">
+          <p key={i} className="reading m-0 text-ink">
             {b.text}
             {b.note && (
-              <sup dir="ltr" className="mx-1 inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-mist font-en text-[11px] font-bold text-plum">
+              <sup dir="ltr" className="ms-1 font-en text-xs font-semibold text-rust">
                 {b.note}
               </sup>
             )}
@@ -26,16 +26,16 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
         );
       case 'h':
         return (
-          <h2 key={i} className="m-0 font-head text-[calc(var(--fs)*1.15)] leading-[1.5] font-bold text-plum">
+          <h2 key={i} className="display m-0 mt-4 text-[calc(var(--fs)*1.3)] leading-snug text-ink">
             {b.text}
           </h2>
         );
       case 'li':
         return (
-          <p key={i} className="reading border-s-2 border-line ps-4">
+          <p key={i} className="reading relative m-0 ps-6 text-ink before:absolute before:start-1 before:top-[calc(var(--lh)*0.5em)] before:size-1.5 before:rounded-full before:bg-rose">
             {b.text}
             {b.href && (
-              <a href={b.href} dir="ltr" rel="noopener noreferrer" target="_blank" className="mx-2 text-[15px] font-bold text-rust underline">
+              <a href={b.href} dir="ltr" rel="noopener noreferrer" target="_blank" className="ms-2 font-en text-[15px] font-medium text-plum underline decoration-rose underline-offset-4">
                 {hostOf(b.href)}
               </a>
             )}
@@ -49,35 +49,35 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
         );
       case 'verse':
         return (
-          <div key={i} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-cream px-7 py-6">
+          <figure key={i} className="m-0 my-2 flex flex-col gap-4 rounded-2xl bg-mist px-6 py-7 sm:px-8">
             {b.arabic && (
-              <div dir="rtl" lang="ar" className="text-center font-arabic text-[28px] leading-[1.9]">
+              <div dir="rtl" lang="ar" className="text-center font-arabic text-[clamp(28px,4vw,36px)] leading-[1.8] text-ink">
                 {b.arabic}
               </div>
             )}
-            <div className="text-[length:var(--fs)] leading-[1.8] text-muted">{b.translation}</div>
-            <div dir="ltr" className="text-[13px] font-bold text-rust">
+            <blockquote className="m-0 text-[length:var(--fs)] leading-[var(--lh)] text-ink">{b.translation}</blockquote>
+            <figcaption dir="ltr" className="font-en text-sm font-medium text-rust">
               {b.ref}
-            </div>
-          </div>
+            </figcaption>
+          </figure>
         );
       case 'hadith':
         return (
-          <div key={i} className="flex flex-col gap-2 rounded-2xl bg-mist px-6 py-5">
-            <div dir="ltr" className="text-[13px] font-bold text-rust uppercase">
-              Hadith · {b.source}
-            </div>
-            <div className="text-[length:var(--fs)] leading-[1.9]">{b.text}</div>
-          </div>
+          <figure key={i} className="m-0 my-2 flex flex-col gap-3 border-s-2 border-rose ps-6">
+            <blockquote className="m-0 text-[length:var(--fs)] leading-[var(--lh)] text-ink">{b.text}</blockquote>
+            <figcaption dir="ltr" className="font-en text-sm text-muted">
+              Hadith, {b.source}
+            </figcaption>
+          </figure>
         );
       case 'quote':
         return (
-          <blockquote key={i} className="flex flex-col gap-1 border-s-4 border-rose px-[22px] py-1">
-            <div className="text-[length:var(--fs)] leading-[1.9] italic">{b.text}</div>
-            <cite dir="ltr" className="text-sm text-muted not-italic">
+          <figure key={i} className="m-0 my-2 flex flex-col gap-3 border-s-2 border-line ps-6">
+            <blockquote className="display m-0 text-[calc(var(--fs)*1.1)] leading-relaxed font-normal text-ink italic">{b.text}</blockquote>
+            <figcaption dir="ltr" className="font-en text-sm text-muted">
               {b.cite}
-            </cite>
-          </blockquote>
+            </figcaption>
+          </figure>
         );
     }
   });

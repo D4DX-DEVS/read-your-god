@@ -52,7 +52,7 @@ If `API_BASE` is not set, the backend is down, or it has no book yet, the site f
 | `content/chapters.json` | Fallback chapter list and per-chapter extras: `slug`, `part`, `title` per language, optional `notTranslated`, `quranRefs`, `audio` |
 | `content/i18n/{en,ml,hi,ur}.json` | UI strings |
 | `content/women-topics.json` | Women in Islam Q&A topics |
-| `content/site.json` | Featured chapters, home questions, verse of the day, sources, store / WhatsApp / email links, PDF links |
+| `content/site.json` | Featured chapters, home questions, sources, store / WhatsApp / email links, PDF links |
 
 Languages listed in `notTranslated` show the English text with a notice.
 

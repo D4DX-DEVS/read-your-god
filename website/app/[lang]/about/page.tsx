@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { BookFrame, PageHead } from '@/components/book-frame';
 import { Art, Icon, type IconName } from '@/components/icons';
+import { Page, PageHead } from '@/components/page-shell';
 import { chapterHref, site } from '@/lib/content';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
 
@@ -17,35 +17,33 @@ export default async function AboutPage({ params }: PageProps<'/[lang]/about'>) 
   ];
 
   return (
-    <BookFrame>
-      <PageHead lang={lang} homeLabel={s.home} title={s.about} icon="info" art="d" />
-      <div className="flex max-w-[1000px] flex-wrap items-start gap-7">
-        <div className="flex-[0_1_280px] [perspective:900px]">
-          <div className="overflow-hidden rounded-[4px_10px_10px_4px] bg-blush shadow-[8px_8px_0_#D9A58F,14px_16px_30px_rgba(36,23,36,0.3)] [transform:rotateY(-18deg)]">
-            <div className="h-[170px]">
-              <Art id="a" />
-            </div>
-            <div dir="ltr" className="p-[18px]">
-              <div className="font-serif text-2xl leading-none font-bold text-plum">
-                READ
-                <br />
-                your GOD
-              </div>
-              <div className="mt-2.5 font-en text-[11px] tracking-[1px] text-muted uppercase">
-                Compiled by {site.book.compiler} · {site.book.year}
-              </div>
-            </div>
+    <Page>
+      <PageHead lang={lang} homeLabel={s.home} title={s.about} lead={s.sub} />
+      <div className="grid items-start gap-12 md:grid-cols-[280px_1fr] md:gap-16">
+        {/* The printed cover, flat */}
+        <div dir="ltr" className="overflow-hidden rounded-2xl bg-mist">
+          <div className="aspect-[4/3]">
+            <Art id="a" />
+          </div>
+          <div className="flex flex-col gap-3 p-6">
+            <p className="m-0 font-serif text-[28px] leading-none font-semibold text-ink [font-variation-settings:'SOFT'_100]">READ your GOD</p>
+            <p className="m-0 font-en text-sm text-muted">
+              Compiled by {site.book.compiler}, {site.book.year}
+            </p>
           </div>
         </div>
-        <div className="flex flex-[2_1_360px] flex-col gap-3.5">
+        <ul className="m-0 list-none border-t border-line p-0">
           {rows.map((r) => (
-            <Link key={r.href} href={r.href} className="lift flex min-h-[68px] items-center gap-3.5 rounded-2xl border border-line bg-white px-6 text-lg font-bold text-ink">
-              <Icon name={r.icon} size={22} stroke="#8F4F3C" />
-              {r.label}
-            </Link>
+            <li key={r.href}>
+              <Link href={r.href} className="group flex min-h-16 items-center gap-4 border-b border-line text-lg font-medium text-ink hover:text-plum">
+                <Icon name={r.icon} size={20} className="text-rust" />
+                <span className="flex-1">{r.label}</span>
+                <Icon name="arrow" size={18} className="text-muted rtl:-scale-x-100" />
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
-    </BookFrame>
+    </Page>
   );
 }

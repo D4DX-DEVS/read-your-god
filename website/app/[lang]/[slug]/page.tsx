@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Blocks } from '@/components/blocks';
-import { BookFrame } from '@/components/book-frame';
-import { ChapterTools, Feedback, ShareCard } from '@/components/chapter-tools';
+import { ChapterTools, Feedback, ShareRow } from '@/components/chapter-tools';
 import { Art, Icon } from '@/components/icons';
+import { Page } from '@/components/page-shell';
 import { getBook, getChapterBody } from '@/lib/book';
 import { PART_LABEL, chapterBody, chapterHref, site } from '@/lib/content';
 import { getStrings, langOf } from '@/lib/i18n';
@@ -22,31 +22,27 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/[slug]'>):
   return ch && hasLang(lang) ? { title: viewChapter(ch, lang).title } : {};
 }
 
-// The frame is shared by every chapter, so client navigation can show it instantly;
+// The page shell is shared by every chapter, so client navigation can show it instantly;
 // the chapter itself depends on the URL and streams in behind the Suspense boundary.
 export default function ChapterPage({ params }: PageProps<'/[lang]/[slug]'>) {
   return (
-    <BookFrame variant="spread">
+    <Page>
       <Suspense fallback={<ChapterSkeleton />}>
         <Chapter params={params} />
       </Suspense>
-    </BookFrame>
+    </Page>
   );
 }
 
 function ChapterSkeleton() {
   const bar = 'animate-pulse rounded-lg bg-mist';
   return (
-    <div aria-busy="true" className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] gap-x-20 gap-y-[22px] pt-[72px]">
-      <div className="flex flex-col gap-[22px]">
-        <div className={`h-10 w-3/4 ${bar}`} />
-        <div className={`h-[200px] ${bar}`} />
-        <div className={`h-24 ${bar}`} />
-      </div>
-      <div className="flex flex-col gap-[22px]">
-        <div className={`h-40 ${bar}`} />
-        <div className={`h-24 ${bar}`} />
-      </div>
+    <div aria-busy="true" className="mx-auto flex max-w-[720px] flex-col gap-6 pt-14">
+      <div className={`h-5 w-28 ${bar}`} />
+      <div className={`h-12 w-3/4 ${bar}`} />
+      <div className={`h-14 ${bar}`} />
+      <div className={`aspect-[16/7] ${bar}`} />
+      <div className={`h-32 ${bar}`} />
     </div>
   );
 }
@@ -60,86 +56,74 @@ async function Chapter({ params }: { params: Promise<{ lang: string; slug: strin
 
   const s = getStrings(lang);
   const c = viewChapter(ch, lang);
-  const body = chapterBody(await getChapterBody(slug, lang), s);
+  const blocks = chapterBody(await getChapterBody(slug, lang), s);
   const i = chapterIndex(slug);
-  const prev = chapters[i - 1];
-  const next = chapters[i + 1];
+  const prev = chapters[i - 1] && viewChapter(chapters[i - 1], lang);
+  const next = chapters[i + 1] && viewChapter(chapters[i + 1], lang);
   const textLang = c.translated ? lang : 'en';
-  const pageNum = (n: number) => (
-    <div dir="ltr" className="mt-auto text-center text-[13px] text-faint">
-      · {n} ·
-    </div>
-  );
+  const kicker = c.num ? `${s.chap} ${c.num}` : s[PART_LABEL[ch.part]];
 
   return (
-    <article className="flex flex-col gap-7">
-      <div className="relative z-[2] flex flex-wrap items-center justify-between gap-2.5">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted">
-          <Link href={`/${lang}`} className="flex min-h-11 items-center font-bold text-plum">
-            {s.home}
-          </Link>
-          <span>/</span>
-          <Link href={`/${lang}/contents`} className="flex min-h-11 items-center font-bold text-plum">
-            {s.contents}
-          </Link>
-          <span>/</span>
-          <span dir="ltr">
-            /{lang}/{slug}
-          </span>
-        </nav>
+    <article className="mx-auto flex max-w-[720px] flex-col">
+      <Link href={`/${lang}/contents`} className="flex min-h-11 items-center gap-2 self-start text-sm text-muted hover:text-ink">
+        <Icon name="arrow" size={16} className="-scale-x-100 rtl:scale-x-100" />
+        {s.contents}
+      </Link>
+
+      <header className="mt-6 flex flex-col gap-4">
+        <p className="m-0 text-[15px] font-medium text-rust">{kicker}</p>
+        <h1 dir={c.dir} className={`display m-0 text-[length:var(--h1)] leading-[1.12] text-ink ${c.translated ? '' : c.font}`}>
+          {c.title}
+        </h1>
+      </header>
+
+      <div className="mt-8">
         <ChapterTools slug={slug} title={c.title} listenHref={`/${lang}/audio`} listen={s.listen} print={s.print} />
       </div>
 
-      <div className="relative grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] gap-x-20">
-        <div className="flex flex-col gap-[22px] pb-7">
-          <div className="flex items-center gap-2 text-[13px] font-bold tracking-[1.5px] text-rust">
-            <Icon name="book" />
-            {s[PART_LABEL[ch.part]]} · {s.readMin}
-          </div>
-          <h1 dir={c.dir} className={`font-head text-[length:var(--h1)] leading-[1.4] font-bold text-plum ${c.translated ? '' : c.font}`}>
-            {c.title}
-          </h1>
-          {!c.translated && <div className="rounded-[14px] bg-peach px-4 py-3 text-sm leading-[1.7] text-brown">{s.notice}</div>}
-          <div className="h-[200px] overflow-hidden rounded-[14px]">
-            <Art id={c.art} />
-          </div>
-          <div lang={textLang} dir={c.dir} className={`flex flex-col gap-[22px] ${c.translated ? '' : c.font}`}>
-            <Blocks blocks={body.left} />
-          </div>
-          {pageNum(i * 2 + 1)}
-        </div>
+      {!c.translated && <p className="mt-6 mb-0 rounded-xl bg-blush px-4 py-3 text-[15px] leading-relaxed text-rust">{s.notice}</p>}
 
-        <div className="flex flex-col gap-[22px] pb-7">
-          <div lang={textLang} dir={c.dir} className={`flex flex-col gap-[22px] ${c.translated ? '' : c.font}`}>
-            <Blocks blocks={body.right} />
-          </div>
-          <ShareCard title={c.title} heading={s.shareChapter} copyLink={s.copyLink} pdfHref={`/${lang}/downloads`} />
-          <div dir="ltr" className="text-center text-xs text-muted">
-            {site.credit}
-          </div>
-          {pageNum(i * 2 + 2)}
-        </div>
+      <div className="mt-8 aspect-[16/7] overflow-hidden rounded-2xl bg-mist">
+        <Art id={c.art} />
       </div>
 
-      <div className="no-print relative z-[2] flex flex-wrap items-center justify-between gap-3">
-        {prev ? (
-          <Link href={chapterHref(lang, prev.slug)} className="flex min-h-[52px] items-center gap-2 rounded-[26px] border border-line bg-white px-6 text-[15px] text-muted">
-            <Icon name="arrow" className="-scale-x-100 rtl:scale-x-100" />
-            {s.prev}
-          </Link>
-        ) : (
-          <span />
-        )}
+      <div lang={textLang} dir={c.dir} className={`mt-10 flex flex-col gap-6 ${c.translated ? '' : c.font}`}>
+        <Blocks blocks={blocks} />
+      </div>
+
+      <div className="mt-14 flex flex-col gap-4">
+        <ShareRow title={c.title} heading={s.shareChapter} copyLink={s.copyLink} pdfHref={`/${lang}/downloads`} />
+        <p dir="ltr" className="m-0 text-sm text-muted">
+          {site.credit}
+        </p>
+      </div>
+
+      <nav aria-label={`${s.prev} / ${s.next}`} className="no-print mt-12 grid gap-4 sm:grid-cols-2">
+        {prev ? <Neighbour href={chapterHref(lang, prev.slug)} label={s.prev} title={prev.title} dir={prev.dir} font={prev.font} back /> : <span />}
+        {next && <Neighbour href={chapterHref(lang, next.slug)} label={s.next} title={next.title} dir={next.dir} font={next.font} />}
+      </nav>
+
+      <div className="mt-10 border-t border-line pt-6">
         <Feedback question={s.helpful} yes={s.yes} no={s.no} report={s.report} reportHref={`/${lang}/contact`} />
-        {next ? (
-          <Link href={chapterHref(lang, next.slug)} className="flex min-h-[52px] items-center gap-2 rounded-[26px] bg-plum px-6 text-[15px] font-bold text-white">
-            {s.next}
-            <Icon name="arrow" className="rtl:-scale-x-100" />
-          </Link>
-        ) : (
-          <span />
-        )}
       </div>
     </article>
+  );
+}
+
+function Neighbour({ href, label, title, dir, font, back }: { href: string; label: string; title: string; dir: 'ltr' | 'rtl'; font: string; back?: boolean }) {
+  return (
+    <Link
+      href={href}
+      className={`group flex flex-col gap-2 rounded-2xl border border-line p-5 transition-colors hover:border-plum ${back ? '' : 'sm:items-end sm:text-end'}`}
+    >
+      <span className="flex items-center gap-2 text-sm text-muted">
+        {back && <Icon name="arrow" size={15} className="-scale-x-100 rtl:scale-x-100" />}
+        {label}
+        {!back && <Icon name="arrow" size={15} className="rtl:-scale-x-100" />}
+      </span>
+      <span dir={dir} className={`display text-xl leading-snug text-ink group-hover:text-plum ${font}`}>
+        {title}
+      </span>
+    </Link>
   );
 }

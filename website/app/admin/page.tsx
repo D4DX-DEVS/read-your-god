@@ -53,7 +53,7 @@ async function Inbox({ searchParams }: Pick<PageProps<'/admin'>, 'searchParams'>
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="m-0 font-head text-[length:var(--h1)] font-bold text-plum">Inbox</h1>
+        <h1 className="m-0 display text-[length:var(--h1)] text-ink">Inbox</h1>
         <div className="flex items-center gap-3">
           <Link href="/admin/book" className={pill(false)}>
             Book
@@ -90,12 +90,12 @@ async function Inbox({ searchParams }: Pick<PageProps<'/admin'>, 'searchParams'>
       </nav>
 
       {!result.ok && (
-        <p role="alert" className="m-0 rounded-2xl bg-peach p-5 font-bold text-rust">
+        <p role="alert" className="m-0 rounded-2xl bg-blush p-5 font-semibold text-rust">
           Cannot reach the backend. Check API_BASE and that the server is running.
         </p>
       )}
       {all.length >= 1000 && <p className="m-0 text-sm text-muted">Showing the newest 1,000 submissions only.</p>}
-      {result.ok && rows.length === 0 && <p className="m-0 rounded-2xl bg-paper p-8 text-muted">Nothing here.</p>}
+      {result.ok && rows.length === 0 && <p className="m-0 rounded-2xl border border-line bg-paper p-8 text-muted">Nothing here.</p>}
 
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {rows.map((row) => (
@@ -111,14 +111,14 @@ function Card({ row }: { row: Submission }) {
   const fields = Object.keys(FIELD_LABEL).filter((f) => row.data[f]);
 
   return (
-    <li className={`flex flex-col gap-4 rounded-2xl bg-paper p-6 ${row.handled ? 'opacity-70' : ''}`}>
+    <li className={`flex flex-col gap-4 rounded-2xl border border-line bg-paper p-6 ${row.handled ? 'opacity-70' : ''}`}>
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
-        <span className="rounded-full bg-peach px-3 py-1 font-bold text-rust">{KIND_LABEL[asKind(row.kind) ?? 'ask']}</span>
+        <span className="rounded-[10px] bg-blush px-3 py-1 font-semibold text-rust">{KIND_LABEL[asKind(row.kind) ?? 'ask']}</span>
         <span>#{row.id}</span>
         <span>{row.created} UTC</span>
         <span className="ms-auto">
           {row.handled ? (
-            <span className="rounded-full bg-sage px-3 py-1 font-bold text-mauve">Handled</span>
+            <span className="rounded-[10px] bg-sage px-3 py-1 font-semibold text-moss">Handled</span>
           ) : (
             <form action={markHandled.bind(null, row.id)}>
               <button type="submit" className={pill(true)}>
@@ -136,7 +136,7 @@ function Card({ row }: { row: Submission }) {
       <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-base">
         {fields.map((f) => (
           <div key={f} className="contents">
-            <dt className="font-bold text-muted">{FIELD_LABEL[f]}</dt>
+            <dt className="font-semibold text-muted">{FIELD_LABEL[f]}</dt>
             <dd dir="auto" className="m-0 whitespace-pre-wrap">
               {row.data[f]}
             </dd>
@@ -148,4 +148,4 @@ function Card({ row }: { row: Submission }) {
 }
 
 const pill = (active: boolean) =>
-  `flex min-h-10 items-center rounded-full px-4 text-sm font-bold ${active ? 'bg-plum text-white' : 'bg-paper text-plum'}`;
+  `flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold ${active ? 'bg-plum text-paper' : 'border border-line bg-paper text-ink hover:border-edge'}`;

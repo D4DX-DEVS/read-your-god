@@ -34,17 +34,17 @@ async function ChapterEdit({ params, searchParams }: PageProps<'/admin/book/[id]
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <Link href="/admin/book" className="text-sm font-bold text-plum">
+        <Link href="/admin/book" className="text-sm text-ink">
           ← Book
         </Link>
-        <h1 className="m-0 font-head text-[length:var(--h1)] font-bold text-plum">{base.title}</h1>
+        <h1 className="m-0 display text-[length:var(--h1)] text-ink">{base.title}</h1>
         <nav aria-label="Language" className="flex flex-wrap items-center gap-2">
           {LANGS.map((l) => (
             <Link
               key={l}
               href={`/admin/book/${id}?lang=${l}`}
               aria-current={l === lang ? 'page' : undefined}
-              className={`flex min-h-10 items-center rounded-full px-4 text-sm font-bold ${l === lang ? 'bg-plum text-white' : 'bg-paper text-plum'}`}
+              className={`flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold ${l === lang ? 'bg-plum text-paper' : 'border border-line bg-paper text-ink hover:border-edge'}`}
             >
               {LANG_INFO[l].native}
             </Link>
@@ -56,13 +56,13 @@ async function ChapterEdit({ params, searchParams }: PageProps<'/admin/book/[id]
                   ? `Remove "${base.title}" from the book in every language? The website and the app will stop showing it.`
                   : `Remove the ${LANG_INFO[lang].native} text of "${base.title}"? Readers in that language will see English instead.`
               }
-              className="flex min-h-10 items-center rounded-full px-4 text-sm font-bold text-rust"
+              className="flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold text-rust"
             >
               {lang === 'en' ? 'Remove chapter' : 'Remove this translation'}
             </ConfirmButton>
           </form>
         </nav>
-        {!own && <p className="m-0 rounded-2xl bg-peach px-5 py-3 text-sm font-bold text-brown">No {LANG_INFO[lang].native} text yet. Saving creates it; until then readers see English.</p>}
+        {!own && <p className="m-0 rounded-2xl bg-blush px-5 py-3 text-sm font-semibold text-rust">No {LANG_INFO[lang].native} text yet. Saving creates it; until then readers see English.</p>}
       </header>
 
       {/* key: a fresh editor per chapter and language, so one language's unsaved text never shows under another. */}

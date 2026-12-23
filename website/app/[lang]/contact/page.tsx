@@ -1,4 +1,4 @@
-import { BookFrame, PageHead } from '@/components/book-frame';
+import { Page, PageHead } from '@/components/page-shell';
 import { ContactForm } from '@/components/contact-form';
 import { ContactSide } from '@/components/contact-side';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
@@ -17,12 +17,12 @@ export default async function ContactPage({ params }: PageProps<'/[lang]/contact
   ];
 
   return (
-    <BookFrame>
-      <PageHead lang={lang} homeLabel={s.home} title={s.contact} icon="chat" art="e" />
-      <div className="flex max-w-[1000px] flex-wrap items-start gap-8">
+    <Page>
+      <PageHead lang={lang} homeLabel={s.home} title={s.contact} />
+      <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-20">
         <ContactForm kind="contact" lang={lang} fields={fields} send={s.send} sent={s.sent} failed={s.sendFailed} />
         <ContactSide lang={lang} s={s} />
       </div>
-    </BookFrame>
+    </Page>
   );
 }

@@ -89,25 +89,17 @@ export const chapterHref = (lang: Lang, slug: string) => `/${lang}/${slug}`;
 export const questionHref = (lang: Lang, slug: string) =>
   slug === QA_SLUG ? `/${lang}/questions/${QA_SLUG}` : chapterHref(lang, slug);
 
-/** Placeholder layout from the design, used until a chapter has real text. */
-export function placeholderBody(s: Strings): { left: Block[]; right: Block[] } {
-  return {
-    left: [
-      { type: 'p', text: s.p1 },
-      { type: 'p', text: s.p1 },
-    ],
-    right: [
-      { type: 'verse', arabic: site.verseOfDay.arabic, translation: s.verseNote, ref: site.verseOfDay.refRange },
-      { type: 'p', text: s.p1, note: 1 },
-      { type: 'hadith', source: 'Sahih al-Bukhari', text: s.p1 },
-      { type: 'quote', text: s.p1, cite: '[Author] · [Book] · [Year]' },
-    ],
-  };
+/** Placeholder text from the design, used until a chapter has real text. */
+export function placeholderBody(s: Strings): Block[] {
+  return [
+    { type: 'p', text: s.p1 },
+    { type: 'p', text: s.p1 },
+    { type: 'verse', arabic: site.verseOfDay.arabic, translation: s.verseNote, ref: site.verseOfDay.refRange },
+    { type: 'p', text: s.p1, note: 1 },
+    { type: 'hadith', source: 'Sahih al-Bukhari', text: s.p1 },
+    { type: 'quote', text: s.p1, cite: '[Author], [Book], [Year]' },
+  ];
 }
 
-/** Splits a chapter's text over the two pages of the spread. `null` (no backend text) shows the placeholder. */
-export function chapterBody(blocks: Block[] | null, s: Strings) {
-  if (!blocks) return placeholderBody(s);
-  const half = Math.ceil(blocks.length / 2);
-  return { left: blocks.slice(0, half), right: blocks.slice(half) };
-}
+/** A chapter's text; `null` (no backend text) shows the placeholder. */
+export const chapterBody = (blocks: Block[] | null, s: Strings): Block[] => blocks ?? placeholderBody(s);

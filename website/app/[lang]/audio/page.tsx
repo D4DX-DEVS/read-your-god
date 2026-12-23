@@ -1,5 +1,5 @@
 import { AudioPlayer } from '@/components/audio-player';
-import { BookFrame, PageHead } from '@/components/book-frame';
+import { Page, PageHead } from '@/components/page-shell';
 import { getBook } from '@/lib/book';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
 import { LANG_INFO } from '@/lib/langs';
@@ -16,9 +16,9 @@ export default async function AudioPage({ params }: PageProps<'/[lang]/audio'>) 
   });
 
   return (
-    <BookFrame>
-      <PageHead lang={lang} homeLabel={s.home} title={s.audio} icon="headphones" art="e" />
-      <AudioPlayer tracks={tracks} heading={`${s.audio.toUpperCase()} · ${LANG_INFO[lang].native}`} />
-    </BookFrame>
+    <Page>
+      <PageHead lang={lang} homeLabel={s.home} title={s.audio} />
+      <AudioPlayer tracks={tracks} heading={LANG_INFO[lang].native} />
+    </Page>
   );
 }

@@ -1,5 +1,5 @@
-import { BookFrame, PageHead } from '@/components/book-frame';
 import { Icon } from '@/components/icons';
+import { Page, PageHead } from '@/components/page-shell';
 import { site } from '@/lib/content';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
 
@@ -10,9 +10,9 @@ export default async function SourcesPage({ params }: PageProps<'/[lang]/sources
   const s = getStrings(lang);
 
   return (
-    <BookFrame>
-      <PageHead lang={lang} homeLabel={s.home} title={s.sources} icon="link" art="f" />
-      <ul className="flex max-w-[860px] flex-col gap-3.5">
+    <Page>
+      <PageHead lang={lang} homeLabel={s.home} title={s.sources} />
+      <ul className="m-0 max-w-3xl list-none border-t border-line p-0">
         {site.sources.map((domain) => (
           <li key={domain}>
             <a
@@ -20,17 +20,14 @@ export default async function SourcesPage({ params }: PageProps<'/[lang]/sources
               href={`https://${domain}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-16 items-center justify-between rounded-2xl border border-line bg-white px-6 text-[17px]"
+              className="group flex min-h-16 items-center justify-between gap-4 border-b border-line font-en text-lg text-ink hover:text-plum"
             >
-              <span className="flex items-center gap-3">
-                <Icon name="link" size={22} stroke="#4A2F47" />
-                {domain}
-              </span>
-              <span className="font-bold text-plum">↗</span>
+              {domain}
+              <Icon name="link" size={18} className="text-muted group-hover:text-plum" />
             </a>
           </li>
         ))}
       </ul>
-    </BookFrame>
+    </Page>
   );
 }

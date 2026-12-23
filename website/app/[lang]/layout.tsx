@@ -7,7 +7,7 @@ import { LANGS, LANG_INFO, hasLang } from '@/lib/langs';
 import { FONT_SIZE_SCRIPT } from '@/lib/reader-prefs';
 import '../globals.css';
 
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces' });
+const fraunces = Fraunces({ subsets: ['latin'], axes: ['SOFT', 'opsz'], variable: '--font-fraunces' });
 const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans' });
 const malayalam = Noto_Sans_Malayalam({ subsets: ['malayalam'], variable: '--font-malayalam', preload: false });
 const devanagari = Noto_Sans_Devanagari({ subsets: ['devanagari'], variable: '--font-devanagari', preload: false });
@@ -39,12 +39,11 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
       <head>
         <script dangerouslySetInnerHTML={{ __html: FONT_SIZE_SCRIPT }} />
       </head>
-      <body className="flex min-h-screen flex-col bg-canvas text-ink">
+      <body className="flex min-h-screen flex-col bg-paper text-ink">
         <SiteHeader
           lang={lang}
-          noAds={s.noAds}
           search={s.search}
-          nav={{ home: s.home, contents: s.contents, questions: s.qShort, quran: s.quran, audio: s.audio, downloads: s.downloads }}
+          nav={{ contents: s.contents, questions: s.qShort, quran: s.quran, audio: s.audio, downloads: s.downloads }}
         />
         <main className="flex flex-1 flex-col">{children}</main>
         <SiteFooter lang={lang} />

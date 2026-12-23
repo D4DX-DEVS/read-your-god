@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Accordion } from '@/components/accordion';
-import { BookFrame, PageHead } from '@/components/book-frame';
+import { Page, PageHead } from '@/components/page-shell';
 import { getBook } from '@/lib/book';
 import { QA_SLUG, womenTopics } from '@/lib/content';
 import { getStrings, langOf } from '@/lib/i18n';
@@ -24,9 +24,9 @@ export default async function WomenInIslamPage({ params }: PageProps<'/[lang]/qu
   const title = await womenTitle(lang);
 
   return (
-    <BookFrame>
-      <PageHead lang={lang} homeLabel={s.home} title={title} icon="users" art="b" />
+    <Page>
+      <PageHead lang={lang} homeLabel={s.home} title={title} lead={s.topicsNote} />
       <Accordion items={womenTopics.map((t) => t[lang])} answer={s.ans} />
-    </BookFrame>
+    </Page>
   );
 }

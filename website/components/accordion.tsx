@@ -7,30 +7,27 @@ import { Icon } from './icons';
 export function Accordion({ items, answer }: { items: string[]; answer: string }) {
   const [open, setOpen] = useState(0);
   return (
-    <div className="flex max-w-[860px] flex-col gap-3">
+    <div className="max-w-3xl border-t border-line">
       {items.map((title, i) => {
         const isOpen = open === i;
         return (
-          <div key={title} className={`overflow-hidden rounded-2xl border border-line ${isOpen ? 'bg-cream' : 'bg-white'}`}>
-            <h2>
+          <div key={title} className="border-b border-line">
+            <h2 className="m-0">
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={`qa-${i}`}
                 onClick={() => setOpen(isOpen ? -1 : i)}
-                className="flex min-h-16 w-full items-center justify-between gap-3 px-[22px] text-start text-[17px] font-bold text-plum"
+                className="flex min-h-[72px] w-full items-center justify-between gap-4 py-4 text-start text-xl font-semibold text-ink hover:text-plum"
               >
-                <span className="flex items-center gap-3.5">
-                  <span dir="ltr" className="flex size-[34px] flex-none items-center justify-center rounded-full bg-peach font-en text-sm text-rust">
-                    {i + 1}
-                  </span>
-                  {title}
+                {title}
+                <span className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors ${isOpen ? 'bg-plum text-paper' : 'bg-mist text-ink'}`}>
+                  <Icon name="down" size={18} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                 </span>
-                <Icon name="down" size={22} className={isOpen ? 'rotate-180' : ''} />
               </button>
             </h2>
             {isOpen && (
-              <div id={`qa-${i}`} className="reading px-[22px] pb-[22px] text-ink">
+              <div id={`qa-${i}`} className="reading pb-7 text-ink">
                 {answer}
               </div>
             )}

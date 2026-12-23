@@ -3,23 +3,20 @@ import { Art, Icon } from './icons';
 import type { ChapterView } from '@/lib/content';
 import { LANG_INFO, LANGS, type Lang } from '@/lib/langs';
 
-/** Big card: illustration on top, chapter number and title below. */
-export function ChapterCard({ c, href, chapterLabel, artHeight = 'h-[140px]' }: { c: ChapterView; href: string; chapterLabel?: string; artHeight?: string }) {
+/** Illustration on top, then chapter number and title. No box: the image is the shape. */
+export function ChapterTile({ c, href, chapterLabel }: { c: ChapterView; href: string; chapterLabel?: string }) {
   return (
-    <Link
-      href={href}
-      className="lift flex flex-col overflow-hidden rounded-[18px] border border-line bg-white text-start text-ink shadow-[0_10px_24px_rgba(36,23,36,0.08)]"
-    >
-      <span className={`block ${artHeight}`}>
-        <Art id={c.art} />
+    <Link href={href} className="group flex flex-col gap-4 text-start">
+      <span className="block aspect-[4/3] overflow-hidden rounded-2xl bg-mist">
+        <Art id={c.art} className="transition-transform duration-500 group-hover:scale-[1.03]" />
       </span>
-      <span className={`flex flex-col gap-1.5 px-5 py-[18px] ${c.font}`}>
+      <span className={`flex flex-col gap-1.5 ${c.font}`}>
         {chapterLabel && c.num && (
-          <span dir="ltr" className="font-en text-xs font-bold text-rust">
+          <span dir="ltr" className="font-en text-sm font-medium text-rust">
             {chapterLabel} {c.num}
           </span>
         )}
-        <span dir={c.dir} className="text-xl leading-normal font-bold">
+        <span dir={c.dir} className="display text-[22px] leading-snug text-ink group-hover:text-plum">
           {c.title}
         </span>
       </span>
@@ -27,94 +24,57 @@ export function ChapterCard({ c, href, chapterLabel, artHeight = 'h-[140px]' }: 
   );
 }
 
-/** Row card: small illustration at the start, title, optional arrow. */
-export function ChapterRow({ c, href, arrow, badge }: { c: ChapterView; href: string; arrow?: boolean; badge?: boolean }) {
+/** One line in a list: optional number, title, "EN" when shown in English, chevron. Hairline below. */
+export function ChapterRow({ c, href, num, badge }: { c: ChapterView; href: string; num?: number | null; badge?: boolean }) {
   return (
-    <Link
-      href={href}
-      className="lift flex min-h-[84px] items-stretch overflow-hidden rounded-2xl border border-line bg-white text-start text-ink"
-    >
-      <span className="flex-[0_0_88px]">
-        <Art id={c.art} />
-      </span>
-      <span className={`flex flex-1 flex-col justify-center gap-1 px-4 py-3 ${c.font}`}>
-        <span dir={c.dir} className="text-base leading-[1.6] font-bold">
+    <Link href={href} className="group flex min-h-16 items-center gap-5 border-b border-line py-3 text-start">
+      {num != null && (
+        <span dir="ltr" className="w-10 shrink-0 font-serif text-[28px] leading-none font-medium text-rust tabular-nums [font-variation-settings:'SOFT'_100]">
+          {num}
+        </span>
+      )}
+      <span className={`flex flex-1 flex-wrap items-center gap-x-3 gap-y-1 ${c.font}`}>
+        <span dir={c.dir} className="text-[17px] leading-snug font-medium text-ink group-hover:text-plum">
           {c.title}
         </span>
         {badge && !c.translated && (
-          <span dir="ltr" className="self-start rounded-lg bg-peach px-2 py-0.5 font-en text-[11px] font-bold text-brown">
+          <span dir="ltr" className="rounded-md bg-blush px-1.5 py-0.5 font-en text-[11px] font-semibold text-rust">
             EN
           </span>
         )}
       </span>
-      {arrow && (
-        <span className="flex items-center px-4 text-rust rtl:-scale-x-100">
-          <Icon name="arrow" size={20} />
-        </span>
-      )}
+      <Icon name="arrow" size={18} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
     </Link>
   );
 }
 
-/** One card per language (home, languages page). */
-export function LanguageCards({
-  lang,
-  ltr,
-  rtl,
-  action,
-  big,
-}: {
-  lang: Lang;
-  ltr: string;
-  rtl: string;
-  action?: string;
-  big?: boolean;
-}) {
-  return LANGS.map((l) => {
-    const info = LANG_INFO[l];
-    const size = big ? (l === 'ur' ? 'text-[40px]' : 'text-[34px]') : l === 'ur' ? 'text-[32px]' : 'text-[28px]';
-    const label = info.dir === 'rtl' ? rtl : ltr;
-    const border = l === lang ? 'border-plum' : 'border-line';
-    if (!action) {
-      return (
-        <Link key={l} href={`/${l}`} hrefLang={l} className={`lift flex flex-col gap-1.5 rounded-[18px] border-2 ${border} bg-blush p-[22px] text-start text-plum`}>
-          <span dir={info.dir} className={`font-bold ${size} ${info.font}`}>
-            {info.native}
-          </span>
-          <span className="text-[13px] text-muted">{label}</span>
-        </Link>
-      );
-    }
-    return (
-      <div key={l} className={`flex flex-col gap-3 rounded-[20px] border-2 ${border} bg-blush p-7`}>
-        <span className="flex size-[52px] items-center justify-center rounded-2xl bg-plum text-sand">
-          <Icon name="globe" size={26} />
-        </span>
-        <span dir={info.dir} className={`font-bold text-plum ${size} ${info.font}`}>
-          {info.native}
-        </span>
-        <span className="text-sm text-muted">{label}</span>
-        <Link href={`/${l}`} hrefLang={l} className="flex min-h-12 items-center justify-center rounded-3xl bg-plum font-bold text-white">
-          {action}
-        </Link>
-      </div>
-    );
-  });
-}
-
-export function VerseOfDay({ label, arabic, refText, dark }: { label: string; arabic: string; refText: string; dark?: boolean }) {
+/** The four languages, each in its own script. */
+export function LanguageList({ lang, ltr, rtl, action }: { lang: Lang; ltr: string; rtl: string; action?: string }) {
   return (
-    <div className={`flex flex-col gap-2.5 ${dark ? '' : 'items-center text-center'}`}>
-      <div className={`flex items-center gap-2 text-[13px] font-bold tracking-[1px] ${dark ? 'text-rose' : 'text-rust'}`}>
-        <Icon name="quran" size={18} />
-        {label}
-      </div>
-      <div dir="rtl" lang="ar" className={`font-arabic leading-[1.9] ${dark ? 'text-[40px]' : 'text-4xl'}`}>
-        {arabic}
-      </div>
-      <div dir="ltr" className={`text-sm ${dark ? 'text-sand' : 'font-bold text-muted'}`}>
-        {refText}
-      </div>
-    </div>
+    <ul className="grid grid-cols-2 border-t border-line lg:grid-cols-4">
+      {LANGS.map((l) => {
+        const info = LANG_INFO[l];
+        const on = l === lang;
+        return (
+          <li key={l} className="border-b border-line odd:border-e lg:border-e lg:last:border-e-0">
+            <Link
+              href={`/${l}`}
+              hrefLang={l}
+              lang={l}
+              aria-current={on ? 'true' : undefined}
+              className="group flex h-full flex-col gap-2 px-4 py-6 sm:px-6"
+            >
+              <span dir={info.dir} className={`text-[26px] leading-tight font-semibold sm:text-[30px] ${info.font} ${on ? 'text-plum' : 'text-ink group-hover:text-plum'}`}>
+                {info.native}
+              </span>
+              <span className="flex items-center gap-2 text-sm text-muted">
+                {on && <Icon name="check" size={15} className="text-plum" />}
+                {action && !on ? action : info.dir === 'rtl' ? rtl : ltr}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

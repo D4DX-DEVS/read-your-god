@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { BookFrame, PageHead } from '@/components/book-frame';
+import { Page, PageHead } from '@/components/page-shell';
 import { SearchResults } from '@/components/search-results';
 import { getBook } from '@/lib/book';
 import { questionHref } from '@/lib/content';
@@ -19,11 +19,11 @@ export default async function SearchPage({ params }: PageProps<'/[lang]/search'>
   }));
 
   return (
-    <BookFrame>
-      <PageHead lang={lang} homeLabel={s.home} title={s.searchRes} icon="search" art="c" />
+    <Page>
+      <PageHead lang={lang} homeLabel={s.home} title={s.searchRes} />
       <Suspense>
-        <SearchResults items={items} hint={s.searchHint} />
+        <SearchResults lang={lang} items={items} hint={s.searchHint} label={s.search} />
       </Suspense>
-    </BookFrame>
+    </Page>
   );
 }
