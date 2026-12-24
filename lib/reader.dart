@@ -675,7 +675,6 @@ class _ReaderViewState extends State<ReaderView> {
           row(Icons.help_outline, a.s('askQ'), () => a.go('ask')),
           row(Icons.flag_outlined, a.s('report'), () => a.go('report')),
         ]),
-        hairline(a),
         const SizedBox(height: 16),
         Row(
           spacing: 8,
@@ -838,55 +837,72 @@ class _ReaderViewState extends State<ReaderView> {
         : Framed.verse(color: a.t.fg, height: height, child: text);
   }
 
-  Widget _page(BookLayout l, int ch, int p) {
+  void _jump(BookLayout l, int n) {
+    final (ch, p) = l.locate(n);
+    final page = l.pages(ch)[p];
+    final first = page.isEmpty ? null : page.first;
+    a.goCh(ch, block: first?.block ?? -1, off: first?.start ?? 0);
+    _seen();
+  }
+
+  Widget _page(BookLayout l, int ch, int p, void Function(bool) turn) {
     final special = specialPage(ch);
     final n = l.number(ch, p);
     final opening = p == 0;
-    // Left-hand pages carry the chapter's name, right-hand and opening pages the book's.
-    final left = (n ?? p + 1).isEven;
     final marked = a.marks.contains(ch);
     final front = special == 'Title page';
     return bookPage(
       a,
       l.size,
-      recto: !left,
-      top: backStrip(a, [
-        iconBtn(
-          marked ? Icons.bookmark : Icons.bookmark_border,
-          () {
-            final added = a.toggleMark(ch);
-            snack(
-              a,
-              a.s(added ? 'bmAdded' : 'bmRemoved'),
-              action: a.s('undo'),
-              onAction: () => a.toggleMark(ch),
-            );
-          },
-          color: marked ? a.t.fg : a.t.muted,
-          size: 20,
-          tip: a.s('bookmarks'),
-        ),
-        iconBtn(
-          Icons.text_fields,
-          _settingsSheet,
-          color: a.t.muted,
-          size: 20,
-          tip: a.s('textSize'),
-        ),
-        iconBtn(
-          Icons.more_horiz,
-          _moreSheet,
-          color: a.t.muted,
-          size: 20,
-          tip: a.s('more'),
-        ),
-      ]),
-      head: front
-          ? null
-          : left && !opening
-          ? runningHead(a, a.titleOf(ch), font: a.fontOf(ch))
-          : runningHead(a, a.sc('appName'), font: a.ct.family),
-      foot: front ? null : folio(a, n),
+      header: readerHeader(
+        a,
+        l.size,
+        top: backStrip(a, [
+          iconBtn(
+            marked ? Icons.bookmark : Icons.bookmark_border,
+            () {
+              final added = a.toggleMark(ch);
+              snack(
+                a,
+                a.s(added ? 'bmAdded' : 'bmRemoved'),
+                action: a.s('undo'),
+                onAction: () => a.toggleMark(ch),
+              );
+            },
+            color: marked ? gold : cream,
+            size: 24,
+            tip: a.s('bookmarks'),
+          ),
+          iconBtn(
+            Icons.text_fields,
+            _settingsSheet,
+            color: cream,
+            size: 24,
+            tip: a.s('textSize'),
+          ),
+          iconBtn(
+            Icons.more_horiz,
+            _moreSheet,
+            color: cream,
+            size: 24,
+            tip: a.s('more'),
+          ),
+        ]),
+        // the chapter's first page already has its name below, so it carries the book's
+        text: front
+            ? null
+            : opening
+            ? a.sc('appName')
+            : a.titleOf(ch),
+        font: opening ? a.ct.family : a.fontOf(ch),
+      ),
+      foot: ReaderFoot(
+        a,
+        number: n,
+        total: l.total,
+        onTurn: turn,
+        onJump: (n) => _jump(l, n),
+      ),
       body: front
           ? titlePage(a)
           : special != null
@@ -935,7 +951,8 @@ class _ReaderViewState extends State<ReaderView> {
           a.goCh(p.$1, block: first?.block ?? -1, off: first?.start ?? 0);
           _seen();
         },
-        page: (p) => _page(l, p.$1, p.$2),
+        foot: ReaderFoot.reach(l.size),
+        page: (p, turn) => _page(l, p.$1, p.$2, turn),
       ),
     );
   }

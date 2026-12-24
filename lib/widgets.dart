@@ -23,16 +23,36 @@ Widget hairline(AppState a, {double indent = 0}) => Divider(
   color: a.t.line,
 );
 
-/// Rows separated by hairlines: lists read through spacing and rules, not boxes.
-Widget group(AppState a, List<Widget> rows, {double indent = 0}) => Column(
-  crossAxisAlignment: CrossAxisAlignment.stretch,
-  children: [
-    for (var k = 0; k < rows.length; k++) ...[
-      if (k > 0) hairline(a, indent: indent),
-      rows[k],
-    ],
-  ],
+/// A raised cream card.
+Widget card(AppState a, Widget child, {double radius = 16}) => Material(
+  color: a.t.card,
+  elevation: a.theme == 'dark' ? 0 : 1.5,
+  shadowColor: const Color(0x806A3A2A),
+  clipBehavior: Clip.antiAlias,
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(radius),
+    side: BorderSide(color: a.t.line, width: 0.8),
+  ),
+  child: child,
 );
+
+/// Rows of a list, each on its own card.
+Widget group(AppState a, List<Widget> rows) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  spacing: 8,
+  children: [for (final r in rows) card(a, r)],
+);
+
+/// Headings: the book's serif for English, the language's own typeface otherwise.
+TextStyle serif(AppState a, double size, Color c) => a.lang == 'en'
+    ? fnt('Amiri', size: size * 1.12, w: FontWeight.w700, c: c, h: 1.2)
+    : fnt(
+        a.ui.family,
+        size: size * 0.86,
+        w: FontWeight.w700,
+        c: c,
+        h: a.lang == 'ur' ? 1.9 : 1.4,
+      );
 
 /// Rounded, optionally bordered container. With [onTap] it becomes a proper Material button with ripple.
 Widget box({
@@ -179,32 +199,38 @@ Widget iconBtn(
       : Icon(icon, size: size),
 );
 
-/// Mirrors a directional icon in right-to-left UI.
-Widget chev(AppState a, IconData icon, {double size = 20, Color? color}) =>
-    Transform.scale(
-      scaleX: a.rtl ? -1 : 1,
-      child: Icon(icon, size: size, color: color),
-    );
-
-/// Sentence-case section heading.
-Widget sectionLabel(AppState a, String text, {double top = 0}) => Padding(
+/// Section heading, optionally after an icon.
+Widget sectionLabel(
+  AppState a,
+  String text, {
+  double top = 0,
+  IconData? icon,
+}) => Padding(
   padding: EdgeInsets.only(top: top, bottom: 4),
-  child: Semantics(
-    header: true,
-    child: Text(
-      text,
-      style: fnt(
-        a.ui.family,
-        size: 15,
-        w: FontWeight.w600,
-        c: a.t.fg,
-        h: a.lang == 'ur' ? 1.9 : 1.4,
+  child: Row(
+    spacing: 10,
+    children: [
+      if (icon != null) Icon(icon, size: 24, color: a.t.primary),
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: Text(
+            text,
+            style: fnt(
+              a.ui.family,
+              size: 16,
+              w: FontWeight.w700,
+              c: a.t.primary,
+              h: a.lang == 'ur' ? 1.9 : 1.4,
+            ),
+          ),
+        ),
       ),
-    ),
+    ],
   ),
 );
 
-/// One option of a small set (text size, spacing, theme, mode): hairline outline, brown outline + tinted fill when chosen.
+/// One option of a small set (text size, spacing, theme, mode): hairline outline, wine-red outline + tinted fill when chosen.
 Widget choice(
   AppState a, {
   required bool on,
@@ -277,7 +303,7 @@ void snack(AppState a, String text, {String? action, VoidCallback? onAction}) {
             ? null
             : SnackBarAction(
                 label: action,
-                textColor: tan,
+                textColor: a.theme == 'dark' ? wine : gold,
                 onPressed: onAction ?? () {},
               ),
       ),
@@ -356,7 +382,7 @@ class LogoPainter extends CustomPainter {
   final double dot; // radius of filled centre dot (0 = none)
   final Color dotColor;
   const LogoPainter({
-    this.color = tan,
+    this.color = gold,
     this.stroke = 2,
     this.cross = false,
     this.ring = 0,
@@ -401,7 +427,7 @@ class LogoPainter extends CustomPainter {
 
 Widget logo(
   double size, {
-  Color color = tan,
+  Color color = gold,
   double stroke = 2,
   bool cross = false,
   double ring = 0,

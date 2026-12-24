@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'backend.dart';
 import 'config.dart';
 import 'data.dart';
+import 'decor.dart';
 import 'flip.dart';
 import 'pages.dart';
 import 'state.dart';
@@ -13,12 +15,18 @@ import 'widgets.dart';
 
 const _pad = EdgeInsets.fromLTRB(0, 8, 0, 24);
 
+/// [pad] with room for the system's own bar at the bottom of the screen.
+EdgeInsets _clear(BuildContext context, EdgeInsets pad) =>
+    pad + EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom);
+
 Widget _list(List<Widget> children, {EdgeInsets pad = _pad, double gap = 12}) =>
-    ListView.separated(
-      padding: pad,
-      itemCount: children.length,
-      separatorBuilder: (_, _) => SizedBox(height: gap),
-      itemBuilder: (_, i) => children[i],
+    Builder(
+      builder: (context) => ListView.separated(
+        padding: _clear(context, pad),
+        itemCount: children.length,
+        separatorBuilder: (_, _) => SizedBox(height: gap),
+        itemBuilder: (_, i) => children[i],
+      ),
     );
 
 String slugOf(int i) => chapters[i][1]
@@ -42,8 +50,7 @@ Future<void> shareText(AppState a, String text) async {
   }
 }
 
-/// A flat list row: leading widget, title (+ optional subtitle), trailing widget.
-/// Rows sit in a [group] separated by hairlines rather than each in its own card.
+/// A list row: leading widget, title (+ optional subtitle), trailing widget. See [group].
 Widget tile(
   AppState a, {
   Widget? leading,
@@ -51,7 +58,7 @@ Widget tile(
   Widget? subtitle,
   Widget? trailing,
   VoidCallback? onTap,
-  double minH = 56,
+  double minH = 52,
   EdgeInsetsGeometry? pad,
   Color? bg,
 }) => box(
@@ -59,7 +66,7 @@ Widget tile(
   bg: bg,
   radius: 10,
   minH: minH,
-  pad: pad ?? const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+  pad: pad ?? const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
   align: AlignmentDirectional.centerStart,
   child: Row(
     spacing: 16,
@@ -97,18 +104,30 @@ Widget _sub(AppState a, String s, {String? font, TextDirection? dir}) => dirw(
   Text(s, style: fnt(font ?? a.ui.family, size: 13, c: a.t.muted, h: 1.4)),
 );
 
-Widget _icon(AppState a, IconData i) => Icon(i, size: 22, color: a.t.primary);
+Widget _icon(AppState a, IconData i) => Icon(i, size: 24, color: a.t.accent);
 
-Widget _chevron(AppState a) => chev(a, Icons.chevron_right, color: a.t.muted);
+// chevron_right mirrors itself in right-to-left rows
+Widget _chevron(AppState a) =>
+    Icon(Icons.chevron_right, size: 22, color: a.t.primary);
 
 // ------------------------------------------------------------ language picker
-Widget langScreen(AppState a) {
+Widget langScreen(AppState a) => Builder(
+  builder: (context) {
+    final size = PageSize.of(context);
+    return bookPage(
+      a,
+      size,
+      header: _hero(a, size),
+      body: _langPicker(context, a),
+    );
+  },
+);
+
+Widget _langPicker(BuildContext context, AppState a) {
   final device = deviceLangCode();
   return ListView(
-    padding: const EdgeInsets.only(top: 8, bottom: 8),
+    padding: _clear(context, const EdgeInsets.only(top: 4, bottom: 16)),
     children: [
-      Center(child: BookTitle(a, color: a.t.fg, width: 230)),
-      const SizedBox(height: 10),
       dirw(
         a.uiDir,
         Text(
@@ -117,7 +136,7 @@ Widget langScreen(AppState a) {
           style: fnt(a.ui.family, size: 14, c: a.t.muted, h: 1.6),
         ),
       ),
-      const SizedBox(height: 44),
+      const SizedBox(height: 18),
       for (final (l, text) in [
         (langs[0], 'Choose your language'),
         (langs[1], 'ഭാഷ തിരഞ്ഞെടുക്കുക'),
@@ -145,8 +164,8 @@ Widget langScreen(AppState a) {
               onTap: () => a.chooseLang(l.code),
               label: l.native,
               radius: 6,
-              minH: 62,
-              pad: const EdgeInsets.symmetric(horizontal: 4),
+              minH: 58,
+              pad: const EdgeInsets.symmetric(horizontal: 18),
               align: AlignmentDirectional.centerStart,
               child: Row(
                 spacing: 12,
@@ -165,7 +184,7 @@ Widget langScreen(AppState a) {
                       ),
                     ),
                   // arrow_forward mirrors itself in right-to-left rows
-                  Icon(Icons.arrow_forward, size: 18, color: a.t.fg),
+                  Icon(Icons.arrow_forward, size: 20, color: a.t.primary),
                 ],
               ),
             ),
@@ -175,8 +194,8 @@ Widget langScreen(AppState a) {
   );
 }
 
-// ------------------------------------------------------------ page margins + nav
-/// Top margin of the tab pages: only the language switch.
+// ------------------------------------------------------------ page tops + nav
+/// Controls of the pages the app opens with: only the language switch.
 List<Widget> tabStrip(AppState a) => [
   const Spacer(),
   Semantics(
@@ -185,37 +204,31 @@ List<Widget> tabStrip(AppState a) => [
     child: TextButton.icon(
       onPressed: () => a.go('langset'),
       style: TextButton.styleFrom(
-        foregroundColor: a.t.muted,
+        foregroundColor: cream,
         minimumSize: const Size(48, 44),
         padding: const EdgeInsets.symmetric(horizontal: 12),
       ),
-      icon: const Icon(Icons.language, size: 18),
+      icon: const Icon(Icons.language, size: 24),
       label: Text(
         a.ui.short,
-        style: fnt(a.ui.family, size: 13, w: FontWeight.w700, h: 1.2),
+        style: fnt(a.ui.family, size: 16, w: FontWeight.w700, h: 1.2),
       ),
     ),
   ),
 ];
 
-/// Top margin of every other page: the way back.
+/// Controls of every other page: the way back.
 List<Widget> backStrip(AppState a, [List<Widget> more = const []]) => [
-  iconBtn(
-    Icons.arrow_back,
-    a.back,
-    tip: a.s('back'),
-    color: a.t.muted,
-    size: 20,
-    // arrow_back already points the right way in right-to-left layouts
-  ),
+  // arrow_back already points the right way in right-to-left layouts
+  iconBtn(Icons.arrow_back, a.back, tip: a.s('back'), color: cream),
   const Spacer(),
   ...more,
 ];
 
-/// The tab bar: a rounded brown bar floating above the foot of the page.
+/// The tab bar: wine red across the foot of the page.
 Widget bottomNav(AppState a) {
   const icons = [
-    (Icons.auto_stories_outlined, Icons.auto_stories),
+    (Icons.home_outlined, Icons.home),
     (Icons.list_alt_outlined, Icons.list_alt),
     (Icons.search, Icons.search),
     (Icons.bookmark_border, Icons.bookmark),
@@ -223,24 +236,23 @@ Widget bottomNav(AppState a) {
   ];
   return Builder(
     builder: (context) => Container(
-      margin: EdgeInsets.fromLTRB(
-        14,
-        8,
-        14,
-        max(12, MediaQuery.viewPaddingOf(context).bottom),
-      ),
       decoration: BoxDecoration(
         color: a.t.panel,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x3D2A1608),
-            blurRadius: 18,
-            offset: Offset(0, 6),
+            color: Color(0x333A0618),
+            blurRadius: 14,
+            offset: Offset(0, -3),
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: EdgeInsets.fromLTRB(
+        6,
+        0,
+        6,
+        MediaQuery.viewPaddingOf(context).bottom,
+      ),
       clipBehavior: Clip.antiAlias,
       // the bar would pad itself for the status bar and home indicator as well
       child: MediaQuery.removePadding(
@@ -254,13 +266,13 @@ Widget bottomNav(AppState a) {
           elevation: 0,
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
-          indicatorColor: tan,
+          indicatorColor: gold,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           destinations: [
             for (final (i, (icon, selected)) in icons.indexed)
               NavigationDestination(
-                icon: Icon(icon, size: 22, color: creamMuted),
-                selectedIcon: Icon(selected, size: 22, color: brown),
+                icon: Icon(icon, size: 23, color: cream),
+                selectedIcon: Icon(selected, size: 23, color: wine),
                 label: a.s(AppState.tabs[i]),
                 tooltip: a.s(AppState.tabs[i]),
               ),
@@ -344,47 +356,158 @@ Widget titlePage(AppState a, {Widget? action}) {
   );
 }
 
-/// First tab: the title page.
+/// The book's name and a stack of books on wine red: the top of Home and of the language picker.
+Widget _hero(AppState a, PageSize size, {List<Widget> top = const []}) => Stack(
+  children: [
+    Positioned.fill(
+      child: CustomPaint(
+        painter: HeaderPainter(
+          edge: Edge.wave,
+          dip: 96,
+          paper: a.t.bg,
+          dark: a.theme == 'dark',
+        ),
+      ),
+    ),
+    Column(
+      children: [
+        SizedBox(height: size.safe.top),
+        SizedBox(
+          height: 46,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(children: top),
+          ),
+        ),
+        const SizedBox(height: 6),
+        BookTitle(a, color: cream, width: size.w * 0.76),
+        if (a.lang == 'en') ...[
+          const SizedBox(height: 4),
+          Text('A Must Read for ALL', style: fnt('Lato', size: 19, c: cream)),
+        ],
+        const SizedBox(height: 14),
+        BookStack(math.min(230, size.w * (size.h > 760 ? 0.54 : 0.46))),
+        const SizedBox(height: 14),
+      ],
+    ),
+  ],
+);
+
+/// First tab: the book's name, the way back into the text, and shortcuts.
 class HomeView extends StatelessWidget {
   final AppState a;
   const HomeView(this.a, {super.key});
 
   @override
-  Widget build(BuildContext context) => bookPage(
+  Widget build(BuildContext context) {
+    final size = PageSize.of(context);
+    void library(String tab) {
+      a.libTab = tab;
+      a.go('library');
+    }
+
+    final shortcuts = [
+      (Icons.list_alt, a.s('contents'), () => a.go('contents')),
+      (Icons.search, a.s('search'), () => a.go('search')),
+      (Icons.bookmark, a.s('library'), () => a.go('library')),
+      (Icons.bookmark_added, a.s('bookmarks'), () => library('bm')),
+      (Icons.edit_note, a.s('notes'), () => library('nt')),
+      (Icons.settings, a.s('settings'), () => a.go('settings')),
+    ];
+    return bookPage(
+      a,
+      size,
+      header: _hero(a, size, top: tabStrip(a)),
+      nav: bottomNav(a),
+      body: ListView(
+        padding: const EdgeInsets.only(top: 2, bottom: 16),
+        children: [
+          _continue(),
+          const SizedBox(height: 12),
+          for (final row in [shortcuts.sublist(0, 3), shortcuts.sublist(3)])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [
+                    for (final it in row)
+                      Expanded(child: _tile(it, size.h > 760 ? 22 : 14)),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _continue() => card(
     a,
-    PageSize.of(context),
-    top: tabStrip(a),
-    body: titlePage(a, action: _start(a)),
-    nav: bottomNav(a),
-    recto: true,
+    radius: 22,
+    box(
+      onTap: () => a.goCh(a.started ? a.ch : max(0, chIndex('Who is God?'))),
+      radius: 22,
+      pad: const EdgeInsets.all(10),
+      child: Row(
+        spacing: 14,
+        children: [
+          Container(
+            width: 74,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: wine,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(Icons.menu_book, size: 30, color: gold),
+          ),
+          Expanded(
+            child: Text(
+              a.s(a.started ? 'cont' : 'start'),
+              style: fnt(
+                a.ui.family,
+                size: 18,
+                w: FontWeight.w700,
+                c: a.t.primary,
+                h: a.lang == 'ur' ? 1.9 : 1.3,
+              ),
+            ),
+          ),
+          Icon(Icons.chevron_right, size: 32, color: a.t.primary),
+        ],
+      ),
+    ),
   );
 
-  /// Start or continue reading, in the outline of the book's header capsule.
-  Widget _start(AppState a) => Column(
-    spacing: 8,
-    children: [
-      pill(
-        a.started ? a.s('cont') : a.s('start'),
-        () => a.goCh(a.started ? a.ch : max(0, chIndex('Who is God?'))),
-        fg: a.t.fg,
-        border: a.t.fg,
-        bw: 1.4,
-        radius: 24,
-        size: 16,
-        w: FontWeight.w700,
-        font: a.ui.family,
-        pad: const EdgeInsets.symmetric(horizontal: 28),
-      ),
-      if (a.started)
-        dirw(
-          a.dirOf(a.ch),
-          Text(
-            a.titleOf(a.ch),
-            textAlign: TextAlign.center,
-            style: fnt(a.fontOf(a.ch), size: 14, c: a.t.muted, h: 1.5),
+  Widget _tile((IconData, String, VoidCallback) it, double pad) => card(
+    a,
+    box(
+      onTap: it.$3,
+      radius: 16,
+      pad: EdgeInsets.symmetric(horizontal: 4, vertical: pad),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 6,
+        children: [
+          Icon(it.$1, size: 32, color: a.t.primary),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              it.$2,
+              style: fnt(
+                a.ui.family,
+                size: 14.5,
+                w: FontWeight.w700,
+                c: a.t.fg,
+                h: a.lang == 'ur' ? 1.8 : 1.3,
+              ),
+            ),
           ),
-        ),
-    ],
+        ],
+      ),
+    ),
   );
 }
 
@@ -394,14 +517,29 @@ class ContentsView extends StatelessWidget {
   final AppState a;
   const ContentsView(this.a, {super.key});
 
+  static const _icons = {
+    'pMain': Icons.auto_stories,
+    'pQS': Icons.menu_book,
+    'pQA': Icons.question_answer_outlined,
+    'pHist': Icons.history_edu,
+    'pBack': Icons.library_books_outlined,
+  };
+
   @override
   Widget build(BuildContext context) {
     final layout = BookLayout.of(context, a);
+    final size = PageSize.of(context);
     return bookPage(
       a,
-      PageSize.of(context),
-      top: tabStrip(a),
-      head: runningHead(a, a.s('contents'), heading: true),
+      size,
+      header: pageHeader(
+        a,
+        size,
+        top: tabStrip(a),
+        title: a.s('contents'),
+        art: const OpenBook(118),
+        edge: Edge.hill,
+      ),
       nav: bottomNav(a),
       // page numbers appear as the rest of the book is laid out
       body: ValueListenableBuilder(
@@ -421,19 +559,31 @@ class ContentsView extends StatelessWidget {
     );
   }
 
-  Widget _heading(String part) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 14, 4, 10),
-    child: Semantics(
-      header: true,
-      child: Text(
-        a.sc(part),
-        style: fnt(
-          a.ct.family,
-          size: 18,
-          w: FontWeight.w900,
-          c: a.t.primary,
-          h: a.cl == 'ur' ? 1.9 : 1.3,
-        ),
+  Widget _heading(String part) => dirw(
+    a.ctDir,
+    Padding(
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+      child: Row(
+        spacing: 10,
+        children: [
+          if (_icons[part] != null)
+            Icon(_icons[part], size: 24, color: a.t.primary),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                a.sc(part),
+                style: fnt(
+                  a.ct.family,
+                  size: 18,
+                  w: FontWeight.w900,
+                  c: a.t.primary,
+                  h: a.cl == 'ur' ? 1.9 : 1.3,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -444,32 +594,33 @@ class ContentsView extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: dirw(
         a.ctDir,
-        Material(
-          color: a.t.card,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: a.t.line),
-          ),
-          child: ListTile(
+        card(
+          a,
+          ListTile(
             onTap: () => a.goCh(i),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            horizontalTitleGap: 12,
+            minTileHeight: 54,
+            minVerticalPadding: 6,
+            contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 8),
+            horizontalTitleGap: 14,
             leading: Container(
-              width: 38,
-              height: 38,
+              width: 40,
+              height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: a.t.chip,
-                borderRadius: BorderRadius.circular(11),
+                shape: BoxShape.circle,
               ),
               child: num.isEmpty
-                  ? Icon(Icons.article_outlined, size: 19, color: a.t.primary)
+                  ? Icon(
+                      Icons.description_outlined,
+                      size: 22,
+                      color: a.t.primary,
+                    )
                   : Text(
                       num,
                       style: fnt(
                         'Lato',
-                        size: 15,
+                        size: 19,
                         w: FontWeight.w900,
                         c: a.t.primary,
                       ),
@@ -488,9 +639,16 @@ class ContentsView extends StatelessWidget {
                 ),
               ),
             ),
-            trailing: Text(
-              '${a.isMissing(i) ? 'EN  ' : ''}${layout.number(i, 0) ?? ''}',
-              style: fnt('Lato', size: 14, c: a.t.muted),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 2,
+              children: [
+                Text(
+                  '${a.isMissing(i) ? 'EN  ' : ''}${layout.number(i, 0) ?? ''}',
+                  style: fnt('Lato', size: 15, c: a.t.primary),
+                ),
+                _chevron(a),
+              ],
             ),
           ),
         ),
@@ -639,200 +797,235 @@ class _SearchViewState extends State<SearchView> {
         run(t);
       },
       bg: a.t.chip,
-      radius: 10,
-      minH: 48,
-      pad: const EdgeInsets.symmetric(horizontal: 16),
+      border: a.t.line,
+      radius: 24,
+      minH: 46,
+      pad: const EdgeInsets.symmetric(horizontal: 20),
       align: Alignment.center,
       // isolate keeps "112:1–4" from reversing in right-to-left layouts
       child: Text(
         '\u2068$t\u2069',
-        style: fnt(family ?? 'Lato', size: 14, c: a.t.fg),
+        style: fnt(family ?? 'Lato', size: 15, w: FontWeight.w700, c: a.t.fg),
       ),
     );
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
-          child: box(
-            bg: a.t.chip,
-            radius: 12,
-            minH: 52,
-            pad: const EdgeInsetsDirectional.only(start: 16, end: 4),
-            child: Row(
-              spacing: 10,
-              children: [
-                Icon(Icons.search, size: 22, color: a.t.muted),
-                Expanded(
-                  child: TextField(
-                    controller: c,
-                    focusNode: focus,
-                    autofocus: false,
-                    textInputAction: TextInputAction.search,
-                    onChanged: run,
-                    onSubmitted: (v) {
-                      a.rememberSearch(v);
-                      focus.unfocus();
-                    },
-                    textDirection: a.q.isEmpty || qHasRtl
-                        ? a.uiDir
-                        : TextDirection.ltr,
-                    style: fnt(a.ui.family, size: 16, c: a.t.fg),
-                    cursorColor: a.t.primary,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: a.lang == 'ur'
-                          ? const EdgeInsets.only(bottom: 12)
-                          : null,
-                      hintText: a.s('search'),
-                      hintStyle: fnt(a.ui.family, size: 16, c: a.t.muted),
-                    ),
-                  ),
+    final field = card(
+      a,
+      radius: 28,
+      box(
+        minH: 56,
+        pad: const EdgeInsetsDirectional.only(start: 16, end: 4),
+        child: Row(
+          spacing: 10,
+          children: [
+            Icon(Icons.search, size: 28, color: a.t.primary),
+            Expanded(
+              child: TextField(
+                controller: c,
+                focusNode: focus,
+                autofocus: false,
+                textInputAction: TextInputAction.search,
+                onChanged: run,
+                onSubmitted: (v) {
+                  a.rememberSearch(v);
+                  focus.unfocus();
+                },
+                textDirection: a.q.isEmpty || qHasRtl
+                    ? a.uiDir
+                    : TextDirection.ltr,
+                style: fnt(a.ui.family, size: 16, c: a.t.fg),
+                cursorColor: a.t.primary,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: a.lang == 'ur'
+                      ? const EdgeInsets.only(bottom: 12)
+                      : null,
+                  hintText: a.s('searchBook'),
+                  hintStyle: fnt(a.ui.family, size: 16, c: a.t.muted),
                 ),
-                if (c.text.isNotEmpty)
-                  iconBtn(
-                    Icons.close,
-                    () {
-                      c.clear();
-                      run('');
-                      focus.requestFocus();
-                    },
-                    tip: a.s('clear'),
-                    color: a.t.muted,
-                  ),
-              ],
+              ),
             ),
-          ),
+            if (c.text.isNotEmpty)
+              iconBtn(
+                Icons.close,
+                () {
+                  c.clear();
+                  run('');
+                  focus.requestFocus();
+                },
+                tip: a.s('clear'),
+                color: a.t.muted,
+              ),
+          ],
         ),
-        Expanded(
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(0, 4, 0, 24),
-            children: [
-              if (q.isEmpty) ...[
-                Text(
-                  a.s('searchHint'),
-                  style: fnt(a.ui.family, size: 15, c: a.t.muted, h: 1.6),
+      ),
+    );
+    final size = PageSize.of(context);
+    return bookPage(
+      a,
+      size,
+      header: pageHeader(
+        a,
+        size,
+        top: backStrip(a),
+        title: a.s('search'),
+        art: const BookStack(118, glass: true),
+        extra: field,
+      ),
+      nav: bottomNav(a),
+      body: LayoutBuilder(
+        builder: (_, room) => ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(0, 10, 0, 24),
+          children: [
+            if (q.isEmpty) ...[
+              Text(
+                a.s('searchHint'),
+                textAlign: TextAlign.center,
+                style: fnt(a.ui.family, size: 14, c: a.t.fg, h: 1.6),
+              ),
+              const SizedBox(height: 22),
+              if (a.recents.isNotEmpty) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(child: sectionLabel(a, a.s('recent'))),
+                    TextButton(
+                      onPressed: () => a.update(() => a.recents = []),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      child: Text(
+                        a.s('clear'),
+                        style: fnt(
+                          a.ui.family,
+                          size: 15,
+                          w: FontWeight.w600,
+                          c: a.t.primary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+                for (final r in a.recents)
+                  box(
+                    onTap: () {
+                      c.text = r;
+                      run(r);
+                    },
+                    radius: 12,
+                    minH: 48,
+                    pad: const EdgeInsets.symmetric(horizontal: 4),
+                    align: AlignmentDirectional.centerStart,
+                    child: Row(
+                      spacing: 12,
+                      children: [
+                        Icon(Icons.history, size: 20, color: a.t.muted),
+                        Expanded(
+                          child: Text(
+                            r,
+                            style: fnt(a.ui.family, size: 15, c: a.t.fg),
+                          ),
+                        ),
+                        Icon(Icons.north_west, size: 16, color: a.t.muted),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: 20),
-                if (a.recents.isNotEmpty) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(child: sectionLabel(a, a.s('recent'))),
-                      TextButton(
-                        onPressed: () => a.update(() => a.recents = []),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        child: Text(
-                          a.s('clear'),
-                          style: fnt(
-                            a.ui.family,
-                            size: 15,
-                            w: FontWeight.w600,
-                            c: a.t.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  for (final r in a.recents)
-                    box(
-                      onTap: () {
-                        c.text = r;
-                        run(r);
-                      },
-                      radius: 12,
-                      minH: 48,
-                      pad: const EdgeInsets.symmetric(horizontal: 4),
-                      align: AlignmentDirectional.centerStart,
-                      child: Row(
-                        spacing: 12,
-                        children: [
-                          Icon(Icons.history, size: 20, color: a.t.muted),
-                          Expanded(
-                            child: Text(
-                              r,
-                              style: fnt(a.ui.family, size: 15, c: a.t.fg),
-                            ),
-                          ),
-                          Icon(Icons.north_west, size: 16, color: a.t.muted),
-                        ],
-                      ),
-                    ),
-                  const SizedBox(height: 20),
-                ],
-                dirw(
-                  a.uiDir,
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      chip('2:256'),
-                      chip('112:1–4'),
-                      chip(a.sc('chipZakat'), a.ct.family),
-                      chip(a.sc('chipJesus'), a.ct.family),
-                    ],
-                  ),
-                ),
-              ] else if (res.isEmpty)
-                emptyState(
-                  a,
-                  Icons.search_off,
-                  '${a.s('noResults')}: “\u2068${a.q.trim()}\u2069”',
-                  a.s('tryAnother'),
-                )
-              else ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    '${a.s('results')} · ${res.length}',
-                    style: fnt(
-                      a.ui.family,
-                      size: 13,
-                      w: FontWeight.w600,
-                      c: a.t.muted,
-                      h: a.lang == 'ur' ? 1.9 : null,
-                    ),
-                  ),
-                ),
-                group(a, [
-                  for (final h in res.take(40))
-                    tile(
-                      a,
-                      onTap: () {
-                        a.rememberSearch(a.q);
-                        focus.unfocus();
-                        a.goCh(h.ch, block: h.block, off: h.off);
-                      },
-                      pad: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 14,
-                      ),
-                      title: highlighted(a, h.ch, q),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 4,
-                        children: [
-                          _sub(a, a.sc(chapters[h.ch][0])),
-                          if (h.snip.isNotEmpty) snippet(a, h.snip, q),
-                        ],
-                      ),
-                    ),
-                ]),
               ],
+              Row(
+                spacing: 6,
+                children: [
+                  const Icon(Icons.bolt, size: 28, color: Color(0xFFF0A02E)),
+                  Expanded(child: sectionLabel(a, a.s('quickSearch'))),
+                ],
+              ),
+              const SizedBox(height: 10),
+              dirw(
+                a.uiDir,
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    chip('2:256'),
+                    chip('112:1–4'),
+                    chip(a.sc('chipZakat'), a.ct.family),
+                    chip(a.sc('chipJesus'), a.ct.family),
+                    chip(a.sc('chipPrayer'), a.ct.family),
+                  ],
+                ),
+              ),
+              if (a.recents.isEmpty && room.maxHeight > 420) ...[
+                SizedBox(height: room.maxHeight - 400),
+                const Center(child: BookStack(210)),
+              ],
+            ] else if (res.isEmpty)
+              emptyState(
+                a,
+                Icons.search_off,
+                '${a.s('noResults')}: “\u2068${a.q.trim()}\u2069”',
+                a.s('tryAnother'),
+              )
+            else ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '${a.s('results')} · ${res.length}',
+                  style: fnt(
+                    a.ui.family,
+                    size: 13,
+                    w: FontWeight.w600,
+                    c: a.t.muted,
+                    h: a.lang == 'ur' ? 1.9 : null,
+                  ),
+                ),
+              ),
+              group(a, [
+                for (final h in res.take(40))
+                  tile(
+                    a,
+                    onTap: () {
+                      a.rememberSearch(a.q);
+                      focus.unfocus();
+                      a.goCh(h.ch, block: h.block, off: h.off);
+                    },
+                    pad: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    title: highlighted(a, h.ch, q),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        _sub(a, a.sc(chapters[h.ch][0])),
+                        if (h.snip.isNotEmpty) snippet(a, h.snip, q),
+                      ],
+                    ),
+                  ),
+              ]),
             ],
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
 // ------------------------------------------------------------ library
-Widget libraryScreen(AppState a) {
-  const tabs = ['bm', 'hl', 'nt'];
+Widget libraryScreen(AppState a) => ValueListenableBuilder(
+  valueListenable: layoutTick, // page numbers appear once the book is laid out
+  builder: (context, _, _) => _library(context, a),
+);
+
+Widget _library(BuildContext context, AppState a) {
+  final size = PageSize.of(context);
+  final layout = BookLayout.of(context, a);
+  const tabs = [
+    ('bm', Icons.bookmark),
+    ('hl', Icons.brush_outlined),
+    ('nt', Icons.sticky_note_2_outlined),
+  ];
   final hl = a.annots.where((x) => x.kind == 'h').toList().reversed.toList();
   final nt = a.annots.where((x) => x.kind == 'n').toList().reversed.toList();
   final counts = {'bm': a.marks.length, 'hl': hl.length, 'nt': nt.length};
@@ -841,6 +1034,11 @@ Widget libraryScreen(AppState a) {
     'hl': a.s('highlights'),
     'nt': a.s('notes'),
   };
+
+  void removed(VoidCallback remove, VoidCallback undo) {
+    remove();
+    snack(a, a.s('removed'), action: a.s('undo'), onAction: undo);
+  }
 
   Widget swipe(
     Object key,
@@ -853,34 +1051,56 @@ Widget libraryScreen(AppState a) {
     background: Container(
       alignment: AlignmentDirectional.centerEnd,
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      color: const Color(0xFFB3261E),
+      decoration: BoxDecoration(
+        color: const Color(0xFFB3261E),
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: const Icon(Icons.delete_outline, color: Colors.white),
     ),
-    onDismissed: (_) {
-      onDelete();
-      snack(a, a.s('removed'), action: a.s('undo'), onAction: onUndo);
-    },
-    child: child,
+    onDismissed: (_) => removed(onDelete, onUndo),
+    child: card(a, child),
   );
 
+  Widget more(VoidCallback onShare, VoidCallback onDelete) =>
+      PopupMenuButton<VoidCallback>(
+        icon: Icon(Icons.more_vert, color: a.t.accent),
+        tooltip: a.s('more'),
+        color: a.t.card,
+        onSelected: (f) => f(),
+        itemBuilder: (_) => [
+          for (final (k, f) in [('share', onShare), ('delete', onDelete)])
+            PopupMenuItem(
+              value: f,
+              child: Text(a.s(k), style: fnt(a.ui.family, size: 15, c: a.t.fg)),
+            ),
+        ],
+      );
   final rows = <Widget>[];
   if (a.libTab == 'bm') {
     for (final i in a.marks.reversed) {
+      void remove() => a.update(() => a.marks.remove(i));
+      void undo() => a.update(() => a.marks.add(i));
+      final page = layout.number(i, 0);
       rows.add(
         swipe(
           'bm$i',
           tile(
             a,
             onTap: () => a.goCh(i),
-            title: _chapterTitle(a, i, size: 17, w: FontWeight.w500),
+            leading: Icon(Icons.bookmark, size: 28, color: a.t.primary),
+            title: _chapterTitle(a, i, size: 16.5, w: FontWeight.w700),
             subtitle: _sub(
               a,
-              '${a.sc('chapter')}${a.numOf(i).isEmpty ? '' : ' \u2066${a.numOf(i)}\u2069'} · \u2066${((a.progress[i] ?? 0) * 100).round()}%\u2069 ${a.s('read')}',
+              page == null ? '' : '${a.s('page')} \u2066$page\u2069',
             ),
-            trailing: Icon(Icons.bookmark, color: a.t.accent),
+            trailing: more(
+              () => shareText(a, chapterShareText(a, i)),
+              () => removed(remove, undo),
+            ),
+            pad: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 8),
           ),
-          () => a.update(() => a.marks.remove(i)),
-          () => a.update(() => a.marks.add(i)),
+          remove,
+          undo,
         ),
       );
     }
@@ -891,8 +1111,8 @@ Widget libraryScreen(AppState a) {
           'an${x.id}',
           box(
             onTap: () => a.goCh(x.ch, block: x.para, off: x.start),
-            radius: 10,
-            pad: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+            radius: 16,
+            pad: const EdgeInsetsDirectional.fromSTEB(16, 12, 4, 12),
             child: IntrinsicHeight(
               child: Row(
                 spacing: 14,
@@ -959,6 +1179,14 @@ Widget libraryScreen(AppState a) {
                       ],
                     ),
                   ),
+                  more(
+                    () =>
+                        shareText(a, chapterShareText(a, x.ch, quote: x.text)),
+                    () => removed(
+                      () => a.removeAnnot(x),
+                      () => a.restoreAnnot(x),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -982,33 +1210,43 @@ Widget libraryScreen(AppState a) {
   }[a.libTab]!;
   final canExport = a.libTab != 'bm' && a.annots.isNotEmpty;
 
-  return Column(
-    children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
-        child: SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: [
-              for (final k in tabs)
-                ButtonSegment(
-                  value: k,
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${labels[k]}${counts[k]! > 0 ? ' ${counts[k]}' : ''}',
-                      maxLines: 1,
-                      style: fnt(a.ui.family, size: 13, w: FontWeight.w600),
-                    ),
-                  ),
+  Widget tab(String k, IconData icon) {
+    final on = a.libTab == k;
+    final c = on ? cream : a.t.primary;
+    return Expanded(
+      child: box(
+        onTap: () => a.update(() => a.libTab = k),
+        selected: on,
+        bg: on ? wine : null,
+        radius: 16,
+        minH: 62,
+        pad: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 3,
+          children: [
+            Icon(icon, size: 22, color: c),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${labels[k]}${counts[k]! > 0 ? ' ${counts[k]}' : ''}',
+                maxLines: 1,
+                style: fnt(
+                  a.ui.family,
+                  size: 14,
+                  w: FontWeight.w700,
+                  c: on ? cream : a.t.fg,
                 ),
-            ],
-            selected: {a.libTab},
-            onSelectionChanged: (v) => a.update(() => a.libTab = v.first),
-          ),
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  final body = Column(
+    children: [
       Expanded(
         child: rows.isEmpty
             ? Center(
@@ -1022,9 +1260,9 @@ Widget libraryScreen(AppState a) {
                 ),
               )
             : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(0, 8, 0, 12),
+                padding: const EdgeInsets.fromLTRB(0, 14, 0, 12),
                 itemCount: rows.length,
-                separatorBuilder: (_, _) => hairline(a),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, i) => rows[i],
               ),
       ),
@@ -1053,70 +1291,70 @@ Widget libraryScreen(AppState a) {
         ),
     ],
   );
+  return bookPage(
+    a,
+    size,
+    header: pageHeader(
+      a,
+      size,
+      top: backStrip(a),
+      title: a.s('library'),
+      art: const BookStack(118),
+      extra: card(
+        a,
+        radius: 18,
+        Row(children: [for (final (k, icon) in tabs) tab(k, icon)]),
+      ),
+    ),
+    nav: bottomNav(a),
+    body: body,
+  );
 }
 
 // ------------------------------------------------------------ menu & sub pages
 Widget menuScreen(AppState a) {
-  final groups = <List<(IconData, String, String, VoidCallback)>>[
-    [
-      (Icons.language, a.s('language'), a.ui.native, () => a.go('langset')),
-      (Icons.download_outlined, a.s('downloads'), '', () => a.go('downloads')),
-      (Icons.tune, a.s('settings'), '', () => a.go('settings')),
-    ],
-    [
-      (Icons.info_outline, a.s('about'), '', () => a.go('about')),
-      (Icons.link, a.s('sources'), '', () => a.go('sources')),
-      (Icons.mail_outline, a.s('contact'), '', () => a.go('contact')),
-      (
-        Icons.local_shipping_outlined,
-        a.s('printed'),
-        '',
-        () => a.go('printed'),
+  final items = <(IconData, String, String, VoidCallback)>[
+    (Icons.language, a.s('language'), a.ui.native, () => a.go('langset')),
+    (Icons.download_outlined, a.s('downloads'), '', () => a.go('downloads')),
+    (Icons.tune, a.s('settings'), '', () => a.go('settings')),
+    (Icons.info_outline, a.s('about'), '', () => a.go('about')),
+    (Icons.link, a.s('sources'), '', () => a.go('sources')),
+    (Icons.mail_outline, a.s('contact'), '', () => a.go('contact')),
+    (Icons.local_shipping_outlined, a.s('printed'), '', () => a.go('printed')),
+    (Icons.shield_outlined, a.s('privacy'), '', () => a.go('privacy')),
+    (
+      Icons.ios_share,
+      a.s('shareApp'),
+      '',
+      () => shareText(
+        a,
+        '${a.s('appName')}${kWebsite.isEmpty ? '' : '\n$kWebsite'}',
       ),
-      (Icons.shield_outlined, a.s('privacy'), '', () => a.go('privacy')),
-    ],
-    [
-      (
-        Icons.ios_share,
-        a.s('shareApp'),
-        '',
-        () => shareText(
-          a,
-          '${a.s('appName')}${kWebsite.isEmpty ? '' : '\n$kWebsite'}',
-        ),
-      ),
-    ],
+    ),
   ];
-  return _list(gap: 28, [
-    for (final g in groups)
-      group(a, indent: 42, [
-        for (final it in g)
-          tile(
-            a,
-            onTap: it.$4,
-            leading: _icon(a, it.$1),
-            title: Text(
-              it.$2,
-              style: fnt(a.ui.family, size: 16, c: a.t.fg, h: 1.35),
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                if (it.$3.isNotEmpty)
-                  Text(it.$3, style: fnt(a.ui.family, size: 15, c: a.t.muted)),
-                _chevron(a),
-              ],
-            ),
+  return _list(gap: 16, pad: const EdgeInsets.fromLTRB(0, 4, 0, 20), [
+    group(a, [
+      for (final it in items)
+        tile(
+          a,
+          onTap: it.$4,
+          leading: _icon(a, it.$1),
+          title: _title(a, it.$2, size: 16),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              if (it.$3.isNotEmpty)
+                Text(it.$3, style: fnt(a.ui.family, size: 15, c: a.t.fg)),
+              _chevron(a),
+            ],
           ),
-      ]),
-    Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Text(
-        a.s('noAds'),
-        textAlign: TextAlign.center,
-        style: fnt(a.ui.family, size: 13, c: a.t.muted, h: 1.6),
-      ),
+        ),
+    ]),
+    Text(
+      a.s('noAds'),
+      textAlign: TextAlign.center,
+      style: fnt(a.ui.family, size: 13, c: a.t.muted, h: 1.6),
     ),
   ]);
 }
@@ -1130,8 +1368,8 @@ Widget _langOptions(AppState a, String cur, void Function(String) pick) =>
             onTap: () => pick(l.code),
             selected: cur == l.code,
             radius: 10,
-            minH: 60,
-            pad: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            minH: 52,
+            pad: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
             align: AlignmentDirectional.centerStart,
             child: Row(
               children: [
@@ -1146,10 +1384,12 @@ Widget _langOptions(AppState a, String cur, void Function(String) pick) =>
                     ),
                   ),
                 ),
-                if (cur == l.code)
-                  Icon(Icons.check_circle, color: a.t.primary)
-                else
-                  Icon(Icons.radio_button_unchecked, color: a.t.line),
+                Icon(
+                  cur == l.code
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: cur == l.code ? a.t.primary : a.t.muted,
+                ),
               ],
             ),
           ),
@@ -1157,10 +1397,10 @@ Widget _langOptions(AppState a, String cur, void Function(String) pick) =>
     ]);
 
 Widget langsetScreen(AppState a) =>
-    _list(gap: 4, pad: const EdgeInsets.fromLTRB(0, 20, 0, 24), [
-      sectionLabel(a, a.s('uiLang')),
+    _list(gap: 6, pad: const EdgeInsets.fromLTRB(0, 4, 0, 24), [
+      sectionLabel(a, a.s('uiLang'), icon: Icons.desktop_windows_outlined),
       _langOptions(a, a.lang, (c) => a.update(() => a.lang = c)),
-      sectionLabel(a, a.s('contentLang'), top: 28),
+      sectionLabel(a, a.s('contentLang'), top: 18, icon: Icons.menu_book),
       _langOptions(a, a.cl, (c) => a.update(() => a.cl = c)),
     ]);
 
@@ -1234,20 +1474,16 @@ Widget downloadsScreen(AppState a) {
             .replaceAll(RegExp(r' · $'), ''),
       ),
       trailing: action,
-      pad: const EdgeInsetsDirectional.fromSTEB(4, 8, 0, 8),
-      minH: 76,
+      pad: const EdgeInsetsDirectional.fromSTEB(14, 4, 4, 4),
+      minH: 64,
     );
   }
 
-  return _list(gap: 4, pad: const EdgeInsets.fromLTRB(0, 20, 0, 24), [
+  return _list(gap: 4, pad: const EdgeInsets.fromLTRB(0, 4, 0, 24), [
     sectionLabel(a, a.s('contents')),
-    group(a, indent: 42, [
-      for (final l in langs) item(l, a.s('contents'), a.dl, 'dl'),
-    ]),
+    group(a, [for (final l in langs) item(l, a.s('contents'), a.dl, 'dl')]),
     sectionLabel(a, a.s('audio'), top: 28),
-    group(a, indent: 42, [
-      for (final l in langs) item(l, a.s('audio'), a.dla, 'dla'),
-    ]),
+    group(a, [for (final l in langs) item(l, a.s('audio'), a.dla, 'dla')]),
   ]);
 }
 
@@ -1322,8 +1558,8 @@ Widget settingsScreen(AppState a) {
             style: fnt(a.ui.family, size: 16, c: a.t.fg, h: 1.35),
           ),
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 4,
-            vertical: 4,
+            horizontal: 14,
+            vertical: 2,
           ),
         ),
     ]),
@@ -1365,7 +1601,7 @@ Widget settingsScreen(AppState a) {
 
 Widget aboutScreen(AppState a) => _list(
   gap: 4,
-  pad: const EdgeInsets.fromLTRB(0, 28, 0, 24),
+  pad: const EdgeInsets.fromLTRB(0, 8, 0, 24),
   [
     dirw(
       a.uiDir,
@@ -1389,7 +1625,7 @@ Widget aboutScreen(AppState a) => _list(
       ),
     ),
     const SizedBox(height: 24),
-    group(a, indent: 42, [
+    group(a, [
       for (final r in [
         (
           Icons.volunteer_activism_outlined,
@@ -1419,7 +1655,7 @@ Widget aboutScreen(AppState a) => _list(
 Widget sourcesScreen(AppState a) => dirw(
   a.uiDir,
   _list(gap: 0, pad: const EdgeInsets.fromLTRB(0, 12, 0, 24), [
-    group(a, indent: 42, [
+    group(a, [
       for (final s in sourceSites)
         tile(
           a,
@@ -1457,7 +1693,7 @@ Widget contactScreen(AppState a) =>
           icon: Icon(Icons.mail_outline, color: a.t.primary, size: 20),
         ),
       const SizedBox(height: 4),
-      group(a, indent: 42, [
+      group(a, [
         tile(
           a,
           onTap: () => a.go('ask'),
@@ -1477,7 +1713,7 @@ Widget contactScreen(AppState a) =>
 
 Widget privacyScreen(AppState a) =>
     _list(gap: 0, pad: const EdgeInsets.fromLTRB(0, 12, 0, 24), [
-      group(a, indent: 42, [
+      group(a, [
         for (final (k, ic) in [
           ('priv1', Icons.lock_open_outlined),
           ('priv2', Icons.mail_lock_outlined),
@@ -1490,7 +1726,7 @@ Widget privacyScreen(AppState a) =>
               a.s(k),
               style: fnt(a.ui.family, size: 15, h: 1.7, c: a.t.fg),
             ),
-            pad: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
+            pad: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             minH: 72,
           ),
       ]),
@@ -1575,11 +1811,11 @@ class _FormScreenState extends State<FormScreen> {
     // Label sits above the field: floating outline labels clip tall scripts.
     InputDecoration deco() => InputDecoration(
       filled: true,
-      fillColor: a.t.chip,
+      fillColor: a.t.card,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide.none,
+        borderSide: BorderSide(color: a.t.line),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -1599,7 +1835,7 @@ class _FormScreenState extends State<FormScreen> {
       key: key,
       child: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: _clear(context, const EdgeInsets.symmetric(vertical: 12)),
         children: [
           if (a.screen != 'printed') ...[
             tile(
@@ -1767,7 +2003,7 @@ Widget audioScreen(AppState a) {
   );
   final remaining = a.sleepEnd?.difference(DateTime.now());
   return ListView(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: _clear(overlayContext, const EdgeInsets.symmetric(vertical: 8)),
     children: [
       Center(child: SizedBox(width: 118, height: 193, child: BookCover(a))),
       const SizedBox(height: 24),
@@ -1851,7 +2087,7 @@ Widget audioScreen(AppState a) {
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          sectionLabel(a, a.s('sleep')),
+          Expanded(child: sectionLabel(a, a.s('sleep'))),
           if (remaining != null && !remaining.isNegative)
             ltr(
               Text(

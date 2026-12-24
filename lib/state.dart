@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'backend.dart';
 import 'data.dart';
 
-/// Colour roles. Light is the printed book's page with brown ink.
+/// Colour roles. Wine red and gold on cream paper.
 class Pal {
   final Color bg,
       fg,
@@ -20,7 +20,7 @@ class Pal {
       primary,
       onPrimary,
       accent,
-      panel; // the one dark surface (tab bar, share card)
+      panel; // solid wine red (tab bar, share card)
   const Pal(
     this.bg,
     this.fg,
@@ -37,52 +37,52 @@ class Pal {
 }
 
 const palettes = {
-  // brown ink on white paper
+  // wine red on cream paper
   'light': Pal(
-    Color(0xFFFFFCF8),
-    Color(0xFF38241A),
+    Color(0xFFFFF6EA),
+    Color(0xFF2B161B),
+    Color(0xFFFFFCF7),
+    Color(0xFF76585A),
+    Color(0xFFF0DCC6),
+    Color(0xFFFBE4CD),
+    Color(0xFFFBE9D7),
+    Color(0xFF7A0C38),
     Color(0xFFFFFFFF),
-    Color(0xFF78604F),
-    Color(0xFFE6D8CA),
-    Color(0xFFF6ECE1),
-    Color(0xFFF6ECE1),
-    Color(0xFF6B4226),
-    Color(0xFFFFFFFF),
-    Color(0xFF8A5A34),
-    Color(0xFF4A2C1A),
+    Color(0xFF93451C),
+    Color(0xFF6A0A32),
   ),
   'sepia': Pal(
     Color(0xFFF2E3C9),
     Color(0xFF3A2616),
-    Color(0xFFF9EFDB),
+    Color(0xFFFAF0DC),
     Color(0xFF6B5237),
     Color(0xFFD8C29D),
     Color(0xFFE8D5B2),
     Color(0xFFE8D5B2),
-    Color(0xFF6B4226),
+    Color(0xFF7A0C38),
     Color(0xFFFFF8EA),
-    Color(0xFF7D4E2A),
-    Color(0xFF4A2C1A),
+    Color(0xFF84401A),
+    Color(0xFF6A0A32),
   ),
   'dark': Pal(
-    Color(0xFF1D1510),
-    Color(0xFFF0E4D6),
-    Color(0xFF2A1F18),
-    Color(0xFFB9A592),
-    Color(0xFF46372C),
-    Color(0xFF35281F),
-    Color(0xFF35281F),
-    Color(0xFFDDB48C),
-    Color(0xFF2A1A10),
-    Color(0xFFDDB48C),
-    Color(0xFF3A2A1F),
+    Color(0xFF1C1014),
+    Color(0xFFF3E4DC),
+    Color(0xFF2B1A20),
+    Color(0xFFC2A6A6),
+    Color(0xFF4A313A),
+    Color(0xFF3B232C),
+    Color(0xFF3B232C),
+    Color(0xFFF0A8BC),
+    Color(0xFF3A0A1E),
+    Color(0xFFEBB587),
+    Color(0xFF4A0C27),
   ),
 };
 
-const brown = Color(0xFF5A3620); // the book's cover
-const tan = Color(0xFFE0B88F);
-const cream = Color(0xFFF8EFE4); // text on dark brown panels
-const creamMuted = Color(0xFFCDB8A4); // secondary text on dark brown panels
+const wine = Color(0xFF6A0A32); // the book's cover
+const gold = Color(0xFFF8C67C);
+const cream = Color(0xFFFFF3E6); // text on wine-red surfaces
+const creamMuted = Color(0xFFEBCBCB); // secondary text on wine-red surfaces
 const hlColors = [
   Color(0xFFF6D860),
   Color(0xFF9ED9A8),

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 
 import 'state.dart';
 import 'widgets.dart';
@@ -310,8 +311,11 @@ class BookPager<T> extends StatefulWidget {
   final AppState a;
   final T pos;
   final T? Function(T) next, prev;
-  final Widget Function(T) page;
+
+  /// Builds a page; its second argument turns to the next (true) or previous page.
+  final Widget Function(T, void Function(bool forward)) page;
   final ValueChanged<T> onTurn;
+  final double foot; // height at the bottom where swipes do not turn the page
   const BookPager(
     this.a, {
     super.key,
@@ -320,6 +324,7 @@ class BookPager<T> extends StatefulWidget {
     required this.prev,
     required this.page,
     required this.onTurn,
+    this.foot = 0,
   });
   @override
   State<BookPager<T>> createState() => _BookPagerState<T>();
@@ -409,6 +414,7 @@ class _BookPagerState<T> extends State<BookPager<T>>
       return;
     }
     if (e.kind == PointerDeviceKind.mouse) return; // selects text
+    if (e.localPosition.dy > context.size!.height - widget.foot) return;
     _finger = e.pointer;
     _from = e.position;
     _down = e.timeStamp;
@@ -451,11 +457,14 @@ class _BookPagerState<T> extends State<BookPager<T>>
     final a = widget.a;
     final open = KeyedSubtree(
       key: ValueKey(widget.pos),
-      child: widget.page(widget.pos),
+      child: widget.page(widget.pos, turn),
     );
     final turning = other != null;
     final to = turning
-        ? KeyedSubtree(key: ValueKey(other), child: widget.page(other as T))
+        ? KeyedSubtree(
+            key: ValueKey(other),
+            child: widget.page(other as T, turn),
+          )
         : null;
     return Semantics(
       customSemanticsActions: {
@@ -492,7 +501,7 @@ class _BookPagerState<T> extends State<BookPager<T>>
 
 // ------------------------------------------------------------ cover
 
-const _cloth = brown, _foil = Color(0xFFE9C79C);
+const _cloth = wine, _foil = Color(0xFFF3C98A);
 
 /// Front cover. The booklet's PDF has no cover artwork, so this one is drawn from its title page.
 /// To use the printed cover, replace the body of [build] with
@@ -666,87 +675,105 @@ class _BookOpeningState extends State<BookOpening>
       final dark = a.theme == 'dark';
       final edge = dark ? const Color(0xFF4A4642) : const Color(0xFFE9E4D8);
       final leaf = dark ? const Color(0xFF35322F) : const Color(0xFFCFC7B6);
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: done || c.value >= _hold
-            ? null
-            : () => c.forward(from: _hold), // no need to wait
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              radius: 1.1,
-              colors: dark
-                  ? const [Color(0xFF3D2E24), Color(0xFF1D1510)]
-                  : const [Color(0xFFF1E6D9), Color(0xFFCDB89F)],
+      final lightBar = done || dark;
+      final lightNav = done ? dark || a.isTab : dark;
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarContrastEnforced: false,
+          statusBarIconBrightness: lightBar
+              ? Brightness.light
+              : Brightness.dark,
+          statusBarBrightness: lightBar ? Brightness.dark : Brightness.light,
+          systemNavigationBarIconBrightness: lightNav
+              ? Brightness.light
+              : Brightness.dark,
+        ),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: done || c.value >= _hold
+              ? null
+              : () => c.forward(from: _hold), // no need to wait
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                radius: 1.1,
+                colors: dark
+                    ? const [Color(0xFF3B1A27), Color(0xFF1C1014)]
+                    : const [Color(0xFFFFF1E4), Color(0xFFE9C5B4)],
+              ),
             ),
-          ),
-          child: Transform.scale(
-            scale: zoom,
-            child: Stack(
-              fit: StackFit.expand,
-              clipBehavior: Clip.none,
-              children: [
-                // the block of pages, seen past the cover's lower and outer edge
-                if (!done)
-                  for (var i = 5; i > 0; i--)
-                    Transform.translate(
-                      offset: Offset(side * i * 1.6, i * 1.6),
+            child: Transform.scale(
+              scale: zoom,
+              child: Stack(
+                fit: StackFit.expand,
+                clipBehavior: Clip.none,
+                children: [
+                  // the block of pages, seen past the cover's lower and outer edge
+                  if (!done)
+                    for (var i = 5; i > 0; i--)
+                      Transform.translate(
+                        offset: Offset(side * i * 1.6, i * 1.6),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: edge,
+                            border: Border.all(color: leaf, width: 0.6),
+                            boxShadow: i == 5
+                                ? const [
+                                    BoxShadow(
+                                      color: Color(0x59000000),
+                                      blurRadius: 36,
+                                      offset: Offset(0, 20),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                        ),
+                      ),
+                  IgnorePointer(ignoring: !done, child: page),
+                  if (!done)
+                    IgnorePointer(
                       child: DecoratedBox(
+                        // the cover's shadow slides off the page as it lifts
                         decoration: BoxDecoration(
-                          color: edge,
-                          border: Border.all(color: leaf, width: 0.6),
-                          boxShadow: i == 5
-                              ? const [
-                                  BoxShadow(
-                                    color: Color(0x59000000),
-                                    blurRadius: 36,
-                                    offset: Offset(0, 20),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                      ),
-                    ),
-                IgnorePointer(ignoring: !done, child: page),
-                if (!done)
-                  IgnorePointer(
-                    child: DecoratedBox(
-                      // the cover's shadow slides off the page as it lifts
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: spine,
-                          end: -spine,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.42 * (1 - swing)),
-                            Colors.black.withValues(alpha: 0.1 * (1 - swing)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                if (!done)
-                  ExcludeSemantics(
-                    child: Transform(
-                      alignment: spine,
-                      transform: Matrix4.identity()
-                        ..setEntry(3, 2, 0.0007)
-                        ..rotateY(side * angle),
-                      child: angle < math.pi / 2
-                          ? BookCover(a)
-                          : DecoratedBox(
-                              // inside of the board: endpaper with the cloth turned in
-                              decoration: BoxDecoration(
-                                color: Color.lerp(
-                                  Colors.black,
-                                  edge,
-                                  0.7 + 0.3 * swing,
-                                ),
-                                border: Border.all(color: _cloth, width: 8),
+                          gradient: LinearGradient(
+                            begin: spine,
+                            end: -spine,
+                            colors: [
+                              Colors.black.withValues(
+                                alpha: 0.42 * (1 - swing),
                               ),
-                            ),
+                              Colors.black.withValues(alpha: 0.1 * (1 - swing)),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-              ],
+                  if (!done)
+                    ExcludeSemantics(
+                      child: Transform(
+                        alignment: spine,
+                        transform: Matrix4.identity()
+                          ..setEntry(3, 2, 0.0007)
+                          ..rotateY(side * angle),
+                        child: angle < math.pi / 2
+                            ? BookCover(a)
+                            : DecoratedBox(
+                                // inside of the board: endpaper with the cloth turned in
+                                decoration: BoxDecoration(
+                                  color: Color.lerp(
+                                    Colors.black,
+                                    edge,
+                                    0.7 + 0.3 * swing,
+                                  ),
+                                  border: Border.all(color: _cloth, width: 8),
+                                ),
+                              ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

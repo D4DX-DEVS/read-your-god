@@ -138,6 +138,57 @@ void main() {
     expect(a.screen, 'contents');
   });
 
+  testWidgets('reader: arrows turn a page, the slider jumps through the book', (
+    t,
+  ) async {
+    final a = await boot(
+      t,
+      prefs: {'ryg_state_v1': '{"chosen":true,"lang":"en","cl":"en"}'},
+    );
+    a.goCh(3);
+    await t.pumpAndSettle();
+    int shown() => int.parse(
+      RegExp(r'(\d+) / \d+')
+          .firstMatch(t.widget<Text>(find.textContaining(' / ').first).data!)!
+          .group(1)!,
+    );
+    final first = shown();
+    await t.tap(find.byTooltip(strings['next']![0]));
+    await t.pumpAndSettle();
+    expect(shown(), first + 1);
+    await t.tap(find.byTooltip(strings['prev']![0]));
+    await t.pumpAndSettle();
+    expect(shown(), first);
+    // dragging the slider moves through the book without also turning a page
+    await t.drag(find.byType(Slider), const Offset(120, 0));
+    await t.pumpAndSettle();
+    expect(shown(), greaterThan(first + 20));
+    expect(a.ch, greaterThan(3));
+  });
+
+  testWidgets(
+    'library: a bookmark is removed from its menu, Undo restores it',
+    (t) async {
+      final a = await boot(
+        t,
+        prefs: {
+          'ryg_state_v1': '{"chosen":true,"lang":"en","cl":"en","marks":[3]}',
+        },
+      );
+      a.go('library');
+      await t.pumpAndSettle();
+      expect(find.textContaining('Page '), findsOneWidget);
+      await t.tap(find.byIcon(Icons.more_vert));
+      await t.pumpAndSettle();
+      await t.tap(find.text(strings['delete']![0]));
+      await t.pumpAndSettle();
+      expect(a.marks, isEmpty);
+      await t.tap(find.text(strings['undo']![0]));
+      await t.pumpAndSettle();
+      expect(a.marks, [3]);
+    },
+  );
+
   testWidgets(
     'Ask form: validation blocks empty submit, valid submit shows thanks',
     (t) async {

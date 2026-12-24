@@ -212,6 +212,14 @@ const Map<String, List<String>> strings = {
     "कोई शब्द या कुरआन संदर्भ (जैसे 2:256) लिखें",
     "کوئی لفظ یا قرآنی حوالہ (جیسے 2:256) لکھیں",
   ],
+  'searchBook': [
+    "Search in this book",
+    "ഈ പുസ്തകത്തിൽ തിരയുക",
+    "इस पुस्तक में खोजें",
+    "اس کتاب میں تلاش کریں",
+  ],
+  'quickSearch': ["Quick search", "ദ്രുത തിരയൽ", "त्वरित खोज", "فوری تلاش"],
+  'page': ["Page", "പേജ്", "पृष्ठ", "صفحہ"],
   'results': ["Results", "ഫലങ്ങൾ", "परिणाम", "نتائج"],
   'speed': ["Speed", "വേഗത", "गति", "رفتار"],
   'sleep': ["Sleep timer", "സ്ലീപ് ടൈമർ", "स्लीप टाइमर", "سلیپ ٹائمر"],
@@ -436,6 +444,7 @@ const Map<String, List<String>> strings = {
   ],
   'chipZakat': ["Zakat", "സകാത്", "ज़कात", "زکوٰۃ"],
   'chipJesus': ["Jesus", "ഈസ", "ईसा", "عیسی"],
+  'chipPrayer': ["Prayer", "പ്രാർഥന", "नमाज़", "نماز"],
   'hsBukhari': ["Al-Bukhari", "ബുഖാരി", "अल-बुख़ारी", "بخاری"],
   'hsBukhariMuslim': [
     "Al-Bukhari and Muslim",

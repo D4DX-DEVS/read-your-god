@@ -3,13 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'data.dart';
+import 'decor.dart';
 import 'state.dart';
+import 'widgets.dart';
 
 const pageMaxWidth = 600.0;
 
-/// Space above the header capsule. The printed page leaves this margin blank; the app keeps its
-/// few controls there.
-const _stripH = 44.0, _headH = 36.0, _footH = 34.0;
+/// The row of controls at the top of every page, then (in the reader) the capsule with the chapter's
+/// name, the space below it, and the page number with its slider.
+const _stripH = 46.0, _headH = 40.0, _headGap = 18.0, _footH = 84.0;
 
 /// Width kept free for the text cursor by SelectableText (2px cursor + 1px gap).
 const _caret = 3.0;
@@ -29,11 +31,10 @@ class PageSize {
     );
   }
 
-  /// The margin at the spine is wider than the outer one, as in the printed book.
-  double get inner => math.max(38, w * 0.115);
-  double get outer => math.max(28, w * 0.085);
-  double get textW => w - inner - outer;
-  double get bodyH => math.max(120, h - _stripH - _headH - _footH - 34);
+  double get margin => math.max(20, w * 0.062);
+  double get textW => w - 2 * margin;
+  double get bodyH =>
+      math.max(120, h - _stripH - _headH - _headGap - _footH - 8);
 
   @override
   bool operator ==(Object other) =>
@@ -176,6 +177,20 @@ class BookLayout {
       n += ps.length;
     }
     return n;
+  }
+
+  /// Pages in the whole book; null until all of it is laid out.
+  int? get total => number(book.length, -1);
+
+  /// Chapter and page for a page number of the book.
+  (int, int) locate(int n) {
+    var left = n - 1;
+    for (var i = 0; i < book.length; i++) {
+      final len = pages(i).length;
+      if (left < len) return (i, math.max(0, left));
+      left -= len;
+    }
+    return (book.length - 1, pages(book.length - 1).length - 1);
   }
 
   /// The page of [ch] that shows position [at] (block, character).
@@ -435,171 +450,347 @@ String? specialPage(int ch) {
 
 // ------------------------------------------------------------ page furniture
 
-class _Dots extends StatelessWidget {
-  final Color color;
-  const _Dots(this.color);
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: const Size(double.infinity, 1),
-    painter: _DotPainter(color),
+/// The wine-red top of a page: a row of controls, then the [title] with a drawing beside it, or on
+/// a [Edge.hill] with the drawing standing on top. [extra] lies half on the red, half on the paper.
+Widget pageHeader(
+  AppState a,
+  PageSize size, {
+  required List<Widget> top,
+  String? title,
+  Widget? art,
+  Widget? extra,
+  Edge edge = Edge.wave,
+}) {
+  final hill = edge == Edge.hill;
+  final dip = hill ? 74.0 : (extra == null ? 46.0 : 40.0);
+  Widget heading(Color c, double fs) => Semantics(
+    header: true,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: hill ? Alignment.center : AlignmentDirectional.centerStart,
+      child: Text(title!, maxLines: 1, style: serif(a, fs, c)),
+    ),
+  );
+  return Stack(
+    children: [
+      Positioned.fill(
+        child: CustomPaint(
+          painter: HeaderPainter(
+            edge: edge,
+            dip: dip,
+            paper: a.t.bg,
+            dark: a.theme == 'dark',
+          ),
+        ),
+      ),
+      if (art != null && !hill)
+        PositionedDirectional(
+          end: size.margin,
+          bottom: extra == null ? 26 : 62,
+          child: art,
+        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: size.safe.top),
+          SizedBox(
+            height: _stripH,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: math.max(4, size.margin - 14),
+              ),
+              child: Row(children: top),
+            ),
+          ),
+          if (hill) ...[
+            SizedBox(height: 62, child: Center(child: art)),
+            SizedBox(
+              height: 46,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 70),
+                child: Center(child: heading(a.t.primary, 27)),
+              ),
+            ),
+            const SizedBox(height: 6),
+          ] else ...[
+            if (title != null)
+              Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  size.margin + 4,
+                  0,
+                  size.margin + (art == null ? 0 : 128),
+                  0,
+                ),
+                child: SizedBox(
+                  height: 44,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: heading(cream, 26),
+                  ),
+                ),
+              ),
+            if (extra != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(size.margin, 14, size.margin, 0),
+                child: extra,
+              )
+            else
+              SizedBox(height: dip + 4),
+          ],
+        ],
+      ),
+    ],
   );
 }
 
-class _DotPainter extends CustomPainter {
-  final Color color;
-  _DotPainter(this.color);
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = color;
-    for (var x = 0.0; x < size.width; x += 2.2) {
-      canvas.drawRect(Rect.fromLTWH(x, 0, 1, 1), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DotPainter old) => old.color != color;
-}
-
-/// The outlined capsule on a dotted rule that heads every page of the book.
-Widget runningHead(
+/// The reader's top: controls, and the capsule with the chapter's name on the crest of the paper.
+Widget readerHeader(
   AppState a,
-  String text, {
+  PageSize size, {
+  required List<Widget> top,
+  String? text,
   String? font,
-  bool heading = false,
 }) => SizedBox(
-  height: _headH,
-  child: Row(
+  height: size.safe.top + _stripH + _headH + _headGap,
+  child: Stack(
     children: [
-      Expanded(child: _Dots(a.t.muted)),
-      Expanded(
-        flex: 3,
-        child: Semantics(
-          header: heading,
-          child: Container(
-            height: 27,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: a.t.fg, width: 1.3),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                text,
-                maxLines: 1,
-                style: fnt(
-                  font ?? a.ui.family,
-                  size: 12.5,
-                  w: FontWeight.w700,
-                  c: a.t.fg,
-                  h: 1.3,
+      Positioned(
+        left: 0,
+        right: 0,
+        top: 0,
+        height: size.safe.top + _stripH + _headH + 4,
+        child: CustomPaint(
+          painter: HeaderPainter(
+            edge: Edge.hill,
+            dip: 30,
+            paper: a.t.bg,
+            dark: a.theme == 'dark',
+          ),
+        ),
+      ),
+      Positioned(
+        left: math.max(4, size.margin - 14),
+        right: math.max(4, size.margin - 14),
+        top: size.safe.top,
+        height: _stripH,
+        child: Row(children: top),
+      ),
+      if (text != null)
+        Positioned(
+          left: size.margin,
+          right: size.margin,
+          top: size.safe.top + _stripH - 2,
+          height: _headH,
+          child: Center(
+            child: Container(
+              height: 36,
+              constraints: BoxConstraints(
+                minWidth: size.w * 0.42,
+                maxWidth: size.w * 0.8,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                color: a.t.card,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: a.theme == 'dark' ? a.t.primary : wine,
+                  width: 1.3,
+                ),
+              ),
+              child: Center(
+                widthFactor: 1,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    style: fnt(
+                      font ?? a.ui.family,
+                      size: 15,
+                      w: FontWeight.w700,
+                      c: a.t.fg,
+                      h: font == 'Noto Nastaliq Urdu' ? 1.9 : 1.3,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-      Expanded(child: _Dots(a.t.muted)),
     ],
   ),
 );
 
-/// The black capsule with the page number.
-Widget folio(AppState a, int? n) => SizedBox(
-  height: _footH,
-  child: Row(
-    children: [
-      Expanded(child: _Dots(a.t.muted)),
-      Container(
-        height: 20,
-        constraints: const BoxConstraints(minWidth: 30),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 7),
-        decoration: BoxDecoration(
-          color: a.t.fg,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          n == null ? '' : '$n',
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            fontFamily: 'Times New Roman',
-            fontFamilyFallback: const ['serif'],
-            fontSize: 13,
-            height: 1.1,
-            color: a.t.bg,
+/// The reader's foot: page number between two arrows, and a slider through the whole book.
+class ReaderFoot extends StatefulWidget {
+  final AppState a;
+  final int? number, total;
+  final void Function(bool forward) onTurn;
+  final ValueChanged<int> onJump;
+  const ReaderFoot(
+    this.a, {
+    super.key,
+    required this.number,
+    required this.total,
+    required this.onTurn,
+    required this.onJump,
+  });
+
+  /// Swipes that start this close to the bottom move the slider, not the page.
+  static double reach(PageSize size) => _footH + 8 + size.safe.bottom;
+  @override
+  State<ReaderFoot> createState() => _ReaderFootState();
+}
+
+class _ReaderFootState extends State<ReaderFoot> {
+  int? drag; // page number under the finger
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.a, total = widget.total;
+    final n = drag ?? widget.number;
+    Widget arrow(IconData icon, bool forward, bool on) => iconBtn(
+      icon,
+      on ? () => widget.onTurn(forward) : null,
+      color: a.t.accent,
+      size: 28,
+      tip: a.s(forward ? 'next' : 'prev'),
+    );
+    return SizedBox(
+      height: _footH,
+      child: Column(
+        children: [
+          SizedBox(
+            height: 46,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 6,
+              children: [
+                arrow(Icons.chevron_left, false, n != 1),
+                Container(
+                  height: 28,
+                  constraints: const BoxConstraints(minWidth: 48),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: a.t.panel,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    n == null ? '' : '$n',
+                    textScaler: TextScaler.noScaling,
+                    style: fnt(
+                      'Lato',
+                      size: 14.5,
+                      w: FontWeight.w700,
+                      c: cream,
+                    ),
+                  ),
+                ),
+                arrow(Icons.chevron_right, true, n == null || n != total),
+              ],
+            ),
           ),
-        ),
+          SizedBox(
+            height: 38,
+            child: n == null || total == null
+                ? null
+                : Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: SliderTheme(
+                          data: SliderThemeData(
+                            trackHeight: 3,
+                            activeTrackColor: a.t.primary,
+                            inactiveTrackColor: a.t.line,
+                            thumbColor: a.t.primary,
+                            overlayColor: a.t.primary.withValues(alpha: 0.12),
+                            thumbShape: const RoundSliderThumbShape(
+                              enabledThumbRadius: 7,
+                            ),
+                            overlayShape: const RoundSliderOverlayShape(
+                              overlayRadius: 16,
+                            ),
+                          ),
+                          child: Slider(
+                            min: 1,
+                            max: math.max(2, total).toDouble(),
+                            value: n.toDouble(),
+                            semanticFormatterCallback: (v) =>
+                                '${a.s('page')} ${v.round()}',
+                            onChanged: (v) => setState(() => drag = v.round()),
+                            onChangeEnd: (v) {
+                              setState(() => drag = null);
+                              widget.onJump(v.round());
+                            },
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '\u2066$n / $total\u2069',
+                        textScaler: TextScaler.noScaling,
+                        style: fnt(
+                          'Lato',
+                          size: 14,
+                          w: FontWeight.w700,
+                          c: a.t.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ],
       ),
-      Expanded(child: _Dots(a.t.muted)),
-    ],
-  ),
-);
+    );
+  }
+}
 
-/// One page of the book. [recto] pages (odd numbers) have the spine on their left.
+/// One page: its red [header], the [body] on paper, and a [foot] or the tab bar [nav].
 Widget bookPage(
   AppState a,
   PageSize size, {
+  required Widget header,
   required Widget body,
-  Widget? head,
   Widget? foot,
-  List<Widget> top = const [],
-  Widget? nav, // tab bar: takes the place of the page number
-  bool recto = true,
-}) {
-  final spineLeft = recto != a.rtl;
-  final pad = EdgeInsets.only(
-    left: spineLeft ? size.inner : size.outer,
-    right: spineLeft ? size.outer : size.inner,
-  );
-  Widget strip(List<Widget> items) => SizedBox(
-    height: _stripH,
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: size.outer - 14),
-      child: Row(children: items),
-    ),
-  );
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        // the page dips into the spine
-        begin: spineLeft ? Alignment.centerLeft : Alignment.centerRight,
-        end: spineLeft ? Alignment.centerRight : Alignment.centerLeft,
-        stops: const [0, 0.035, 0.09],
-        colors: [
-          Color.alphaBlend(const Color(0x24000000), a.t.bg),
-          Color.alphaBlend(const Color(0x0A000000), a.t.bg),
-          a.t.bg,
+  Widget? nav,
+}) => ColoredBox(
+  color: a.t.bg,
+  child: Stack(
+    children: [
+      if (foot == null)
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: nav == null ? 0 : 60,
+          child: FootWaves(a),
+        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: size.margin),
+              child: body,
+            ),
+          ),
+          if (nav != null)
+            nav
+          else ...[
+            if (foot != null)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: size.margin),
+                child: foot,
+              ),
+            // without a foot the lists run to the edge and leave this space themselves
+            if (foot != null) SizedBox(height: size.safe.bottom + 8),
+          ],
         ],
       ),
-    ),
-    child: Column(
-      children: [
-        SizedBox(height: size.safe.top),
-        strip(top),
-        Padding(
-          padding: pad,
-          child: head ?? const SizedBox(height: _headH),
-        ),
-        const SizedBox(height: 14),
-        Expanded(
-          child: Padding(padding: pad, child: body),
-        ),
-        if (nav != null)
-          nav
-        else ...[
-          const SizedBox(height: 10),
-          Padding(
-            padding: pad,
-            child: foot ?? const SizedBox(height: _footH),
-          ),
-          SizedBox(height: size.safe.bottom + 10),
-        ],
-      ],
-    ),
-  );
-}
+    ],
+  ),
+);
 
 /// An ornamental frame from the book. [child] is built with a type scale of at most 1 at which
 /// [height] of the text, for a given scale and width, still fits inside.

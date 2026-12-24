@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'book_sync.dart';
 import 'config.dart';
@@ -78,7 +77,7 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
     final dark = a.theme == 'dark';
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: brown,
+          seedColor: wine,
           brightness: dark ? Brightness.dark : Brightness.light,
         ).copyWith(
           primary: t.primary,
@@ -118,9 +117,9 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
             a.ui.family,
             size: 11.5,
             w: s.contains(WidgetState.selected)
-                ? FontWeight.w600
+                ? FontWeight.w700
                 : FontWeight.w400,
-            c: s.contains(WidgetState.selected) ? cream : creamMuted,
+            c: cream,
           ),
         ),
       ),
@@ -147,7 +146,7 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? t.primary
-              : (dark ? const Color(0xFF6B5545) : const Color(0xFFA08C7B)),
+              : (dark ? const Color(0xFF6B4A55) : const Color(0xFFB59A9A)),
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
@@ -168,7 +167,7 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
     listenable: a,
     builder: (context, _) {
       final t = a.t;
-      final light = a.theme == 'dark';
+      final dark = a.theme == 'dark';
       return MaterialApp(
         title: kAppName,
         debugShowCheckedModeBanner: false,
@@ -192,37 +191,24 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) a.back();
           },
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              systemNavigationBarColor: Colors.transparent,
-              systemNavigationBarContrastEnforced: false,
-              statusBarIconBrightness: light
-                  ? Brightness.light
-                  : Brightness.dark,
-              systemNavigationBarIconBrightness: light
-                  ? Brightness.light
-                  : Brightness.dark,
-            ),
-            child: Scaffold(
-              backgroundColor: light
-                  ? const Color(0xFF2A1F18)
-                  : const Color(0xFFDCCBB8), // the table the book lies on
-              resizeToAvoidBottomInset: true,
-              body: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: pageMaxWidth),
-                  child: Builder(
-                    builder: (context) => BookOpening(
-                      a,
-                      child: PageFlip(
-                        backward: _backward(),
-                        rtl: a.rtl,
-                        paper: t.bg,
-                        child: KeyedSubtree(
-                          key: ValueKey(a.screen),
-                          child: _page(context),
-                        ),
+          child: Scaffold(
+            backgroundColor: dark
+                ? const Color(0xFF2B1A20)
+                : const Color(0xFFF1D9C8), // the table the book lies on
+            resizeToAvoidBottomInset: true,
+            body: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: pageMaxWidth),
+                child: Builder(
+                  builder: (context) => BookOpening(
+                    a,
+                    child: PageFlip(
+                      backward: _backward(),
+                      rtl: a.rtl,
+                      paper: t.bg,
+                      child: KeyedSubtree(
+                        key: ValueKey(a.screen),
+                        child: _page(context),
                       ),
                     ),
                   ),
@@ -248,19 +234,19 @@ class _ReadYourGodAppState extends State<ReadYourGodApp> {
     return to.length < from.length;
   }
 
-  /// Every screen is a page of the book. Title page, contents and chapters draw their own.
+  /// Every screen is a page of the book. Those listed here draw their own.
   Widget _page(BuildContext context) {
-    if (const {'home', 'contents', 'reader'}.contains(a.screen)) return body();
+    const own = {'lang', 'home', 'contents', 'search', 'library', 'reader'};
+    if (own.contains(a.screen)) return body();
     final size = PageSize.of(context);
-    if (a.screen == 'lang') return bookPage(a, size, body: body());
     return bookPage(
       a,
       size,
-      top: a.isTab ? tabStrip(a) : backStrip(a),
-      head: runningHead(
+      header: pageHeader(
         a,
-        a.s(AppState.subs[a.screen] ?? a.screen),
-        heading: true,
+        size,
+        top: backStrip(a),
+        title: a.s(AppState.subs[a.screen] ?? a.screen),
       ),
       body: body(),
       nav: a.isTab ? bottomNav(a) : null,
