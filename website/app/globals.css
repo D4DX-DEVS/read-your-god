@@ -74,7 +74,7 @@ html[data-theme="night"] {
 html {
   --fs: 18px;
   --lh: 1.15; /* the printed book's own spacing */
-  --title: 29px;
+  --title: 28px;
   --margin: clamp(20px, 6.2vw, 36px);
   background: var(--color-paper);
   -webkit-tap-highlight-color: transparent;
@@ -86,17 +86,17 @@ html[lang="en"] {
 html[lang="ml"] {
   --ui: var(--font-malayalam), sans-serif;
   --head: var(--ui);
-  --title: 22px;
+  --title: 24px;
 }
 html[lang="hi"] {
   --ui: var(--font-devanagari), sans-serif;
   --head: var(--ui);
-  --title: 23px;
+  --title: 24px;
 }
 html[lang="ur"] {
   --ui: var(--font-urdu), serif;
   --head: var(--ui);
-  --title: 22px;
+  --title: 24px;
 }
 /* Reading line height goes with the language of the text, which can differ from the page's. */
 :lang(ml),
@@ -280,6 +280,8 @@ a {
 /* Malayalam titles are set in Anek Malayalam; the text under them stays in Noto Sans Malayalam. */
 :is(h1, h2, .display, .chapter-title, .title-face):lang(ml):not(.font-en, .font-en *) { font-family: var(--font-anek), var(--font-malayalam), sans-serif; }
 .chapter-note { margin: 0.7em 0 0; font-size: 0.72em; line-height: 1.5; color: var(--color-muted); }
+/* follows the reader's text size, in whole even pixels: 24px beside the usual 18px text */
+.chapter-head > .chapter-title { font-size: round(1.32em, 2px); }
 [dir="rtl"] .chapter-title,
 .chapter-note:lang(ur) { line-height: 2; }
 .para, .head, .item, .credit, .apart { margin: 0.25lh 0 0; }

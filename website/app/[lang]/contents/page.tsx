@@ -31,7 +31,7 @@ export default async function ContentsPage({ params }: PageProps<'/[lang]/conten
         <div className="relative flex h-[62px] items-center justify-center">
           <Artwork name="open-book" className="h-auto w-[118px]" />
         </div>
-        <h1 className="display relative m-0 flex h-[52px] items-center justify-center pb-1.5 text-[length:calc(var(--title)*1.04)] text-wine">{s.contents}</h1>
+        <h1 className="display relative m-0 flex h-[52px] items-center justify-center pb-1.5 text-[length:var(--title)] text-wine">{s.contents}</h1>
       </div>
       <Page>
         <div className="gap-10 lg:columns-2">

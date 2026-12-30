@@ -43,7 +43,7 @@ export function HomeHero({ lang, line, end }: { lang: Lang; line: string; end: s
       <Waves kind="wide" className="hidden lg:block" />
       <div className="home relative grid justify-items-center gap-3 pt-[calc(62px+env(safe-area-inset-top))] pb-12 lg:min-h-[clamp(320px,26vw,420px)] lg:grid-cols-[1.6fr_1fr] lg:gap-8 lg:pt-9 lg:pb-16">
         <div className="flex flex-col items-center self-start text-center">
-          <h1 className={`m-0 font-bold text-balance text-wine ${en ? `${serif.className} text-[clamp(22px,6.4vw,38px)] leading-[1.15] tracking-[-0.015em] lg:text-[clamp(26px,2.85vw,44px)] lg:whitespace-nowrap` : `text-[clamp(17px,4.9vw,30px)] lg:text-[clamp(22px,2.1vw,31px)] ${tall}`}`}>
+          <h1 className={`m-0 font-bold text-balance text-wine ${en ? `${serif.className} text-[20px] min-[390px]:text-[24px] sm:text-[36px] leading-[1.15] tracking-[-0.015em] lg:text-[28px] xl:text-[36px] 2xl:text-[40px] lg:whitespace-nowrap` : `text-[16px] min-[390px]:text-[18px] sm:text-[28px] lg:text-[24px] 2xl:text-[28px] ${tall}`}`}>
             {/* the promise has two halves, a line each */}
             {line.split(/(?<=[;؛]) /).map((half) => <span key={half} className="block">{half} </span>)}
           </h1>
@@ -51,7 +51,7 @@ export function HomeHero({ lang, line, end }: { lang: Lang; line: string; end: s
             <path d="M0 7H96M118 7H214" stroke="currentColor" strokeWidth={1} />
             <path d="m107 1.5 5.5 5.5-5.5 5.5L101.5 7Z" fill="none" stroke="currentColor" strokeWidth={2.5} />
           </svg>
-          <p className={`title-face m-0 font-bold text-balance text-rust ${en ? `${slanted.className} text-[clamp(20px,5.9vw,36px)] leading-[1.2] lg:text-[clamp(27px,2.7vw,40px)]` : `text-[clamp(15px,4.2vw,26px)] lg:text-[clamp(18px,1.75vw,26px)] ${tall}`}`}>{end}</p>
+          <p className={`title-face m-0 font-bold text-balance text-rust ${en ? `${slanted.className} text-[20px] min-[390px]:text-[24px] sm:text-[32px] leading-[1.2] lg:text-[24px] xl:text-[32px] 2xl:text-[36px]` : `text-[16px] sm:text-[24px] lg:text-[20px] 2xl:text-[24px] ${tall}`}`}>{end}</p>
           <svg viewBox="0 0 214 20" aria-hidden="true" className="ms-24 mt-1 hidden w-[214px] text-rust lg:block">
             <path d="M0 19C60 2 130-2 214 8C130 2 60 6 0 19Z" fill="currentColor" />
           </svg>

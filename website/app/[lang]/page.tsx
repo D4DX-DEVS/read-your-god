@@ -60,7 +60,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col items-start gap-1 self-start">
                       <span dir="ltr" className="flex h-9 min-w-9 items-center justify-center rounded-full bg-[#fbdca6] px-1.5 font-en text-[21px] font-black text-[#7a0c38] italic tabular-nums">{c.num}</span>
-                      <span dir={c.dir} className={`title-face font-bold text-[15.5px] ${c.dir === 'rtl' ? 'leading-[1.9]' : 'leading-[1.35]'} ${c.font}`}>{c.title}</span>
+                      <span dir={c.dir} className={`title-face font-bold text-[16px] ${c.dir === 'rtl' ? 'leading-[1.9]' : 'leading-[1.35]'} ${c.font}`}>{c.title}</span>
                     </span>
                     <Chevron size={26} />
                   </Link>
@@ -71,12 +71,12 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
 
           <section>
             <RuledHead title={s.questions} icon="help" href={`/${lang}/questions`} all={s.seeAll} />
-            <ul className={`${cards} ${lang === 'ml' ? 'sm:grid-cols-2' : 'grid-cols-2'}`}>
+            <ul className={`${cards} ${lang === 'ml' ? 'sm:grid-cols-2' : 'min-[360px]:grid-cols-2'}`}>
               {viewSlugs(site.homeQuestions, lang).map((c) => (
                 <li key={c.slug}>
-                  <Link href={chapterHref(lang, c.slug)} className="sheet flex h-full min-h-[64px] items-center gap-2 py-2 ps-2.5 pe-1.5 sm:gap-2.5 sm:ps-3 sm:pe-2 lg:min-h-[70px] lg:gap-4 lg:ps-4 text-ink hover:border-edge">
+                  <Link href={chapterHref(lang, c.slug)} className="sheet flex h-full min-h-[64px] items-center gap-2 py-2 ps-2.5 pe-1.5 sm:gap-2.5 sm:ps-3 sm:pe-2 lg:min-h-[70px] lg:gap-3 lg:ps-3 text-ink hover:border-edge">
                     <TopicIcon name={TOPIC[c.slug]} className="size-9 lg:size-[46px]" />
-                    <span dir={c.dir} className={`title-face min-w-0 flex-1 font-bold ${lang === 'ml' ? 'text-[15.5px]' : 'text-[14px] lg:text-[15.5px]'} ${c.dir === 'rtl' ? 'leading-[1.9]' : 'leading-[1.35]'} ${c.font}`}>{c.title}</span>
+                    <span dir={c.dir} className={`title-face min-w-0 flex-1 font-bold text-[16px] ${c.dir === 'rtl' ? 'leading-[1.9]' : 'leading-[1.35]'} ${c.font}`}>{c.title}</span>
                     <span className={lang === 'ml' ? '' : 'hidden sm:block'}><Chevron size={26} /></span>
                   </Link>
                 </li>
@@ -111,7 +111,7 @@ const TOPIC: Record<string, TopicName> = {
 function RuledHead({ title, icon, href, all }: { title: string; icon: IconName; href: string; all: string }) {
   return (
     <div className="mb-2.5 flex items-center gap-3 lg:mb-3 lg:gap-5">
-      <h2 className="m-0 flex items-center gap-2.5 text-[clamp(14px,4.3vw,21px)] leading-[1.4] font-black lg:gap-4 lg:text-[25px] text-wine">
+      <h2 className="m-0 flex items-center gap-2.5 text-[16px] sm:text-[20px] leading-[1.4] font-black lg:gap-4 lg:text-[24px] text-wine">
         <Icon name={icon} size={44} className="size-8 shrink-0 lg:size-11" />
         {title}
       </h2>

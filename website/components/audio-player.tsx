@@ -41,7 +41,7 @@ export function AudioPlayer({ tracks, heading }: { tracks: Track[]; heading: str
             <Icon name="headphones" size={16} />
             {heading}
           </p>
-          <p dir={track.dir} className={`display m-0 text-[26px] leading-snug ${track.font}`}>
+          <p dir={track.dir} className={`display m-0 text-[24px] leading-snug ${track.font}`}>
             {track.title}
           </p>
         </div>

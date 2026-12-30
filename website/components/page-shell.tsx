@@ -44,8 +44,8 @@ export function PageHead({ title, art, extra }: { title: string; art?: 'books' |
       <Edge shape="wave" dip={extra ? 40 : 46} />
       <Strip />
       <div className="wrap relative">
-        <h1 className={`display m-0 flex h-11 items-center px-1 text-[length:var(--title)] whitespace-nowrap ${art ? 'pe-32' : ''}`}>{title}</h1>
-        {art && <Artwork name={art} className={`absolute end-[var(--margin)] h-auto w-[118px] ${extra ? 'bottom-[62px]' : 'bottom-[26px]'}`} />}
+        <h1 className={`display m-0 flex h-11 items-center px-1 text-[length:var(--title)] whitespace-nowrap ${title.length > 18 ? 'max-sm:text-[20px] max-sm:leading-[1.15] max-sm:whitespace-normal' : ''} ${art ? 'pe-32' : ''}`}>{title}</h1>
+        {art && <Artwork name={art} className={`absolute end-[var(--margin)] h-auto w-[118px] ${extra ? 'bottom-[62px]' : 'bottom-[26px] max-sm:hidden'}`} />}
         {extra ? <div className="mx-auto max-w-2xl pt-3.5 text-ink">{extra}</div> : <div className="h-[50px]" />}
       </div>
     </div>
@@ -64,7 +64,7 @@ export function Page({ children, narrow }: { children: ReactNode; narrow?: boole
 /** Wine-red section heading. */
 export function SectionHead({ title, icon, iconClass = '' }: { title: string; icon?: IconName; iconClass?: string }) {
   return (
-    <h2 className="m-0 flex items-center gap-2.5 px-1 py-2.5 text-[17px] leading-[1.3] font-black text-wine">
+    <h2 className="m-0 flex items-center gap-2.5 px-1 py-2.5 text-[18px] leading-[1.3] font-black text-wine">
       {icon && <Icon name={icon} size={24} className={iconClass} />}
       {title}
     </h2>
