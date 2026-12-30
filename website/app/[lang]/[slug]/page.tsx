@@ -55,7 +55,7 @@ async function Chapter({ params }: { params: Promise<{ lang: string; slug: strin
       prev={href(i - 1)}
       next={href(i + 1)}
       credit={site.credit}
-      t={pick(s, ['textSize', 'theme', 'light', 'sepia', 'night', 'contents', 'settings', 'prev', 'next', 'bookmarks', 'more', 'listen', 'share', 'copyLink', 'email', 'copied', 'print', 'report', 'language', 'copy', 'highlight', 'addNote', 'noteHint', 'save', 'cancel', 'edit', 'delete', 'page'])}
+      t={pick(s, ['textSize', 'theme', 'light', 'sepia', 'night', 'home', 'contents', 'search', 'library', 'menu', 'settings', 'prev', 'next', 'bookmarks', 'more', 'listen', 'share', 'copyLink', 'email', 'copied', 'print', 'report', 'language', 'copy', 'highlight', 'addNote', 'noteHint', 'save', 'cancel', 'edit', 'delete', 'page'])}
     >
       <ChapterText c={c} words={pick(getStrings(c.lang === 'en' ? 'en' : lang), [...WORDS])} uiLang={lang} blocks={chapterBody(c.blocks, s)} />
     </Reader>

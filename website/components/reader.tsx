@@ -8,6 +8,7 @@ import { Icon, type IconName } from './icons';
 import { LangMenu, useDropdown } from './lang-switch';
 import { Edge } from './page-shell';
 import { Panel } from './panel';
+import { Logo, MainLinks } from './site-header';
 import { ReadingSettings, type ReadingLabels } from './reading-settings';
 import { btnPrimary, btnSecondary } from './ui';
 import { LANGS, LANG_INFO, type Lang } from '@/lib/langs';
@@ -18,7 +19,7 @@ import { load, newId, store, useBookmarks, useMarks, type Mark, type Place } fro
 
 type Labels = ReadingLabels &
   Record<
-    | 'contents' | 'settings' | 'prev' | 'next' | 'bookmarks' | 'more' | 'listen' | 'share' | 'copyLink' | 'email' | 'copied' | 'print' | 'report' | 'language'
+    | 'home' | 'contents' | 'search' | 'library' | 'menu' | 'settings' | 'prev' | 'next' | 'bookmarks' | 'more' | 'listen' | 'share' | 'copyLink' | 'email' | 'copied' | 'print' | 'report' | 'language'
     | 'copy' | 'highlight' | 'addNote' | 'noteHint' | 'save' | 'cancel' | 'edit' | 'delete' | 'page',
     string
   >;
@@ -430,9 +431,14 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
         <Edge shape="hill" dip={30} />
         <div className="relative flex h-[46px] items-center px-[calc(var(--margin)-14px)] lg:px-5">
           <Bar href={`/${lang}/contents`} label={t.contents} icon="arrow" flip />
+          <div className="hidden lg:block">
+            <Logo lang={lang} tight />
+          </div>
           <span className="flex-1" />
+          <MainLinks lang={lang} t={t} active="contents" onWine />
           {/* wide screens have room for everything the phone keeps behind the three dots */}
           <div className="hidden items-center lg:flex">
+            <span aria-hidden="true" className="mx-2 h-6 w-px bg-cream/25" />
             <Bar href={`/${lang}/audio`} label={t.listen} icon="headphones" />
             <ShareMenu
               label={t.share}
