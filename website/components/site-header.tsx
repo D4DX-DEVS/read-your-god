@@ -51,7 +51,7 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Labels }) {
 const TABS: { key: 'home' | 'contents' | 'search' | 'library' | 'menu'; icon: IconName; on?: IconName }[] = [
   { key: 'home', icon: 'home', on: 'home-on' },
   { key: 'contents', icon: 'contents', on: 'contents-on' },
-  { key: 'search', icon: 'search' },
+  { key: 'search', icon: 'search', on: 'search-on' },
   { key: 'library', icon: 'bookmark', on: 'bookmark-on' },
   { key: 'menu', icon: 'menu' },
 ];

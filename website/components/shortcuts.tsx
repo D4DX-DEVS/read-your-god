@@ -8,7 +8,7 @@ export function Shortcuts({ lang, here }: { lang: Lang; here?: string }) {
   const s = getStrings(lang);
   const tiles: { label: string; icon: IconName; page: string }[] = [
     { label: s.contents, icon: 'contents-on', page: 'contents' },
-    { label: s.search, icon: 'search', page: 'search' },
+    { label: s.search, icon: 'search-on', page: 'search' },
     { label: s.library, icon: 'bookmark-on', page: 'library' },
     { label: s.bookmarks, icon: 'saved', page: 'library?tab=bookmarks' },
     { label: s.notes, icon: 'note-on', page: 'library?tab=notes' },

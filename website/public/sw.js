@@ -6,7 +6,7 @@ const MAX_FILES = 400;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
-const isFile = (path) => /^\/(_next\/static|art|icons)\//.test(path) || path === '/sprite.svg';
+const isFile = (path) => /^\/(_next\/static|art|icons)\//.test(path);
 
 async function keep(cacheName, request, response) {
   if (!response.ok || response.redirected) return;
@@ -63,7 +63,7 @@ self.addEventListener('fetch', (e) => {
 
 /** Saves pages plus the scripts, styles and fonts they use. Reports progress, then whether all of it worked. */
 async function save(urls, port) {
-  const files = new Set(['/sprite.svg', '/art/book-stack.webp', '/art/lattice.svg', '/art/books.webp', '/art/books-search.webp', '/art/open-book.svg', '/art/title.png', '/art/dedication-frame.png', '/art/verse-frame.png', '/art/star.svg']);
+  const files = new Set(['/art/sprite.svg', '/art/book-stack.webp', '/art/lattice.svg', '/art/books.webp', '/art/books-search.webp', '/art/open-book.svg', '/art/title.png', '/art/dedication-frame.png', '/art/verse-frame.png', '/art/star.svg']);
   let done = 0;
   let ok = true;
   const collect = (text) => {

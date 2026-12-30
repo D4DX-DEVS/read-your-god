@@ -35,7 +35,7 @@ All pages live under `app/[lang]/` (`en`, `ml`, `hi`, `ur`):
 
 ## Design
 
-Mobile first, after the wine-red and gold mockup: a wave on top of each page, cards on cream paper, tabs at the bottom (a top bar from 1024 px). Colours are CSS variables in `app/globals.css`, with sepia and night versions. The book drawings are in `public/art/`; the icons in `public/sprite.svg` are Google's Material Icons (Apache 2.0), as in the Flutter app.
+Mobile first, after the wine-red and gold mockup: a wave on top of each page, cards on cream paper, tabs at the bottom (a top bar from 1024 px). Colours are CSS variables in `app/globals.css`, with sepia and night versions. The book drawings are in `public/art/`; the icons in `public/art/sprite.svg` are Lucide's (ISC licence), some with a soft fill added.
 
 The reader lays a chapter out in CSS columns, one page per screen (two from 1024 px), and `lib/page-turn.ts` draws the turning leaf. `components/screen-flip.tsx` turns the whole screen the same way between all other pages. Pages are numbered through the whole book: `components/count-pages.tsx` sets every chapter once in an invisible page of the same size, so the numbers follow the screen and the text size. The title page, Dedication and closing verse have a layout of their own (`PLATES` in `components/blocks.tsx`). What a reader keeps (place, bookmarks, highlights, notes, settings) stays in their browser's localStorage (`lib/store.ts`); there are no accounts.
 
