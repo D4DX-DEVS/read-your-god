@@ -38,7 +38,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <p dir="ltr" className="m-0">
             Powered by{' '}
             <a href="https://d4dx.co" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-bold text-gold hover:underline">
-              D4DX
+              D4DX Innovations LLP
             </a>
           </p>
         </div>
