@@ -25,19 +25,18 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Labels }) {
   if (isChapter) return null;
   const starts = seg === '' || seg === 'contents';
   const tab = TABS.some((x) => x.key === seg);
-  const home = seg === '';
 
   return (
-    <header className={`on-wine site-head no-print inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] lg:border-t-[5px] lg:border-burgundy lg:bg-card lg:text-wine lg:shadow-card ${home ? 'absolute text-wine lg:sticky' : 'strip text-cream'}`}>
-      {/* Home is light at the top: keeps the phone's white clock readable */}
-      {home && <div aria-hidden="true" className="fixed inset-x-0 top-0 h-[calc(4px+env(safe-area-inset-top))] bg-burgundy lg:hidden" />}
+    <header className={`on-wine site-head no-print inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] lg:border-t-[5px] lg:border-burgundy lg:bg-card lg:text-wine lg:shadow-card ${starts ? 'absolute text-wine lg:sticky' : 'strip text-cream'}`}>
+      {/* These pages are light at the top: keeps the phone's white clock readable */}
+      {starts && <div aria-hidden="true" className="fixed inset-x-0 top-0 h-[calc(4px+env(safe-area-inset-top))] bg-burgundy lg:hidden" />}
       <div className="wrap flex h-[46px] items-center gap-6 lg:h-[68px] lg:max-w-none lg:gap-4 lg:px-8 xl:px-14">
         {!starts && (
           <Link href={tab ? `/${lang}` : `/${lang}/menu`} aria-label={t.back} className="-ms-3.5 flex size-11 items-center justify-center rounded-full hover:bg-cream/10 lg:hidden">
             <Icon name="arrow" size={24} className="-scale-x-100 rtl:scale-x-100" />
           </Link>
         )}
-        <div className={`shrink-0 whitespace-nowrap lg:block ${home ? 'pt-1 lg:pt-0' : 'hidden'}`}>
+        <div className={`shrink-0 whitespace-nowrap lg:block ${starts ? 'pt-1 lg:pt-0' : 'hidden'}`}>
           <Logo lang={lang} />
         </div>
         <nav aria-label="Main" className="ms-auto hidden items-center gap-1 lg:flex xl:gap-2.5">
@@ -56,7 +55,7 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Labels }) {
             );
           })}
         </nav>
-        <div className={`ms-auto -me-3 lg:ms-0 lg:border-s lg:border-wine/40 lg:ps-4 xl:ps-8 ${starts ? '' : 'hidden lg:block'} ${home ? 'pt-1 lg:pt-0' : ''}`}>
+        <div className={`ms-auto -me-3 lg:ms-0 lg:border-s lg:border-wine/40 lg:ps-4 xl:ps-8 ${starts ? '' : 'hidden lg:block'} ${starts ? 'pt-1 lg:pt-0' : ''}`}>
           <LangMenu lang={lang} outlined />
         </div>
       </div>

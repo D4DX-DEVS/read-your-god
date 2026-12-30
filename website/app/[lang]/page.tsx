@@ -20,7 +20,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
 
   return (
     <>
-      <HomeHero lang={lang} line={s.heroLine} end={s.heroEnd} />
+      <HomeHero lang={lang} />
       <div className="home relative -mt-[34px] flex-1 pb-6 lg:pb-16">
         <div className="flex flex-col gap-7 lg:gap-10">
           <div className="flex flex-col gap-3">

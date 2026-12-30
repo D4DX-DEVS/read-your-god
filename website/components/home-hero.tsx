@@ -1,4 +1,5 @@
 import { Frank_Ruhl_Libre, Lato } from 'next/font/google';
+import { getStrings } from '@/lib/i18n';
 import type { Lang } from '@/lib/langs';
 
 const serif = Frank_Ruhl_Libre({ subsets: ['latin'], weight: '700', preload: false });
@@ -33,8 +34,10 @@ function Waves({ kind, className }: { kind: keyof typeof WAVES; className: strin
   );
 }
 
-/** The top of Home: what the book promises, and the book itself. The cards below overlap its foot. */
-export function HomeHero({ lang, line, end }: { lang: Lang; line: string; end: string }) {
+/** The top of Home and Contents: what the book promises, and the book itself. The cards below overlap its foot. `title` names a page other than Home. */
+export function HomeHero({ lang, title }: { lang: Lang; title?: string }) {
+  const { heroLine: line, heroEnd: end } = getStrings(lang);
+  const Line = title ? 'p' : 'h1';
   const en = lang === 'en';
   const tall = lang === 'ur' ? 'leading-[2]' : 'leading-[1.45]';
   return (
@@ -43,10 +46,11 @@ export function HomeHero({ lang, line, end }: { lang: Lang; line: string; end: s
       <Waves kind="wide" className="hidden lg:block" />
       <div className="home relative grid justify-items-center gap-3 pt-[calc(62px+env(safe-area-inset-top))] pb-12 lg:min-h-[clamp(320px,26vw,420px)] lg:grid-cols-[1.6fr_1fr] lg:gap-8 lg:pt-9 lg:pb-16">
         <div className="flex flex-col items-center self-start text-center">
-          <h1 className={`m-0 font-bold text-balance text-wine ${en ? `${serif.className} text-[20px] min-[390px]:text-[24px] sm:text-[36px] leading-[1.15] tracking-[-0.015em] lg:text-[28px] xl:text-[36px] 2xl:text-[40px] lg:whitespace-nowrap` : `text-[16px] min-[390px]:text-[18px] sm:text-[28px] lg:text-[24px] 2xl:text-[28px] ${tall}`}`}>
+          {title && <h1 className="sr-only">{title}</h1>}
+          <Line className={`title-face m-0 font-bold text-balance text-wine ${en ? `${serif.className} text-[20px] min-[390px]:text-[24px] sm:text-[36px] leading-[1.15] tracking-[-0.015em] lg:text-[28px] xl:text-[36px] 2xl:text-[40px] lg:whitespace-nowrap` : `text-[16px] min-[390px]:text-[18px] sm:text-[28px] lg:text-[24px] 2xl:text-[28px] ${tall}`}`}>
             {/* the promise has two halves, a line each */}
             {line.split(/(?<=[;؛]) /).map((half) => <span key={half} className="block">{half} </span>)}
-          </h1>
+          </Line>
           <svg viewBox="0 0 214 14" width={214} aria-hidden="true" className="my-2 text-rust lg:my-2.5">
             <path d="M0 7H96M118 7H214" stroke="currentColor" strokeWidth={1} />
             <path d="m107 1.5 5.5 5.5-5.5 5.5L101.5 7Z" fill="none" stroke="currentColor" strokeWidth={2.5} />

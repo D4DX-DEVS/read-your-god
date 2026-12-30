@@ -1,5 +1,6 @@
 import { CardList, ChapterRow } from '@/components/cards';
-import { Artwork, Edge, Page, SectionHead, Strip } from '@/components/page-shell';
+import { HomeHero } from '@/components/home-hero';
+import { SectionHead } from '@/components/page-shell';
 import { Shortcuts } from '@/components/shortcuts';
 import { getBook } from '@/lib/book';
 import type { IconName } from '@/components/icons';
@@ -25,16 +26,8 @@ export default async function ContentsPage({ params }: PageProps<'/[lang]/conten
 
   return (
     <>
-      {/* The open book sits on the hill; the title is on the paper below it. */}
-      <div className="wine-top pin relative z-20">
-        <Edge shape="hill" dip={74} />
-        <Strip />
-        <div className="relative flex h-[62px] items-center justify-center">
-          <Artwork name="open-book" className="h-auto w-[118px]" />
-        </div>
-        <h1 className="display relative m-0 flex h-[52px] items-center justify-center pb-1.5 text-[length:var(--title)] text-wine">{s.contents}</h1>
-      </div>
-      <Page>
+      <HomeHero lang={lang} title={s.contents} />
+      <div className="home relative -mt-[34px] flex-1 pb-6 lg:pb-10">
         <div className="mb-3 lg:mb-8">
           <Shortcuts lang={lang} here="contents" />
         </div>
@@ -54,7 +47,7 @@ export default async function ContentsPage({ params }: PageProps<'/[lang]/conten
             </section>
           ))}
         </div>
-      </Page>
+      </div>
     </>
   );
 }

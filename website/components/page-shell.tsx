@@ -28,10 +28,9 @@ export function FootWaves() {
   );
 }
 
-export function Artwork({ name, className }: { name: 'books' | 'books-search' | 'open-book'; className?: string }) {
-  const [w, h, type] = name === 'open-book' ? [100, 50, 'svg'] : [480, 306, 'webp'];
+export function Artwork({ name, className }: { name: 'books' | 'books-search'; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- a small file, nothing to optimise
-  return <img src={`/art/${name}.${type}`} alt="" width={w} height={h} className={className} />;
+  return <img src={`/art/${name}.webp`} alt="" width={480} height={306} className={className} />;
 }
 
 /** Room for the row of controls that SiteHeader lays over the wave on phones. */
