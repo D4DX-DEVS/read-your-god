@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "read-your-god",
+  "account_id": "3c105bdc108add0c02935629bcef3d6b",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "read-your-god" }],
+  "vars": { "API_BASE": "https://read-your-god-api.d4dx-kim.workers.dev" },
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "read-your-god-cache" }],
+  "d1_databases": [
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "read-your-god-cache", "database_id": "4a28372f-20b1-4fd3-afb8-f67c015c43ad" }
+  ]
+}

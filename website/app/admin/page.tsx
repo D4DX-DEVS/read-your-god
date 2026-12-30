@@ -95,7 +95,7 @@ async function Inbox({ searchParams }: Pick<PageProps<'/admin'>, 'searchParams'>
         </p>
       )}
       {all.length >= 1000 && <p className="m-0 text-sm text-muted">Showing the newest 1,000 submissions only.</p>}
-      {result.ok && rows.length === 0 && <p className="m-0 rounded-2xl border border-line bg-paper p-8 text-muted">Nothing here.</p>}
+      {result.ok && rows.length === 0 && <p className="m-0 rounded-2xl border border-line bg-card p-8 text-muted">Nothing here.</p>}
 
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {rows.map((row) => (
@@ -111,7 +111,7 @@ function Card({ row }: { row: Submission }) {
   const fields = Object.keys(FIELD_LABEL).filter((f) => row.data[f]);
 
   return (
-    <li className={`flex flex-col gap-4 rounded-2xl border border-line bg-paper p-6 ${row.handled ? 'opacity-70' : ''}`}>
+    <li className={`flex flex-col gap-4 rounded-2xl border border-line bg-card p-6 ${row.handled ? 'opacity-70' : ''}`}>
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
         <span className="rounded-[10px] bg-blush px-3 py-1 font-semibold text-rust">{KIND_LABEL[asKind(row.kind) ?? 'ask']}</span>
         <span>#{row.id}</span>
@@ -148,4 +148,4 @@ function Card({ row }: { row: Submission }) {
 }
 
 const pill = (active: boolean) =>
-  `flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold ${active ? 'bg-plum text-paper' : 'border border-line bg-paper text-ink hover:border-edge'}`;
+  `flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold ${active ? 'bg-wine text-on-wine' : 'border border-line bg-card text-ink hover:border-edge'}`;

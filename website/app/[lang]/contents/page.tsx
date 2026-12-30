@@ -1,57 +1,56 @@
-import { ChapterRow } from '@/components/cards';
-import { Page, PageHead } from '@/components/page-shell';
+import { CardList, ChapterRow } from '@/components/cards';
+import { Artwork, Edge, Page, SectionHead, Strip } from '@/components/page-shell';
 import { getBook } from '@/lib/book';
+import type { IconName } from '@/components/icons';
 import { PART_LABEL, chapterHref, type Chapter } from '@/lib/content';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
+
+const PART_ICON: Partial<Record<Chapter['part'], IconName>> = { main: 'chapters', quranSunnah: 'book', qa: 'qa', history: 'history', back: 'shelf' };
 
 export const generateMetadata = titleFrom('contents');
 
 export default async function ContentsPage({ params }: PageProps<'/[lang]/contents'>) {
   const lang = await langOf(params);
   const s = getStrings(lang);
-  const { chapters, mainChapters, viewChapter } = await getBook();
+  const { chapters, viewChapter } = await getBook();
 
-  // The other parts, in book order, each with its chapters.
+  // The parts in book order, each with its chapters.
   const groups: { part: Chapter['part']; items: Chapter[] }[] = [];
   for (const ch of chapters) {
-    if (ch.part === 'main') continue;
     const last = groups.at(-1);
     if (last?.part === ch.part) last.items.push(ch);
     else groups.push({ part: ch.part, items: [ch] });
   }
 
   return (
-    <Page>
-      <PageHead lang={lang} homeLabel={s.home} title={s.contents} />
-      <div className="grid gap-16 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
-        <section>
-          <h2 className="mb-2 text-[15px] font-semibold text-muted">{s.partMain}</h2>
-          <ol className="m-0 list-none border-t border-line p-0">
-            {mainChapters.map((ch) => {
-              const c = viewChapter(ch, lang);
-              return (
-                <li key={c.slug}>
-                  <ChapterRow c={c} num={c.num} href={chapterHref(lang, c.slug)} badge />
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-        <div className="flex flex-col gap-12">
+    <>
+      {/* The open book sits on the hill; the title is on the paper below it. */}
+      <div className="wine-top pin relative z-20">
+        <Edge shape="hill" dip={74} />
+        <Strip />
+        <div className="relative flex h-[62px] items-center justify-center">
+          <Artwork name="open-book" className="h-auto w-[118px]" />
+        </div>
+        <h1 className="display relative m-0 flex h-[52px] items-center justify-center pb-1.5 text-[length:calc(var(--title)*1.04)] text-wine">{s.contents}</h1>
+      </div>
+      <Page>
+        <div className="gap-10 lg:columns-2">
           {groups.map((g) => (
-            <section key={g.part + g.items[0].slug}>
-              <h2 className="mb-2 text-[15px] font-semibold text-muted">{s[PART_LABEL[g.part]]}</h2>
-              <ul className="m-0 list-none border-t border-line p-0">
+            <section key={g.part + g.items[0].slug} className="lg:mb-7">
+              <div className="break-after-avoid">
+                <SectionHead title={s[PART_LABEL[g.part]]} icon={PART_ICON[g.part]} />
+              </div>
+              <CardList>
                 {g.items.map((ch) => (
-                  <li key={ch.slug}>
-                    <ChapterRow c={viewChapter(ch, lang)} href={chapterHref(lang, ch.slug)} badge />
+                  <li key={ch.slug} className="break-inside-avoid">
+                    <ChapterRow c={viewChapter(ch, lang)} href={chapterHref(lang, ch.slug)} />
                   </li>
                 ))}
-              </ul>
+              </CardList>
             </section>
           ))}
         </div>
-      </div>
-    </Page>
+      </Page>
+    </>
   );
 }

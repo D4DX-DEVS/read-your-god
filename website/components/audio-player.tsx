@@ -31,13 +31,13 @@ export function AudioPlayer({ tracks, heading }: { tracks: Track[]; heading: str
   };
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-16">
-      <div className="flex flex-col gap-7 rounded-[28px] bg-night p-8 text-paper sm:p-10 lg:sticky lg:top-24">
+    <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-12">
+      <div className="on-wine flex flex-col gap-5 rounded-3xl bg-burgundy p-5 text-cream sm:p-8 lg:sticky lg:top-24">
         <div className="aspect-[16/9] overflow-hidden rounded-2xl">
           <Art id="e" />
         </div>
         <div className="flex flex-col gap-2">
-          <p className="m-0 flex items-center gap-2 text-sm text-rose">
+          <p className="m-0 flex items-center gap-2 text-sm text-gold">
             <Icon name="headphones" size={16} />
             {heading}
           </p>
@@ -54,15 +54,15 @@ export function AudioPlayer({ tracks, heading }: { tracks: Track[]; heading: str
             onEnded={() => (cur < tracks.length - 1 ? pick(cur + 1) : setPlaying(false))}
           />
         )}
-        <div dir="ltr" className="h-1 rounded-full bg-paper/15">
-          <div className="h-1 rounded-full bg-rose" style={{ width: `${Math.round(progress * 100)}%` }} />
+        <div dir="ltr" className="h-1 rounded-full bg-cream/15">
+          <div className="h-1 rounded-full bg-gold" style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
         <div dir="ltr" className="flex items-center justify-center gap-5">
           <button
             type="button"
             aria-label="Previous"
             onClick={() => pick(Math.max(0, cur - 1))}
-            className="flex size-12 items-center justify-center rounded-full text-paper/80 hover:bg-paper/10 hover:text-paper"
+            className="flex size-12 items-center justify-center rounded-full text-cream/80 hover:bg-cream/10 hover:text-cream"
           >
             <Icon name="arrow" size={20} className="-scale-x-100" />
           </button>
@@ -70,15 +70,15 @@ export function AudioPlayer({ tracks, heading }: { tracks: Track[]; heading: str
             type="button"
             aria-label={playing ? 'Pause' : 'Play'}
             onClick={() => setPlaying(!playing)}
-            className="flex size-16 items-center justify-center rounded-full bg-rose text-night transition-transform active:scale-95"
+            className="flex size-16 items-center justify-center rounded-full bg-gold text-burgundy transition-transform active:scale-95"
           >
-            <Icon name={playing ? 'pause' : 'play'} size={26} fill="currentColor" />
+            <Icon name={playing ? 'pause' : 'play'} size={26} />
           </button>
           <button
             type="button"
             aria-label="Next"
             onClick={() => pick(Math.min(tracks.length - 1, cur + 1))}
-            className="flex size-12 items-center justify-center rounded-full text-paper/80 hover:bg-paper/10 hover:text-paper"
+            className="flex size-12 items-center justify-center rounded-full text-cream/80 hover:bg-cream/10 hover:text-cream"
           >
             <Icon name="arrow" size={20} />
           </button>
@@ -90,7 +90,7 @@ export function AudioPlayer({ tracks, heading }: { tracks: Track[]; heading: str
               type="button"
               aria-pressed={speed === x}
               onClick={() => setSpeed(x)}
-              className={`min-h-9 rounded-lg px-2.5 font-en text-[13px] font-semibold tabular-nums ${speed === x ? 'bg-paper text-night' : 'text-paper/70 hover:text-paper'}`}
+              className={`min-h-9 rounded-lg px-2.5 font-en text-[13px] font-semibold tabular-nums ${speed === x ? 'bg-card text-burgundy' : 'text-cream/70 hover:text-cream'}`}
             >
               {x}x
             </button>
@@ -98,7 +98,7 @@ export function AudioPlayer({ tracks, heading }: { tracks: Track[]; heading: str
         </div>
       </div>
 
-      <ol className="m-0 list-none border-t border-line p-0">
+      <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
         {tracks.map((t, i) => {
           const on = i === cur;
           return (
@@ -107,16 +107,16 @@ export function AudioPlayer({ tracks, heading }: { tracks: Track[]; heading: str
                 type="button"
                 aria-current={on ? 'true' : undefined}
                 onClick={() => pick(i)}
-                className={`group flex min-h-16 w-full items-center gap-4 border-b border-line py-3 text-start ${t.font}`}
+                className={`sheet group flex min-h-16 w-full items-center gap-4 px-3.5 py-2.5 text-start ${t.font}`}
               >
                 <span
                   className={`flex size-10 shrink-0 items-center justify-center rounded-full transition-colors ${
-                    on ? 'bg-plum text-paper' : 'bg-mist text-ink group-hover:bg-plum group-hover:text-paper'
+                    on ? 'bg-wine text-on-wine' : 'bg-mist text-ink group-hover:bg-wine group-hover:text-on-wine'
                   }`}
                 >
-                  <Icon name={on && playing ? 'pause' : 'play'} size={16} fill="currentColor" />
+                  <Icon name={on && playing ? 'pause' : 'play'} size={16} />
                 </span>
-                <span dir={t.dir} className={`flex-1 text-[17px] leading-snug ${on ? 'font-semibold text-plum' : 'font-medium text-ink'}`}>
+                <span dir={t.dir} className={`flex-1 text-base leading-snug font-bold ${on ? 'text-wine' : 'text-ink'}`}>
                   {t.title}
                 </span>
                 <span dir="ltr" className="font-en text-sm text-muted tabular-nums">

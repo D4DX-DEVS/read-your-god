@@ -1,11 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
+  // Not `cacheComponents`: its background refresh hangs on Cloudflare Workers (opennextjs-cloudflare PR 1318).
+  experimental: { useCache: true },
   async redirects() {
-    return [{ source: "/", destination: "/en", permanent: false }];
+    return [
+      { source: "/", destination: "/en", permanent: false },
+      { source: "/:lang/questions/women-in-islam", destination: "/:lang/women-in-islam", permanent: true },
+    ];
   },
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

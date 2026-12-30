@@ -16,9 +16,11 @@ export default async function AudioPage({ params }: PageProps<'/[lang]/audio'>) 
   });
 
   return (
-    <Page>
-      <PageHead lang={lang} homeLabel={s.home} title={s.audio} />
-      <AudioPlayer tracks={tracks} heading={LANG_INFO[lang].native} />
-    </Page>
+    <>
+      <PageHead title={s.audio} />
+      <Page>
+        <AudioPlayer tracks={tracks} heading={LANG_INFO[lang].native} />
+      </Page>
+    </>
   );
 }

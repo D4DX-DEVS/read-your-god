@@ -1,11 +1,21 @@
 # READ your GOD — website
 
-Next.js (App Router, Cache Components) site for the *READ your GOD* booklet, in English, Malayalam, Hindi and Urdu (right to left).
+Next.js (App Router, `use cache`) site for the *READ your GOD* booklet, in English, Malayalam, Hindi and Urdu (right to left).
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000 → redirects to /en
 npm run build
+```
+
+## Deploy (Cloudflare)
+
+The site is the Worker `read-your-god` in the Bodhanam Cloudflare account, built with `@opennextjs/cloudflare` (`wrangler.jsonc`, `open-next.config.ts`). Rendered pages are cached in the R2 bucket and D1 database `read-your-god-cache`.
+
+```bash
+npx wrangler auth create bodhanam     # once per computer: sign in as Bodhanam
+npx wrangler auth activate bodhanam   # once, in this folder
+npm run deploy
 ```
 
 ## Routes
@@ -15,11 +25,23 @@ All pages live under `app/[lang]/` (`en`, `ml`, `hi`, `ur`):
 | Path | Page |
 | --- | --- |
 | `/[lang]` | Home |
-| `/[lang]/contents` | Contents (bookshelf) |
-| `/[lang]/[slug]` | Chapter (open-book spread) |
-| `/[lang]/questions`, `/[lang]/questions/women-in-islam` | Questions, Women in Islam Q&A |
+| `/[lang]/contents` | Contents |
+| `/[lang]/[slug]` | Chapter, set in pages that turn (`components/reader.tsx`) |
+| `/[lang]/questions` | Questions about Islam |
+| `/[lang]/library`, `/settings`, `/menu` | Bookmarks, highlights and notes; text size and theme; all pages |
+| `/[lang]/book.json`, `/[lang]/manifest.webmanifest` | Book text for searching and page numbers; web app manifest |
 | `/[lang]/quran`, `/audio`, `/downloads`, `/search?q=` | Quran & Sunnah, Audio, Downloads, Search |
 | `/[lang]/languages`, `/about`, `/sources`, `/contact`, `/printed-copy`, `/privacy` | Info pages |
+
+## Design
+
+Mobile first, after the wine-red and gold mockup: a wave on top of each page, cards on cream paper, tabs at the bottom (a top bar from 1024 px). Colours are CSS variables in `app/globals.css`, with sepia and night versions. The book drawings are in `public/art/`; the icons in `public/sprite.svg` are Google's Material Icons (Apache 2.0), as in the Flutter app.
+
+The reader lays a chapter out in CSS columns, one page per screen (two from 1024 px), and `lib/page-turn.ts` draws the turning leaf. `components/screen-flip.tsx` turns the whole screen the same way between all other pages. Pages are numbered through the whole book: `components/count-pages.tsx` sets every chapter once in an invisible page of the same size, so the numbers follow the screen and the text size. The title page, Dedication and closing verse have a layout of their own (`PLATES` in `components/blocks.tsx`). What a reader keeps (place, bookmarks, highlights, notes, settings) stays in their browser's localStorage (`lib/store.ts`); there are no accounts.
+
+## Web app
+
+The site can be installed from the browser and works offline (`public/sw.js`, production builds only, needs HTTPS or localhost). Every opened page is kept; Downloads saves the whole book in a language. The installed app opens on Contents in the language it was installed from. `/admin` is never stored.
 
 ## Admin inbox (`/admin`)
 
@@ -51,7 +73,6 @@ If `API_BASE` is not set, the backend is down, or it has no book yet, the site f
 | --- | --- |
 | `content/chapters.json` | Fallback chapter list and per-chapter extras: `slug`, `part`, `title` per language, optional `notTranslated`, `quranRefs`, `audio` |
 | `content/i18n/{en,ml,hi,ur}.json` | UI strings |
-| `content/women-topics.json` | Women in Islam Q&A topics |
 | `content/site.json` | Featured chapters, home questions, sources, store / WhatsApp / email links, PDF links |
 
 Languages listed in `notTranslated` show the English text with a notice.

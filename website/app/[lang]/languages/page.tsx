@@ -1,4 +1,4 @@
-import { LanguageList } from '@/components/cards';
+import { LanguageList } from '@/components/language-list';
 import { Page, PageHead } from '@/components/page-shell';
 import { getStrings, langOf, titleFrom } from '@/lib/i18n';
 
@@ -9,9 +9,13 @@ export default async function LanguagesPage({ params }: PageProps<'/[lang]/langu
   const s = getStrings(lang);
 
   return (
-    <Page>
-      <PageHead lang={lang} homeLabel={s.home} title={s.languages} />
-      <LanguageList lang={lang} ltr={s.ltr} rtl={s.rtl} action={s.switchTo} />
-    </Page>
+    <>
+      <PageHead title={s.languages} />
+      <Page narrow>
+        <div className="*:grid-cols-1!">
+          <LanguageList lang={lang} />
+        </div>
+      </Page>
+    </>
   );
 }

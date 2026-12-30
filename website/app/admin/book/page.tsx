@@ -7,7 +7,7 @@ import { logout, removeChapter } from '@/lib/admin-actions';
 import { fetchBookDoc } from '@/lib/book';
 import { LANGS, LANG_INFO } from '@/lib/langs';
 
-const pill = 'flex min-h-10 items-center rounded-[10px] border border-line bg-paper px-4 text-sm font-semibold text-ink hover:border-edge';
+const pill = 'flex min-h-10 items-center rounded-[10px] border border-line bg-card px-4 text-sm font-semibold text-ink hover:border-edge';
 
 export default function BookPage({ searchParams }: PageProps<'/admin/book'>) {
   return (
@@ -56,7 +56,7 @@ async function BookList({ searchParams }: Pick<PageProps<'/admin/book'>, 'search
 
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {(en ?? []).map((chapter, index) => (
-          <li key={chapter.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-paper px-5 py-3.5">
+          <li key={chapter.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-card px-5 py-3.5">
             <span className="w-7 text-sm font-semibold text-muted">{index + 1}</span>
             <span className="min-w-[200px] flex-1">
               <span className="block font-semibold">{chapter.title}</span>
@@ -72,7 +72,7 @@ async function BookList({ searchParams }: Pick<PageProps<'/admin/book'>, 'search
                     key={lang}
                     href={`/admin/book/${chapter.id}?lang=${lang}`}
                     title={`${exists ? 'Edit' : 'Add'} ${LANG_INFO[lang].native}`}
-                    className={`flex min-h-9 items-center rounded-[10px] px-3 text-sm font-semibold ${exists ? 'bg-mist text-plum' : 'border border-dashed border-edge text-muted'}`}
+                    className={`flex min-h-9 items-center rounded-[10px] px-3 text-sm font-semibold ${exists ? 'bg-mist text-wine' : 'border border-dashed border-edge text-muted'}`}
                   >
                     {lang.toUpperCase()}
                   </Link>

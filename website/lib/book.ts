@@ -1,5 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
+import type { BookChapterText } from './book-pages';
 import { bookOf, bundledChapters, type Block, type Chapter, type Part } from './content';
+import { getStrings } from './i18n';
 import { LANGS, type Lang } from './langs';
 
 /**
@@ -54,7 +56,7 @@ async function getChapters(): Promise<Chapter[]> {
       title[lang] = own?.title ?? c.title;
       if (!own) notTranslated.push(lang);
     });
-    return { slug, part: PARTS[c.part ?? ''] ?? 'back', title, notTranslated, quranRefs: extras.get(slug)?.quranRefs, audio: extras.get(slug)?.audio };
+    return { slug, part: PARTS[c.part ?? ''] ?? 'back', title, notTranslated, page: c.page, quranRefs: extras.get(slug)?.quranRefs, audio: extras.get(slug)?.audio };
   });
 }
 
@@ -87,4 +89,13 @@ export async function getChapterBody(slug: string, lang: Lang): Promise<Block[] 
   if (!chapter) return null;
   const own = lang === 'en' ? chapter : (await cachedDoc(lang))?.find((c) => c.id === chapter.id);
   return (own ?? chapter).blocks.map(toBlock);
+}
+
+/** One chapter as the reader sets it: its title and text, and a notice when it is a draft or not translated. */
+export async function getChapterText(ch: Chapter, lang: Lang): Promise<BookChapterText> {
+  const { viewChapter } = await getBook();
+  const { title, dir, font, translated } = viewChapter(ch, lang);
+  const s = getStrings(lang);
+  const note = !translated ? s.notice : lang === 'en' ? '' : s.draftTr;
+  return { slug: ch.slug, title, dir, font, lang: translated ? lang : 'en', note, blocks: await getChapterBody(ch.slug, lang) };
 }

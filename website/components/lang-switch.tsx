@@ -7,14 +7,13 @@ import { Icon } from './icons';
 import { LANGS, LANG_INFO, type Lang } from '@/lib/langs';
 
 /** Same page in another language. */
-function useLangHref() {
+export function useLangHref() {
   const rest = usePathname().split('/').slice(2).join('/');
   return (l: Lang) => `/${l}${rest ? '/' + rest : ''}`;
 }
 
-/** Header: a compact menu showing the current language, opening the other three. */
-export function LangMenu({ lang }: { lang: Lang }) {
-  const href = useLangHref();
+/** A menu under its button: closes on a click elsewhere and on Escape. Put `box` around both. */
+export function useDropdown() {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -33,6 +32,13 @@ export function LangMenu({ lang }: { lang: Lang }) {
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
+  return { box, open, setOpen };
+}
+
+/** Header: a compact menu showing the current language, opening the other three. */
+export function LangMenu({ lang }: { lang: Lang }) {
+  const href = useLangHref();
+  const { box, open, setOpen } = useDropdown();
 
   return (
     <div ref={box} className="relative">
@@ -41,15 +47,15 @@ export function LangMenu({ lang }: { lang: Lang }) {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen(!open)}
-        className={`flex min-h-10 items-center gap-2 rounded-[10px] px-3 text-[15px] font-medium text-ink hover:bg-mist ${LANG_INFO[lang].font}`}
+        className={`flex min-h-11 items-center gap-2 rounded-full px-3 text-base font-bold text-cream hover:bg-cream/10 ${LANG_INFO[lang].font}`}
       >
-        <Icon name="globe" size={18} className="text-muted" />
-        <span className="sm:hidden">{LANG_INFO[lang].short}</span>
-        <span className="hidden sm:inline">{LANG_INFO[lang].native}</span>
-        <Icon name="down" size={16} className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+        <Icon name="globe" size={24} />
+        <span className="lg:hidden">{LANG_INFO[lang].short}</span>
+        <span className="hidden lg:inline">{LANG_INFO[lang].native}</span>
+        <Icon name="down" size={18} className={`hidden transition-transform lg:block ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <ul className="absolute end-0 top-full z-10 mt-2 min-w-44 rounded-2xl border border-line bg-paper p-1.5 shadow-[0_12px_32px_rgba(36,23,36,0.12)]">
+        <ul className="absolute end-0 top-full z-10 mt-2 min-w-44 sheet p-1.5">
           {LANGS.map((l) => (
             <li key={l}>
               <Link
@@ -59,7 +65,7 @@ export function LangMenu({ lang }: { lang: Lang }) {
                 aria-current={l === lang ? 'true' : undefined}
                 onClick={() => setOpen(false)}
                 className={`flex min-h-11 items-center justify-between gap-4 rounded-[10px] px-3 text-base hover:bg-mist ${LANG_INFO[l].font} ${
-                  l === lang ? 'font-semibold text-plum' : 'text-ink'
+                  l === lang ? 'font-semibold text-wine' : 'text-ink'
                 }`}
               >
                 {LANG_INFO[l].native}
@@ -70,27 +76,5 @@ export function LangMenu({ lang }: { lang: Lang }) {
         </ul>
       )}
     </div>
-  );
-}
-
-/** Footer: all four languages as plain links. */
-export function LangLinks({ lang }: { lang: Lang }) {
-  const href = useLangHref();
-  return (
-    <ul className="flex flex-wrap gap-x-6 gap-y-2">
-      {LANGS.map((l) => (
-        <li key={l}>
-          <Link
-            href={href(l)}
-            hrefLang={l}
-            lang={l}
-            aria-current={l === lang ? 'true' : undefined}
-            className={`flex min-h-11 items-center text-[15px] ${LANG_INFO[l].font} ${l === lang ? 'text-rose' : 'text-paper/75 hover:text-paper'}`}
-          >
-            {LANG_INFO[l].native}
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }

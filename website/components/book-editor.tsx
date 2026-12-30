@@ -15,8 +15,8 @@ const TYPES: [string, string][] = [
 
 type Row = BookBlock & { key: number };
 
-const field = 'rounded-xl border border-edge bg-white px-3 text-base text-ink outline-0 focus:border-plum';
-const small = 'flex min-h-9 items-center rounded-[10px] bg-mist px-3 text-sm font-semibold text-plum disabled:opacity-40';
+const field = 'rounded-xl border border-edge bg-white px-3 text-base text-ink outline-0 focus:border-wine';
+const small = 'flex min-h-9 items-center rounded-[10px] bg-mist px-3 text-sm font-semibold text-wine disabled:opacity-40';
 
 /** Edits one chapter's title and blocks in one language. Nothing is sent until Save. */
 export function BookEditor({ id, lang, title: initialTitle, blocks: initialBlocks }: { id: number; lang: string; title: string; blocks: BookBlock[] }) {
@@ -63,7 +63,7 @@ export function BookEditor({ id, lang, title: initialTitle, blocks: initialBlock
 
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {rows.map((row, index) => (
-          <li key={row.key} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-paper p-4">
+          <li key={row.key} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-card p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="w-8 text-sm font-semibold text-muted">{index + 1}</span>
               <select aria-label={`Block ${index + 1} type`} value={row.t} onChange={(e) => patch(row.key, { t: e.target.value })} className={`${field} min-h-9`}>
@@ -103,11 +103,11 @@ export function BookEditor({ id, lang, title: initialTitle, blocks: initialBlock
         ))}
       </ol>
 
-      <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-paper p-4 shadow-[0_4px_20px_rgba(36,23,36,0.18)]">
+      <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-[0_4px_20px_rgba(36,23,36,0.18)]">
         <button type="button" className={small} onClick={() => change((list) => [...list, { key: nextKey.current++, t: 'p', x: '' }])}>
           Add block
         </button>
-        <button type="button" disabled={saving} onClick={save} className="flex min-h-11 items-center rounded-[10px] bg-plum px-6 text-base font-semibold text-paper disabled:opacity-60">
+        <button type="button" disabled={saving} onClick={save} className="flex min-h-11 items-center rounded-[10px] bg-wine px-6 text-base font-semibold text-on-wine disabled:opacity-60">
           {saving ? 'Saving…' : 'Save'}
         </button>
         {message && (

@@ -1,71 +1,115 @@
 @import "tailwindcss";
 
 /*
- * Clean editorial: white paper, plum ink, one bold element per page (Quran Arabic on a night panel).
- * Hierarchy comes from type and space; borders are hairlines; nothing is shadowed by default.
+ * The printed book as a web app: wine red and gold on cream paper.
+ * Mobile first: a wine-red wave on top of every page, cards on paper below, tabs at the thumb.
+ * `wine` is for links and buttons and changes with the theme; `burgundy` is the cover and stays dark.
  */
 @theme {
-  --color-paper: #ffffff;
-  --color-mist: #f5f0f4;
-  --color-line: #e7dee5;
-  --color-edge: #cdbfcb;
-  --color-ink: #2a1c2a;
-  --color-muted: #6b5868;
-  --color-plum: #4a2f47;
-  --color-night: #241724;
-  --color-rose: #d9a58f;
-  --color-rust: #8f4f3c;
-  --color-blush: #f7ebe6;
+  --color-paper: #fff6ea;
+  --color-card: #fffcf7;
+  --color-mist: #fbe9d7;
+  --color-line: #f0dcc6;
+  --color-edge: #dcbf9f;
+  --color-ink: #2b161b;
+  --color-muted: #76585a;
+  --color-wine: #7a0c38;
+  --color-on-wine: #ffffff;
+  --color-burgundy: #6a0a32;
+  --color-top: #560829;
+  --color-glow: #8e2450;
+  --color-cream: #fff3e6;
+  --color-cream-muted: #ebcbcb;
+  --color-gold: #f8c67c;
+  --color-rust: #93451c;
+  --color-blush: #fbe4cd;
   --color-sage: #e3eddc;
   --color-moss: #3f5f36;
-  --color-whatsapp: #1f8f5f;
+  --color-whatsapp: #1b7f54;
+  --shadow-card: 0 1px 1px rgb(106 58 42 / 0.16), 0 2px 4px rgb(106 58 42 / 0.13);
 }
 
 @theme inline {
-  --font-serif: var(--font-fraunces), serif;
+  --font-serif: var(--font-amiri), serif;
   --font-arabic: var(--font-amiri), serif;
-  --font-en: var(--font-dm-sans), sans-serif;
+  --font-en: var(--font-lato), sans-serif;
   --font-ml: var(--font-malayalam), sans-serif;
   --font-hi: var(--font-devanagari), sans-serif;
   --font-ur: var(--font-urdu), serif;
-  --font-head: var(--head);
 }
 
-/* Per-language type: UI font, heading font, reading line height, display sizes. */
+html[data-theme="sepia"] {
+  --color-paper: #f2e3c9;
+  --color-card: #faf0dc;
+  --color-mist: #e8d5b2;
+  --color-line: #d8c29d;
+  --color-edge: #bfa478;
+  --color-ink: #3a2616;
+  --color-muted: #6b5237;
+  --color-on-wine: #fff8ea;
+  --color-rust: #84401a;
+  --color-blush: #e8d5b2;
+}
+html[data-theme="night"] {
+  color-scheme: dark;
+  --color-paper: #1c1014;
+  --color-card: #2b1a20;
+  --color-mist: #3b232c;
+  --color-line: #4a313a;
+  --color-edge: #6b4a55;
+  --color-ink: #f3e4dc;
+  --color-muted: #c2a6a6;
+  --color-wine: #f0a8bc;
+  --color-on-wine: #3a0a1e;
+  --color-burgundy: #4a0c27;
+  --color-top: #2e0717;
+  --color-glow: #560d2d;
+  --color-rust: #ebb587;
+  --color-blush: #3b232c;
+  --color-sage: #26351f;
+  --color-moss: #b7d6a6;
+}
+
+/* Per-language type: UI font, title font, reading line height. */
 html {
-  --fs: 20px;
+  --fs: 18px;
+  --lh: 1.15; /* the printed book's own spacing */
+  --title: 29px;
+  --margin: clamp(20px, 6.2vw, 36px);
+  background: var(--color-paper);
+  -webkit-tap-highlight-color: transparent;
 }
 html[lang="en"] {
-  --ui: var(--font-dm-sans), sans-serif;
-  --head: var(--font-fraunces), serif;
-  --lh: 1.75;
-  --hero: clamp(40px, 5.4vw, 66px);
-  --h1: clamp(34px, 4.2vw, 50px);
-}
-html[lang="ml"],
-html[lang="hi"] {
-  --lh: 2;
-  --hero: clamp(32px, 4.2vw, 50px);
-  --h1: clamp(28px, 3.4vw, 40px);
+  --ui: var(--font-lato), sans-serif;
+  --head: var(--font-amiri), serif;
 }
 html[lang="ml"] {
   --ui: var(--font-malayalam), sans-serif;
   --head: var(--ui);
+  --title: 22px;
 }
 html[lang="hi"] {
   --ui: var(--font-devanagari), sans-serif;
   --head: var(--ui);
+  --title: 23px;
 }
 html[lang="ur"] {
   --ui: var(--font-urdu), serif;
   --head: var(--ui);
-  --lh: 2.4;
-  --hero: clamp(30px, 3.8vw, 44px);
-  --h1: clamp(26px, 3vw, 36px);
+  --title: 22px;
+}
+/* Reading line height goes with the language of the text, which can differ from the page's. */
+:lang(ml),
+:lang(hi) {
+  --lh: 1.5;
+}
+:lang(ur) {
+  --lh: 2.2;
 }
 
 body {
   font-family: var(--ui);
+  touch-action: pan-y pinch-zoom; /* sideways drags turn the page */
 }
 
 button,
@@ -74,38 +118,432 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-plum);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-wine);
+  outline-offset: 2px;
   border-radius: 6px;
 }
+.on-wine :focus-visible {
+  outline-color: var(--color-gold);
+}
 
-/* Display type: Fraunces with its soft axis on, a touch tighter. Script fonts ignore the axes. */
+/* Page and section titles: Amiri in English, the script's own bold elsewhere. */
 @utility display {
   font-family: var(--head);
-  font-variation-settings: "SOFT" 100, "WONK" 0;
-  letter-spacing: -0.015em;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.25;
   :where(html[lang="ur"]) & {
-    letter-spacing: 0;
-    line-height: 1.9 !important; /* Nastaliq is tall: Latin line heights make its lines collide */
+    line-height: 2;
   }
 }
 
 @utility wrap {
   width: 100%;
-  max-width: 1160px;
-  box-sizing: border-box;
+  max-width: 1080px;
   margin-inline: auto;
-  padding-inline: 40px;
-  @media (width < 640px) {
-    padding-inline: 20px;
+  padding-inline: var(--margin);
+  @media (width >= 64rem) {
+    --margin: 40px;
   }
 }
 
-@utility reading {
+/* A raised piece of paper: list rows, tiles, panels. */
+@utility sheet {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* The wine-red top of a page, lit from the upper right. */
+@utility wine-top {
+  color: var(--color-cream);
+  background:
+    radial-gradient(70% 90% at 78% 45%, rgb(242 184 168 / 0.24), transparent),
+    linear-gradient(var(--color-top), var(--color-glow));
+}
+
+/* A page's wine-red top stays in place on phones, as long as the screen is tall enough to leave room under it. */
+.pin { position: relative; }
+.strip { position: absolute; }
+@media (width < 64rem) and (height >= 540px) {
+  .pin { position: sticky; top: 0; }
+  .strip { position: fixed; }
+}
+@media (width >= 64rem) {
+  .strip { position: sticky; }
+}
+
+/*
+ * ---- Reader: pages are CSS columns, one per screen (two on wide screens, like an open book). ----
+ * The page box is set by CSS alone, so the copy that numbers the book (count-pages.tsx) has the same size.
+ * svh: the size with the browser's bars showing, which does not change while they come and go.
+ */
+.reader {
+  --head-h: calc(104px + env(safe-area-inset-top));
+  --foot-h: calc(92px + env(safe-area-inset-bottom));
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--color-paper);
+}
+.stage {
+  position: absolute;
+  inset: var(--head-h) 0 var(--foot-h);
+  overflow: hidden;
+  touch-action: pinch-zoom;
+}
+.leaf {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-paper);
+}
+.flow {
+  height: 100%;
+  margin-inline: var(--margin);
+  columns: 1;
+  column-gap: calc(2 * var(--margin));
+  column-fill: auto;
   font-size: var(--fs);
   line-height: var(--lh);
+  hyphens: manual;
+  color: var(--color-ink);
 }
+@media (width >= 64rem) {
+  .flow {
+    --margin: 56px;
+    columns: 2;
+  }
+  .stage {
+    inset: 116px max(32px, (100vw - 1176px) / 2) 100px;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgb(74 12 39 / 0.12), 0 18px 50px rgb(74 12 39 / 0.18);
+  }
+  .leaf {
+    padding-block: 40px;
+    background: var(--color-card);
+  }
+  /* the fold between the two pages */
+  .leaf::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - 36px);
+    width: 72px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(74 12 39 / 0.13) 50%, transparent);
+  }
+}
+
+/* The text itself, spaced like the printed book: gaps are parts of a line (1lh). */
+.chapter-head { padding-top: 1.7em; text-align: center; }
+.chapter-title { margin: 0; font-size: 1.32em; line-height: 1.25; font-weight: 900; text-wrap: balance; }
+.chapter-note { margin: 0.7em 0 0; font-size: 0.72em; line-height: 1.5; color: var(--color-muted); }
+[dir="rtl"] .chapter-title,
+.chapter-note:lang(ur) { line-height: 2; }
+.para, .head, .item, .credit, .apart { margin: 0.25lh 0 0; }
+.para, .item, .apart { text-align: justify; }
+.para:lang(ur) { margin-top: 0.45lh; }
+.head { margin-top: 0.4lh; }
+.item { position: relative; margin-top: 0.15lh; }
+.item::before { content: attr(data-n); position: absolute; inset-inline-start: 0; }
+.credit { margin-top: 0.6lh; font-size: 0.82em; }
+.apart { margin-top: 1.2lh; }
+.flow > .chapter-head + * { margin-top: calc(var(--fs) * 2.4); }
+
+/*
+ * Pages with a layout of their own: title page, Dedication, closing verse. `--k` shrinks their type to fit (reader.tsx).
+ */
+.facing { display: none; }
+.plate {
+  container-type: size;
+  height: 100%;
+  break-inside: avoid;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  text-align: center;
+}
+.plate-in {
+  --k: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-size: calc(var(--fs) * var(--k));
+}
+.plate-title .plate-in { width: 100%; height: 100%; justify-content: space-between; gap: 1em; padding-block: 1em; }
+.plate-name {
+  display: block;
+  width: min(100%, 420px);
+  aspect-ratio: 1176 / 168;
+  margin: 0 auto 0.4em;
+  background: currentColor;
+  mask: url("/art/title.png") center / 100% 100%;
+}
+/* the book's own frames; padding is the thickness of the frame */
+:is(.plate-dedication, .plate-verse) .plate-in { justify-content: safe center; gap: 0.7em; }
+:is(.plate-dedication, .plate-verse) .plate-in::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: var(--frame) center / 100% 100%;
+  pointer-events: none;
+}
+.plate-dedication .plate-in {
+  --frame: url("/art/dedication-frame.png");
+  width: min(105cqw, 130.2cqh);
+  aspect-ratio: 224 / 172;
+  padding: 11% 8%;
+}
+.plate-verse .plate-in {
+  --frame: url("/art/verse-frame.png");
+  width: min(112cqw, 70.4cqh);
+  aspect-ratio: 262 / 372;
+  padding: 20% 15%;
+}
+.plate-verse p:not(.font-black, .chapter-note) { text-align: justify; }
+.plate.runs-on { display: block; container-type: normal; height: auto; break-inside: auto; padding-top: 1.7em; }
+.plate.runs-on > .plate-in { display: block; width: auto; height: auto; aspect-ratio: auto; padding: 0; }
+.plate.runs-on > .plate-in::before { display: none; }
+.plate.runs-on > .plate-in > * + * { margin-top: 1em; }
+.plate-verse p:lang(ml):not(.font-black, .chapter-note) { text-align: start; }
+
+@media (width >= 64rem) {
+  .facing:not(:has(+ .runs-on)) { display: block; height: 100%; }
+  /* the page across from the text: an ornament, or the inside of the cover at either end of the book */
+  .leaf[data-blank]::before,
+  .leaf:has(.facing + :not(.runs-on))::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 50%;
+    background: var(--color-rust);
+    opacity: 0.45;
+    mask: url("/art/star.svg") center / 64px no-repeat;
+  }
+  .leaf:has(.facing + :not(.runs-on))::before { inset-inline: 0 auto; }
+  .leaf:has(.plate-title:not(.runs-on))::before,
+  .leaf[data-blank]:has(.plate-verse)::before {
+    background: url("/art/star.svg") center / 96px no-repeat, linear-gradient(var(--color-burgundy), var(--color-burgundy));
+    outline: 1px solid rgb(248 198 124 / 0.6);
+    outline-offset: -26px;
+    opacity: 1;
+    mask: none;
+  }
+}
+
+/* The empty margins beside the text, by which a mouse can turn the page. Fingers can do so anywhere. */
+.page-edge,
+.screen-edge { display: none; cursor: grab; user-select: none; }
+.page-edge:active,
+.screen-edge:active { cursor: grabbing; }
+@media (width >= 64rem) {
+  .page-edge {
+    display: block;
+    position: absolute;
+    z-index: 35;
+    top: 116px;
+    bottom: 100px;
+    width: calc(max(32px, (100vw - 1176px) / 2) + 56px);
+  }
+  .screen-edge {
+    display: block;
+    position: fixed;
+    z-index: 30;
+    inset-block: 0;
+    width: calc(max(0px, (100vw - 1080px) / 2) + 36px);
+  }
+}
+
+.slider {
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  --at: 0%;
+  --to: right;
+}
+[dir="rtl"] .slider { --to: left; }
+.slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to var(--to), var(--color-wine) var(--at), var(--color-line) var(--at));
+}
+.slider::-moz-range-track { height: 3px; border-radius: 3px; background: var(--color-line); }
+.slider::-moz-range-progress { height: 3px; border-radius: 3px; background: var(--color-wine); }
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: var(--color-wine);
+}
+.slider::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--color-wine); }
+
+/* ---- Bottom sheet ---- */
+dialog.panel {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 85dvh;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+dialog.panel:focus-visible { outline: none; }
+dialog.panel::backdrop { background: rgb(43 8 20 / 0.5); }
+dialog.panel[open] { animation: rise 0.24s ease-out; }
+@keyframes rise { from { transform: translateY(60px); opacity: 0; } }
+@media (width >= 64rem) {
+  dialog.panel { margin: auto; border-radius: 24px; padding: 24px; }
+}
+
+/* A copy of the whole screen while it turns (screen-flip.tsx). Containment keeps its fixed bars inside it. */
+.flip-sheet {
+  position: absolute;
+  inset: 0;
+  contain: strict;
+  background: var(--color-paper);
+}
+
+/* ---- The cover opens once per visit, on Home and Contents. HEAD_SCRIPT adds `opening`. ---- */
+.cover { display: none; }
+html.opening { overflow: hidden; }
+.opening .cover {
+  display: grid;
+  place-items: center;
+  background: #f1d3c3;
+  animation: desk 0.9s 1.5s ease-in forwards;
+}
+.opening .cover.skip,
+.opening .cover.skip .book { animation-delay: 0s; }
+.book {
+  position: relative;
+  height: min(78dvh, 118vw);
+  aspect-ratio: 0.68;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 5px 6px 0 #efe3d0, 0 24px 50px rgb(43 8 20 / 0.45);
+  transform-origin: 0 50%;
+  animation: open 1.5s 0.9s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+[dir="rtl"] .book {
+  border-radius: 6px 0 0 6px;
+  transform-origin: 100% 50%;
+  animation-name: open-rtl;
+}
+.book-front,
+.book-front > .book-face:first-child { position: absolute; inset: 0; }
+.book-back, .book-page, .book-leaf, .book-front > .book-face-back, .book-shine { display: none; }
+@keyframes desk { to { background-color: transparent; } }
+@keyframes open {
+  from { transform: perspective(1600px) scale(1); }
+  80% { opacity: 1; }
+  to { transform: perspective(1600px) scale(1.24) rotateY(-100deg); opacity: 0; }
+}
+@keyframes open-rtl {
+  from { transform: perspective(1600px) scale(1); }
+  80% { opacity: 1; }
+  to { transform: perspective(1600px) scale(1.24) rotateY(100deg); opacity: 0; }
+}
+
+/*
+ * Wide screens: a book on a lit table. It settles, opens flat about its spine, three leaves follow the cover, and the
+ * view moves into the page while the site appears. `--s` mirrors it for right-to-left books.
+ */
+@media (width >= 64rem) {
+  .opening .cover {
+    --s: 1;
+    --paper: var(--color-card);
+    --edge: color-mix(in srgb, var(--color-ink) 22%, var(--paper));
+    perspective: 2400px;
+    overflow: hidden;
+    background: radial-gradient(60% 75% at 50% 42%, #fff1e2, #f0cfbd 62%, #dba893);
+    animation: arrive 0.8s 3s ease-in forwards;
+  }
+  [dir="rtl"].opening .cover { --s: -1; }
+  [data-theme="night"].opening .cover { background: radial-gradient(60% 75% at 50% 42%, #5a2338, #2a0f1a 62%, #14070c); }
+  .opening .cover.skip { animation: skip-over 0.35s forwards; }
+  .opening .cover.skip .book { animation-play-state: paused; }
+
+  .book,
+  [dir="rtl"] .book {
+    height: min(76vh, 46vw);
+    aspect-ratio: 0.7;
+    border-radius: 0;
+    box-shadow: none;
+    transform-origin: 50% 50%;
+    transform-style: preserve-3d;
+    animation: settle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both, spread 1.3s 0.95s cubic-bezier(0.55, 0, 0.25, 1) forwards, enter 1s 2.8s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+  }
+  .book > * { position: absolute; inset: 0; transform-origin: calc(50% - var(--s) * 50%) 50%; }
+  .book-back {
+    display: block;
+    inset: -5px;
+    inset-inline-start: 0;
+    border-radius: 6px;
+    background: var(--color-burgundy);
+    box-shadow: 0 2px 6px rgb(43 8 20 / 0.35), 0 30px 60px rgb(43 8 20 / 0.4);
+  }
+  .book-page,
+  .book-leaf { color: color-mix(in srgb, var(--color-rust) 60%, transparent); }
+  .book-page {
+    display: grid;
+    place-items: center;
+    /* the edges of the pages underneath */
+    box-shadow: calc(var(--s) * 1px) 1px 0 var(--edge), calc(var(--s) * 2px) 2px 0 var(--paper), calc(var(--s) * 3px) 3px 0 var(--edge);
+  }
+  .book-page,
+  .book-leaf > .book-face {
+    background: linear-gradient(calc(var(--s) * 90deg), rgb(74 12 39 / 0.2), rgb(74 12 39 / 0.04) 9%, transparent 20%, transparent 70%, rgb(74 12 39 / 0.07)) var(--paper);
+  }
+  .book-leaf,
+  .book-front { display: block; transform-style: preserve-3d; animation: turn-over 1.25s cubic-bezier(0.5, 0, 0.3, 1) both; }
+  .book-front { --z: 4px; animation-delay: 0.95s; }
+  .book-leaf { --z: calc((4 - var(--n)) * 1px); animation-delay: calc(1.25s + var(--n) * 0.2s); }
+  .book-face { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; backface-visibility: hidden; }
+  .book-leaf > .book-face { outline: 1px solid color-mix(in srgb, var(--edge) 60%, transparent); outline-offset: -1px; }
+  .book-leaf > .book-face:first-child { color: var(--color-wine); }
+  .book-front > .book-face:first-child { display: flex; overflow: hidden; }
+  .book-front > .book-face-back { display: grid; }
+  /* the cover is a little larger than its pages */
+  .book-front > .book-face,
+  .book-front > .book-face:first-child { inset: -5px; inset-inline-start: 0; }
+  .book-face-back { transform: rotateY(180deg); }
+  .book-leaf > .book-face-back { background: linear-gradient(calc(var(--s) * -90deg), rgb(74 12 39 / 0.2), rgb(74 12 39 / 0.04) 9%, transparent 20%, transparent 70%, rgb(74 12 39 / 0.07)) var(--paper); }
+  .book-shine {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 42%, rgb(255 226 178 / 0.3) 50%, transparent 58%);
+    animation: shine 0.9s 0.25s ease-in-out both;
+  }
+}
+@keyframes arrive { to { opacity: 0; } }
+@keyframes skip-over { to { opacity: 0; } }
+/* The same functions in the same order in every frame: otherwise browsers blend matrices and swing the leaves behind the book. */
+@keyframes settle {
+  from { transform: translate(0, 5vh) scale(0.9) rotateX(24deg); }
+  to { transform: translate(0, 0) scale(1) rotateX(9deg); }
+}
+/* closed, the book is centred; open, its spine is */
+@keyframes spread {
+  from { transform: translate(0, 0) scale(1) rotateX(9deg); }
+  to { transform: translate(calc(var(--s) * 50%), 0) scale(1) rotateX(4deg); }
+}
+@keyframes enter {
+  from { transform: translate(calc(var(--s) * 50%), 0) scale(1) rotateX(4deg); }
+  to { transform: translate(calc(var(--s) * 50%), 0) scale(2.3) rotateX(0deg); }
+}
+@keyframes turn-over {
+  from { transform: rotateY(0deg) translateZ(var(--z)); }
+  to { transform: rotateY(calc(var(--s) * -180deg)) translateZ(var(--z)); }
+}
+@keyframes shine { from { transform: translateX(-70%); } to { transform: translateX(70%); } }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -113,11 +551,26 @@ a {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
   }
 }
 
+/* Nastaliq hangs far below the line: single-line clipping needs more room. */
+html[lang="ur"] .truncate { line-height: 2.3; }
+/* Malayalam words are long: justifying a phone-wide line tears holes in it. */
+:is(.para, .item, .apart):lang(ml) { text-align: start; }
+
 @media print {
-  .no-print {
-    display: none !important;
-  }
+  .no-print { display: none !important; }
+  .reader,
+  .stage,
+  .leaf { position: static !important; display: block !important; height: auto !important; overflow: visible !important; box-shadow: none !important; background: none !important; }
+  .page-edge,
+  .screen-edge,
+  .leaf::before,
+  .leaf::after,
+  .facing { display: none !important; }
+  .plate { container-type: normal; }
+  .plate-in { width: 100% !important; }
+  .flow { height: auto; columns: auto; transform: none !important; color: #000; }
 }

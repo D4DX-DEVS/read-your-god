@@ -2,98 +2,103 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import { LangMenu } from './lang-switch';
-import { PAGES } from '@/lib/routes';
+import { pageOf } from '@/lib/routes';
 import type { Lang } from '@/lib/langs';
 
-type NavKey = 'contents' | 'questions' | 'quran' | 'audio' | 'downloads';
-const NAV: NavKey[] = ['contents', 'questions', 'quran', 'audio', 'downloads'];
+type Labels = Record<'home' | 'contents' | 'questions' | 'quran' | 'search' | 'library' | 'menu' | 'back', string>;
 
-type Props = { lang: Lang; search: string; nav: Record<NavKey, string> };
-
-export function Logo({ lang, light }: { lang: Lang; light?: boolean }) {
+export function Logo({ lang }: { lang: Lang }) {
   return (
-    <Link href={`/${lang}`} className="flex min-h-11 shrink-0 items-center gap-2.5">
-      <span className={`flex size-8 items-center justify-center rounded-[9px] ${light ? 'bg-paper/10' : 'bg-plum'}`}>
-        <Icon name="book" size={18} stroke="#D9A58F" />
-      </span>
-      <span dir="ltr" className={`font-serif text-[19px] font-semibold tracking-[-0.01em] [font-variation-settings:'SOFT'_100] ${light ? 'text-paper' : 'text-ink'}`}>
-        READ your GOD
-      </span>
+    <Link href={`/${lang}`} dir="ltr" className="flex min-h-11 shrink-0 items-center gap-2.5 font-serif text-[21px] font-bold text-cream">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small vector file, nothing to optimise */}
+      <img src="/art/open-book.svg" alt="" width={34} height={17} />
+      <span className="translate-y-px">READ your GOD</span>
     </Link>
   );
 }
 
-/** Sticky header: hides while scrolling down, comes back on the way up, shows reading progress on chapters. */
-export function SiteHeader({ lang, search, nav }: Props) {
-  const seg = usePathname().split('/')[2] ?? '';
-  const isChapter = seg !== '' && !(PAGES as readonly string[]).includes(seg);
-  const active = isChapter ? 'contents' : seg;
-
-  const [hidden, setHidden] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const lastY = useRef(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const prev = lastY.current;
-      setHidden((h) => (y > 240 && y > prev + 4 ? true : y < prev - 4 ? false : h));
-      setProgress(Math.min(100, Math.round((y / max) * 100)));
-      lastY.current = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const links = NAV.map((key) => (
-    <Link
-      key={key}
-      href={`/${lang}/${key}`}
-      aria-current={active === key ? 'page' : undefined}
-      className={`relative flex min-h-11 shrink-0 items-center text-[15px] whitespace-nowrap transition-colors ${
-        active === key
-          ? 'font-semibold text-ink after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-plum'
-          : 'text-muted hover:text-ink'
-      }`}
-    >
-      {nav[key]}
-    </Link>
-  ));
+/** Phones: controls laid over the page's wave, a way back or, where the app starts, the language. Wide screens: a bar with the main links. */
+export function SiteHeader({ lang, t }: { lang: Lang; t: Labels }) {
+  const { seg, isChapter } = pageOf(usePathname());
+  if (isChapter) return null;
+  const starts = seg === '' || seg === 'contents';
+  const tab = TABS.some((x) => x.key === seg);
+  const nav = ['contents', 'questions', 'quran', 'search', 'library', 'menu'] as const;
 
   return (
-    <header
-      className={`no-print sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-md transition-transform duration-300 ${hidden ? '-translate-y-full' : ''}`}
-    >
-      <div className="wrap flex h-16 items-center gap-6 xl:gap-10">
-        <Logo lang={lang} />
-        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-7">
-          {links}
-        </nav>
-        <div className="ms-auto flex items-center gap-2">
-          <Link
-            href={`/${lang}/search`}
-            aria-label={search}
-            title={search}
-            aria-current={seg === 'search' ? 'page' : undefined}
-            className={`flex size-10 items-center justify-center rounded-[10px] hover:bg-mist ${seg === 'search' ? 'bg-mist text-plum' : 'text-ink'}`}
-          >
-            <Icon name="search" size={20} />
+    <header className={`on-wine no-print inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] text-cream lg:bg-top ${seg === '' ? 'absolute lg:sticky' : 'strip'}`}>
+      <div className="wrap flex h-[46px] items-center gap-6 lg:h-16 lg:max-w-none lg:gap-4 lg:px-8 xl:gap-6">
+        {!starts && (
+          <Link href={tab ? `/${lang}` : `/${lang}/menu`} aria-label={t.back} className="-ms-3.5 flex size-11 items-center justify-center rounded-full hover:bg-cream/10 lg:hidden">
+            <Icon name="arrow" size={24} className="-scale-x-100 rtl:scale-x-100" />
           </Link>
+        )}
+        <div className="hidden shrink-0 whitespace-nowrap lg:block">
+          <Logo lang={lang} />
+        </div>
+        <nav aria-label="Main" className="ms-auto hidden items-center gap-3 lg:flex xl:gap-6">
+          {nav.map((key) => (
+            <Link
+              key={key}
+              href={`/${lang}/${key}`}
+              aria-current={seg === key ? 'page' : undefined}
+              className={`flex min-h-11 items-center border-b-2 text-[15px] whitespace-nowrap ${
+                seg === key ? 'border-gold font-bold text-cream' : 'border-transparent text-cream-muted hover:text-cream'
+              }`}
+            >
+              {t[key]}
+            </Link>
+          ))}
+        </nav>
+        <div className={`ms-auto -me-3 lg:ms-0 ${starts ? '' : 'hidden lg:block'}`}>
           <LangMenu lang={lang} />
         </div>
       </div>
-      <nav aria-label="Main" className="wrap flex gap-6 overflow-x-auto [scrollbar-width:none] lg:hidden">
-        {links}
-      </nav>
-      {isChapter && (
-        <div className="absolute inset-x-0 -bottom-px h-0.5" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full bg-rose" style={{ width: `${progress}%` }} />
-        </div>
-      )}
     </header>
   );
+}
+
+const TABS: { key: 'home' | 'contents' | 'search' | 'library' | 'menu'; icon: IconName; on?: IconName }[] = [
+  { key: 'home', icon: 'home', on: 'home-on' },
+  { key: 'contents', icon: 'contents', on: 'contents-on' },
+  { key: 'search', icon: 'search' },
+  { key: 'library', icon: 'bookmark', on: 'bookmark-on' },
+  { key: 'menu', icon: 'menu' },
+];
+
+/** Phones and tablets: the five main places, at the thumb. */
+export function TabBar({ lang, t }: { lang: Lang; t: Labels }) {
+  const { seg, isChapter } = pageOf(usePathname());
+  if (isChapter) return null;
+  const active = seg === '' ? 'home' : TABS.some((x) => x.key === seg) ? seg : 'menu';
+  return (
+    <nav aria-label="Main" className="on-wine no-print fixed inset-x-0 bottom-0 z-40 rounded-t-[24px] bg-burgundy shadow-[0_-3px_14px_rgb(58_6_24/0.2)] pb-[env(safe-area-inset-bottom)] text-cream lg:hidden">
+      <ul className="mx-auto flex max-w-xl px-1.5">
+        {TABS.map(({ key, icon, on: filled }) => {
+          const on = key === active;
+          return (
+            <li key={key} className="min-w-0 flex-1">
+              <Link
+                href={key === 'home' ? `/${lang}` : `/${lang}/${key}`}
+                aria-current={on ? 'page' : undefined}
+                className={`flex h-[68px] flex-col items-center justify-center gap-1 text-[11.5px] leading-tight ${on ? 'font-bold' : ''}`}
+              >
+                <span className={`flex h-8 w-16 items-center justify-center rounded-full transition-colors ${on ? 'bg-gold text-burgundy' : ''}`}>
+                  <Icon name={on ? (filled ?? icon) : icon} size={23} />
+                </span>
+                <span className="max-w-full truncate">{t[key]}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/** Hides the footer while reading a chapter. */
+export function NotInReader({ children }: { children: React.ReactNode }) {
+  return pageOf(usePathname()).isChapter ? null : children;
 }

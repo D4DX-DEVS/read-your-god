@@ -44,7 +44,7 @@ async function ChapterEdit({ params, searchParams }: PageProps<'/admin/book/[id]
               key={l}
               href={`/admin/book/${id}?lang=${l}`}
               aria-current={l === lang ? 'page' : undefined}
-              className={`flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold ${l === lang ? 'bg-plum text-paper' : 'border border-line bg-paper text-ink hover:border-edge'}`}
+              className={`flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold ${l === lang ? 'bg-wine text-on-wine' : 'border border-line bg-card text-ink hover:border-edge'}`}
             >
               {LANG_INFO[l].native}
             </Link>

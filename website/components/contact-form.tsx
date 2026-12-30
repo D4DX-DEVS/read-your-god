@@ -42,14 +42,14 @@ export function ContactForm({
   }
 
   const box =
-    'rounded-xl border border-edge bg-paper text-[17px] font-normal text-ink outline-0 transition-colors focus:border-plum focus:ring-4 focus:ring-plum/10';
+    'rounded-xl border border-edge bg-card text-[17px] font-normal text-ink outline-0 focus:border-wine focus:ring-3 focus:ring-wine/15';
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form action={action} className="flex flex-col gap-5">
       {fields.map((f) => {
         // After a failed send the form resets to these, so nothing the visitor typed is lost.
         const value = state?.values?.[f.name] ?? f.defaultValue;
         return (
-          <label key={f.name} className="flex flex-col gap-2 text-[15px] font-medium text-ink">
+          <label key={f.name} className="flex flex-col gap-2 text-[15px] font-bold text-ink">
             {f.label}
             {f.multi ? (
               <textarea name={f.name} required={f.required} maxLength={f.maxLength} defaultValue={value} rows={5} className={`${box} resize-y p-4`} />
@@ -73,7 +73,7 @@ export function ContactForm({
           {failed}
         </p>
       )}
-      <button type="submit" disabled={pending} className={`${btnPrimary} self-start`}>
+      <button type="submit" disabled={pending} className={`${btnPrimary} sm:self-start`}>
         <Icon name="pen" size={19} />
         {send}
       </button>

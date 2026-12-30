@@ -26,3 +26,6 @@ export const titleFrom =
     const { lang } = await params;
     return hasLang(lang) ? { title: DICTS[lang][key] } : {};
   };
+
+/** The few strings a client component needs, so the page does not ship all of them. */
+export const pick = <K extends keyof Strings>(s: Strings, keys: K[]) => Object.fromEntries(keys.map((k) => [k, s[k]])) as Pick<Strings, K>;

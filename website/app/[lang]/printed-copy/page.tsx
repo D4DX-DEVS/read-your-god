@@ -17,12 +17,14 @@ export default async function PrintedCopyPage({ params }: PageProps<'/[lang]/pri
   ];
 
   return (
-    <Page>
-      <PageHead lang={lang} homeLabel={s.home} title={s.printed} />
-      <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-20">
-        <ContactForm kind="printed" lang={lang} fields={fields} send={s.send} sent={s.sent} failed={s.sendFailed} />
-        <ContactSide lang={lang} s={s} />
-      </div>
-    </Page>
+    <>
+      <PageHead title={s.printed} />
+      <Page>
+        <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
+          <ContactForm kind="printed" lang={lang} fields={fields} send={s.send} sent={s.sent} failed={s.sendFailed} />
+          <ContactSide on="printed-copy" lang={lang} s={s} />
+        </div>
+      </Page>
+    </>
   );
 }
