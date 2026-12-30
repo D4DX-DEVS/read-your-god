@@ -22,7 +22,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <Compiler lang={lang} />
         </div>
         {cols.map((col) => (
-          <nav key={col.title} aria-label={col.title} className="flex flex-col border-s-2 border-gold/80 ps-10">
+          <nav key={col.title} aria-label={col.title} className="flex flex-col border-s-2 border-gold/80 ps-6 xl:ps-10">
             <h2 className="mb-1 text-base font-bold text-cream">{col.title}</h2>
             {col.links.map(([label, page]) => (
               <Link key={page} href={`/${lang}/${page}`} className="flex min-h-8 items-center text-[15px] hover:text-cream">

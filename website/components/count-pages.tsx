@@ -70,7 +70,7 @@ export function CountPages({ lang }: { lang: string }) {
 
   if (!needed) return null;
   return (
-    <div aria-hidden="true" inert className="reader no-print pointer-events-none invisible fixed inset-x-0 top-0 -z-10 contain-strict">
+    <div aria-hidden="true" inert className="reader no-print pointer-events-none invisible fixed! inset-x-0 top-0 -z-10 contain-strict">
       <div className="stage" dir={item?.c.dir}>
         <div ref={leaf} className="leaf">
           <div ref={flow} lang={item?.c.lang} className={`flow ${item?.c.font ?? ''}`}>
