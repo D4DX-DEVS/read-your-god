@@ -253,8 +253,9 @@ a {
     --margin: 56px;
     columns: 2;
   }
+  .reader { --side: max(72px, (100vw - 1176px) / 2); }
   .stage {
-    inset: 116px max(32px, (100vw - 1176px) / 2) 100px;
+    inset: 116px var(--side) 100px;
     border-radius: 6px;
     box-shadow: 0 2px 4px rgb(74 12 39 / 0.12), 0 18px 50px rgb(74 12 39 / 0.18);
   }
@@ -381,6 +382,7 @@ a {
 /* The empty margins beside the text, by which a mouse can turn the page. Fingers can do so anywhere. */
 .page-edge,
 .screen-edge { display: none; cursor: grab; user-select: none; }
+.book-tools { display: none; }
 .page-edge:active,
 .screen-edge:active { cursor: grabbing; }
 @media (width >= 64rem) {
@@ -390,7 +392,21 @@ a {
     z-index: 35;
     top: 116px;
     bottom: 100px;
-    width: calc(max(32px, (100vw - 1176px) / 2) + 56px);
+    width: calc(var(--side) + 56px);
+  }
+  /* centred on the book's height, close to its first edge */
+  .book-tools {
+    display: block;
+    position: absolute;
+    z-index: 36;
+    inset-inline-start: calc(var(--side) - 64px);
+    top: calc(50% + 8px);
+    translate: 0 -50%;
+    padding: 6px 4px;
+    border-radius: 26px;
+    color: var(--color-cream);
+    background: var(--color-burgundy);
+    box-shadow: 0 6px 20px rgb(74 12 39 / 0.22);
   }
   .screen-edge {
     display: block;

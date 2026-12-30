@@ -424,40 +424,28 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
     }
   };
 
+  const bookmark = <Bar label={t.bookmarks} icon={marked ? 'bookmark-on' : 'bookmark'} pressed={marked} onClick={() => bookmarks.toggle(slug)} />;
+  const text = <Bar label={t.textSize} icon="text" onClick={() => setSheet({ kind: 'text' })} />;
+
   return (
     <div className="reader">
       <style>{MARK_CSS}</style>
       <header className="on-wine no-print wine-top relative lg:z-40 pt-[env(safe-area-inset-top)]">
         <Edge shape="hill" dip={30} />
-        <div className="relative flex h-[46px] items-center px-[calc(var(--margin)-14px)] lg:px-5">
-          <Bar href={`/${lang}/contents`} label={t.contents} icon="arrow" flip />
-          <div className="hidden lg:block">
-            <Logo lang={lang} tight />
-          </div>
-          <span className="flex-1" />
-          <MainLinks lang={lang} t={t} active="contents" onWine />
-          {/* wide screens have room for everything the phone keeps behind the three dots */}
-          <div className="hidden items-center lg:flex">
-            <span aria-hidden="true" className="mx-2 h-6 w-px bg-cream/25" />
-            <Bar href={`/${lang}/audio`} label={t.listen} icon="headphones" />
-            <ShareMenu
-              label={t.share}
-              items={[
-                ['WhatsApp', 'chat', whatsapp],
-                [t.email, 'mail', () => { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(here())}`; }],
-                [copied ? t.copied : t.copyLink, copied ? 'check' : 'link', () => copy(here())],
-                // the system's own list, where the browser has one
-                ...(typeof navigator !== 'undefined' && 'share' in navigator ? [[t.more, 'more', () => share(title)] as ShareItem] : []),
-              ]}
-            />
-            <Bar label={t.print} icon="print" onClick={() => window.print()} />
-            <Bar href={`/${lang}/contact`} label={t.report} icon="flag" />
-            <LangMenu lang={lang} />
-            <span aria-hidden="true" className="mx-2 h-6 w-px bg-cream/25" />
-          </div>
-          <Bar label={t.bookmarks} icon={marked ? 'bookmark-on' : 'bookmark'} pressed={marked} onClick={() => bookmarks.toggle(slug)} />
-          <Bar label={t.textSize} icon="text" onClick={() => setSheet({ kind: 'text' })} />
+        <div className="relative flex h-[46px] items-center px-[calc(var(--margin)-14px)] lg:gap-4 lg:px-8 xl:px-14">
           <div className="lg:hidden">
+            <Bar href={`/${lang}/contents`} label={t.contents} icon="arrow" flip />
+          </div>
+          <div className="hidden lg:block">
+            <Logo lang={lang} />
+          </div>
+          <MainLinks lang={lang} t={t} active="contents" onWine />
+          <div className="hidden border-s border-cream/40 ps-4 lg:block xl:ps-8">
+            <LangMenu lang={lang} />
+          </div>
+          <div className="ms-auto flex lg:hidden">
+            {bookmark}
+            {text}
             <Bar label={t.more} icon="more" onClick={() => setSheet({ kind: 'more' })} />
           </div>
         </div>
@@ -490,6 +478,25 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
       {/* wide screens: where a mouse can take hold of the page */}
       <div className="page-edge start-0" {...dragging} />
       <div className="page-edge end-0" {...dragging} />
+
+      {/* wide screens: the tools stand beside the book, with everything the phone keeps behind the three dots */}
+      <div className="book-tools on-wine no-print">
+        {bookmark}
+        {text}
+        <Bar href={`/${lang}/audio`} label={t.listen} icon="headphones" />
+        <ShareMenu
+          label={t.share}
+          items={[
+            ['WhatsApp', 'chat', whatsapp],
+            [t.email, 'mail', () => { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(here())}`; }],
+            [copied ? t.copied : t.copyLink, copied ? 'check' : 'link', () => copy(here())],
+            // the system's own list, where the browser has one
+            ...(typeof navigator !== 'undefined' && 'share' in navigator ? [[t.more, 'more', () => share(title)] as ShareItem] : []),
+          ]}
+        />
+        <Bar label={t.print} icon="print" onClick={() => window.print()} />
+        <Bar href={`/${lang}/contact`} label={t.report} icon="flag" />
+      </div>
 
       <footer className="no-print absolute inset-x-0 bottom-0 px-(--margin) pb-[calc(8px+env(safe-area-inset-bottom))]" dir={dir}>
         <div className="mx-auto flex max-w-xl flex-col">
@@ -623,7 +630,7 @@ function ShareMenu({ label, items }: { label: string; items: ShareItem[] }) {
         <Icon name="share" size={24} />
       </button>
       {open && (
-        <ul className="sheet absolute start-1/2 top-full z-10 mt-2 min-w-52 -translate-x-1/2 p-1.5 rtl:translate-x-1/2">
+        <ul className="sheet absolute start-full top-0 ms-3 min-w-52 p-1.5">
           {items.map(([name, icon, act]) => (
             <li key={icon}>
               <button type="button" onClick={() => { act(); if (icon !== 'link') setOpen(false); }} className="flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-start text-base text-ink hover:bg-mist">
