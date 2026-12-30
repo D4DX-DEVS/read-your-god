@@ -38,7 +38,7 @@ export function ChapterRow({ c, href }: { c: ChapterView; href: string }) {
       <span dir="ltr" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blush font-en text-[19px] font-black text-wine tabular-nums">
         {c.num ?? <Icon name="file" size={22} />}
       </span>
-      <span dir={c.dir} className={`min-w-0 flex-1 text-[15.5px] font-bold ${c.dir === 'rtl' ? 'leading-[1.9]' : 'leading-[1.3]'} ${c.font}`}>
+      <span dir={c.dir} className={`title-face min-w-0 flex-1 text-[15.5px] font-bold ${c.dir === 'rtl' ? 'leading-[1.9]' : 'leading-[1.3]'} ${c.font}`}>
         {c.title}
       </span>
       <span className="flex items-center gap-0.5 font-en text-[15px] text-wine tabular-nums">

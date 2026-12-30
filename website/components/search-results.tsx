@@ -122,7 +122,7 @@ export function SearchResults({ lang, items, chips, t }: { lang: string; items: 
                 <li key={h.c.slug + (h.block ?? '')}>
                   <Link href={`/${lang}/${h.c.slug}${h.block === undefined ? '' : `#b${h.block}`}`} dir={h.c.dir} className={`sheet flex min-h-14 items-center gap-3 px-4 py-3 text-ink hover:border-edge ${h.c.font}`}>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-base font-bold">{h.c.title}</span>
+                      <span className="title-face block text-base font-bold">{h.c.title}</span>
                       {h.match && (
                         <span className="mt-1 line-clamp-3 text-[15px] leading-relaxed text-muted">
                           {h.before}

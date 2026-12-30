@@ -51,7 +51,7 @@ export function HomeHero({ lang, line, end }: { lang: Lang; line: string; end: s
             <path d="M0 7H96M118 7H214" stroke="currentColor" strokeWidth={1} />
             <path d="m107 1.5 5.5 5.5-5.5 5.5L101.5 7Z" fill="none" stroke="currentColor" strokeWidth={2.5} />
           </svg>
-          <p className={`m-0 font-bold text-balance text-rust ${en ? `${slanted.className} text-[clamp(20px,5.9vw,36px)] leading-[1.2] lg:text-[clamp(27px,2.7vw,40px)]` : `text-[clamp(15px,4.2vw,26px)] lg:text-[clamp(18px,1.75vw,26px)] ${tall}`}`}>{end}</p>
+          <p className={`title-face m-0 font-bold text-balance text-rust ${en ? `${slanted.className} text-[clamp(20px,5.9vw,36px)] leading-[1.2] lg:text-[clamp(27px,2.7vw,40px)]` : `text-[clamp(15px,4.2vw,26px)] lg:text-[clamp(18px,1.75vw,26px)] ${tall}`}`}>{end}</p>
           <svg viewBox="0 0 214 20" aria-hidden="true" className="ms-24 mt-1 hidden w-[214px] text-rust lg:block">
             <path d="M0 19C60 2 130-2 214 8C130 2 60 6 0 19Z" fill="currentColor" />
           </svg>

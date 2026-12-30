@@ -116,7 +116,7 @@ export function AudioPlayer({ tracks, heading }: { tracks: Track[]; heading: str
                 >
                   <Icon name={on && playing ? 'pause' : 'play'} size={16} />
                 </span>
-                <span dir={t.dir} className={`flex-1 text-base leading-snug font-bold ${on ? 'text-wine' : 'text-ink'}`}>
+                <span dir={t.dir} className={`title-face flex-1 text-base leading-snug font-bold ${on ? 'text-wine' : 'text-ink'}`}>
                   {t.title}
                 </span>
                 <span dir="ltr" className="font-en text-sm text-muted tabular-nums">

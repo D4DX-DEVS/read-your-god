@@ -95,7 +95,7 @@ export function Library({ lang, chapters, t }: { lang: string; chapters: Chapter
                   <Link href={`/${lang}/${c.slug}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-4 ps-4">
                     <Icon name="bookmark-on" size={28} className="shrink-0 text-wine" />
                     <span className="min-w-0">
-                      <span dir={c.dir} className={`block text-base leading-snug font-bold ${c.font}`}>{c.title}</span>
+                      <span dir={c.dir} className={`title-face block text-base leading-snug font-bold ${c.font}`}>{c.title}</span>
                       <span className="block text-[13px] leading-[1.4] text-muted [html[lang=ur]_&]:leading-[2]"><PageNumber slug={c.slug} label={t.page} /></span>
                     </span>
                   </Link>

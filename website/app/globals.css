@@ -277,6 +277,8 @@ a {
 /* The text itself, spaced like the printed book: gaps are parts of a line (1lh). */
 .chapter-head { padding-top: 1.7em; text-align: center; }
 .chapter-title { margin: 0; font-size: 1.32em; line-height: 1.25; font-weight: 900; text-wrap: balance; }
+/* Malayalam titles are set in Anek Malayalam; the text under them stays in Noto Sans Malayalam. */
+:is(h1, h2, .display, .chapter-title, .title-face):lang(ml):not(.font-en, .font-en *) { font-family: var(--font-anek), var(--font-malayalam), sans-serif; }
 .chapter-note { margin: 0.7em 0 0; font-size: 0.72em; line-height: 1.5; color: var(--color-muted); }
 [dir="rtl"] .chapter-title,
 .chapter-note:lang(ur) { line-height: 2; }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Amiri, Lato, Noto_Nastaliq_Urdu, Noto_Sans_Devanagari, Noto_Sans_Malayalam } from 'next/font/google';
+import { Amiri, Anek_Malayalam, Lato, Noto_Nastaliq_Urdu, Noto_Sans_Devanagari, Noto_Sans_Malayalam } from 'next/font/google';
 import { BookCover } from '@/components/book-cover';
 import { CountPages } from '@/components/count-pages';
 import { FootWaves } from '@/components/page-shell';
@@ -14,10 +14,11 @@ import '../globals.css';
 
 const lato = Lato({ subsets: ['latin'], weight: ['400', '700', '900'], variable: '--font-lato' });
 const malayalam = Noto_Sans_Malayalam({ subsets: ['malayalam'], variable: '--font-malayalam', preload: false });
+const anek = Anek_Malayalam({ subsets: ['malayalam'], variable: '--font-anek', preload: false });
 const devanagari = Noto_Sans_Devanagari({ subsets: ['devanagari'], variable: '--font-devanagari', preload: false });
 const urdu = Noto_Nastaliq_Urdu({ subsets: ['arabic'], variable: '--font-urdu', preload: false });
 const amiri = Amiri({ subsets: ['latin', 'arabic'], weight: ['400', '700'], variable: '--font-amiri', preload: false });
-const fontVars = [lato, malayalam, devanagari, urdu, amiri].map((f) => f.variable).join(' ');
+const fontVars = [lato, malayalam, anek, devanagari, urdu, amiri].map((f) => f.variable).join(' ');
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
