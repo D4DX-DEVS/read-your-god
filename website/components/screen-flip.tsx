@@ -6,16 +6,14 @@ import { calm, copyLeaf, follow, paintFold, runTurn, type Held } from '@/lib/pag
 import { pageOf } from '@/lib/routes';
 
 /** The main screens in the order of the bars that lead to them. */
-const MAIN = ['', 'contents', 'questions', 'quran', 'search', 'library', 'menu'];
-const TABS = MAIN.filter((x) => x !== 'questions' && x !== 'quran');
+const MAIN = ['', 'contents', 'search', 'library', 'menu'];
 
 /** Where a drag leads: the main screen before or after this one; from any other page back to the Menu. */
-function beside(path: string, d: 1 | -1, wide: boolean) {
+function beside(path: string, d: 1 | -1) {
   const { seg, isChapter } = pageOf(path);
   if (isChapter) return null; // the reader turns its own pages
-  const order = wide ? MAIN : TABS;
-  const i = order.indexOf(seg);
-  const to = i >= 0 ? order[i + d] : d < 0 ? 'menu' : undefined;
+  const i = MAIN.indexOf(seg);
+  const to = i >= 0 ? MAIN[i + d] : d < 0 ? 'menu' : undefined;
   return to === undefined ? null : `/${path.split('/')[1]}${to && `/${to}`}`;
 }
 
@@ -90,7 +88,7 @@ class Flip extends Component<Props> {
     const rtl = document.documentElement.dir === 'rtl';
     const d = e.clientX < s.x === rtl ? -1 : 1;
     const { path, router } = this.props;
-    const href = beside(path, d, window.matchMedia('(width >= 64rem)').matches);
+    const href = beside(path, d);
     if (!href) return;
     const held = follow(e, { x: s.x, t: s.t, d, rtl });
     if (calm()) {
@@ -195,8 +193,8 @@ class Flip extends Component<Props> {
           </div>
         </div>
         {/* wide screens: where a mouse can take hold of the page */}
-        {beside(path, -1, true) && <div className="screen-edge start-0" />}
-        {beside(path, 1, true) && <div className="screen-edge end-0" />}
+        {beside(path, -1) && <div className="screen-edge start-0" />}
+        {beside(path, 1) && <div className="screen-edge end-0" />}
       </>
     );
   }

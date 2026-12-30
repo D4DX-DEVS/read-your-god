@@ -14,26 +14,29 @@ export function SiteFooter({ lang }: { lang: Lang }) {
   ];
 
   return (
-    <footer className="on-wine no-print mt-24 hidden bg-burgundy text-cream-muted lg:block">
-      <div className="wrap grid grid-cols-[1.5fr_repeat(3,1fr)] gap-12 pt-14 pb-10">
+    <footer className="on-wine no-print mt-10 relative hidden overflow-hidden bg-linear-to-b from-burgundy to-top text-cream-muted lg:block">
+      <div aria-hidden="true" className="foot-lattice" />
+      <div className="home relative grid grid-cols-[1.5fr_repeat(3,1fr)] gap-10 pt-8 pb-8">
         <div className="flex flex-col gap-3">
           <Logo lang={lang} />
-          <p className="m-0 max-w-72 text-[15px] leading-relaxed">{s.sub}</p>
-          <p className="m-0 text-sm text-gold">{s.noAds}</p>
+          <p className="m-0 text-[15px]">
+            {s.editedBy} <bdi className="ms-1 whitespace-nowrap font-en font-bold text-cream">A. A. Manham</bdi>
+          </p>
         </div>
         {cols.map((col) => (
-          <nav key={col.title} aria-label={col.title} className="flex flex-col">
-            <h2 className="mb-2 text-sm font-bold text-cream">{col.title}</h2>
+          <nav key={col.title} aria-label={col.title} className="flex flex-col border-s-2 border-gold/80 ps-10">
+            <h2 className="mb-1 text-base font-bold text-cream">{col.title}</h2>
             {col.links.map(([label, page]) => (
-              <Link key={page} href={`/${lang}/${page}`} className="flex min-h-10 items-center text-[15px] hover:text-cream">
+              <Link key={page} href={`/${lang}/${page}`} className="flex min-h-8 items-center text-[15px] hover:text-cream">
                 {label}
               </Link>
             ))}
           </nav>
         ))}
       </div>
-      <div className="border-t border-cream/10">
-        <div className="wrap flex min-h-16 items-center justify-between gap-6 font-en text-sm">
+      <div className="relative">
+        <div aria-hidden="true" className="h-0.5 bg-linear-to-r from-transparent via-gold to-transparent" />
+        <div className="home flex min-h-16 items-center justify-between gap-6 font-en text-sm">
           <p dir="ltr" className="m-0">© <Year built={new Date().getFullYear()} /> READ your GOD</p>
           <p dir="ltr" className="m-0">
             Powered by{' '}

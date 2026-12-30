@@ -7,14 +7,14 @@ import { LangMenu } from './lang-switch';
 import { pageOf } from '@/lib/routes';
 import type { Lang } from '@/lib/langs';
 
-type Labels = Record<'home' | 'contents' | 'questions' | 'quran' | 'search' | 'library' | 'menu' | 'back', string>;
+type Labels = Record<'home' | 'contents' | 'search' | 'library' | 'menu' | 'back', string>;
 
 export function Logo({ lang }: { lang: Lang }) {
   return (
-    <Link href={`/${lang}`} dir="ltr" className="flex min-h-11 shrink-0 items-center gap-2.5 font-serif text-[21px] font-bold text-cream">
+    <Link href={`/${lang}`} dir="ltr" className="flex min-h-11 shrink-0 items-center gap-2.5 font-serif text-[21px] font-bold lg:text-[clamp(22px,2.1vw,29px)]">
       {/* eslint-disable-next-line @next/next/no-img-element -- a small vector file, nothing to optimise */}
-      <img src="/art/open-book.svg" alt="" width={34} height={17} />
-      <span className="translate-y-px">READ your GOD</span>
+      <img src="/art/open-book.svg" alt="" width={34} height={17} className="lg:h-auto lg:w-[clamp(44px,5vw,68px)] lg:drop-shadow-[0_1px_0.5px_rgb(94_10_44/0.7)]" />
+      <span className="translate-y-px whitespace-nowrap">READ your GOD</span>
     </Link>
   );
 }
@@ -25,11 +25,10 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Labels }) {
   if (isChapter) return null;
   const starts = seg === '' || seg === 'contents';
   const tab = TABS.some((x) => x.key === seg);
-  const nav = ['contents', 'questions', 'quran', 'search', 'library', 'menu'] as const;
 
   return (
-    <header className={`on-wine no-print inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] text-cream lg:bg-top ${seg === '' ? 'absolute lg:sticky' : 'strip'}`}>
-      <div className="wrap flex h-[46px] items-center gap-6 lg:h-16 lg:max-w-none lg:gap-4 lg:px-8 xl:gap-6">
+    <header className={`on-wine site-head no-print inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] text-cream lg:border-t-[5px] lg:border-burgundy lg:bg-card lg:text-wine lg:shadow-card ${seg === '' ? 'absolute lg:sticky' : 'strip'}`}>
+      <div className="wrap flex h-[46px] items-center gap-6 lg:h-[68px] lg:max-w-none lg:gap-4 lg:px-8 xl:px-14">
         {!starts && (
           <Link href={tab ? `/${lang}` : `/${lang}/menu`} aria-label={t.back} className="-ms-3.5 flex size-11 items-center justify-center rounded-full hover:bg-cream/10 lg:hidden">
             <Icon name="arrow" size={24} className="-scale-x-100 rtl:scale-x-100" />
@@ -38,22 +37,24 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Labels }) {
         <div className="hidden shrink-0 whitespace-nowrap lg:block">
           <Logo lang={lang} />
         </div>
-        <nav aria-label="Main" className="ms-auto hidden items-center gap-3 lg:flex xl:gap-6">
-          {nav.map((key) => (
-            <Link
-              key={key}
-              href={`/${lang}/${key}`}
-              aria-current={seg === key ? 'page' : undefined}
-              className={`flex min-h-11 items-center border-b-2 text-[15px] whitespace-nowrap ${
-                seg === key ? 'border-gold font-bold text-cream' : 'border-transparent text-cream-muted hover:text-cream'
-              }`}
-            >
-              {t[key]}
-            </Link>
-          ))}
+        <nav aria-label="Main" className="ms-auto hidden items-center gap-1 lg:flex xl:gap-2.5">
+          {TABS.map(({ key, icon, on }) => {
+            const here = key === 'home' ? seg === '' : seg === key;
+            return (
+              <Link
+                key={key}
+                href={key === 'home' ? `/${lang}` : `/${lang}/${key}`}
+                aria-current={here ? 'page' : undefined}
+                className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-[15px] font-bold whitespace-nowrap xl:px-4 xl:text-base ${here ? 'bg-burgundy text-cream' : 'text-ink hover:bg-mist'}`}
+              >
+                <Icon name={key === 'menu' ? 'grid' : here && on ? on : icon} size={24} className={`${here ? '' : 'text-wine'} ${lang === 'ml' ? 'hidden xl:block' : ''}`} />
+                {t[key]}
+              </Link>
+            );
+          })}
         </nav>
-        <div className={`ms-auto -me-3 lg:ms-0 ${starts ? '' : 'hidden lg:block'}`}>
-          <LangMenu lang={lang} />
+        <div className={`ms-auto -me-3 lg:ms-0 lg:border-s lg:border-wine/40 lg:ps-4 xl:ps-8 ${starts ? '' : 'hidden lg:block'}`}>
+          <LangMenu lang={lang} outlined />
         </div>
       </div>
     </header>

@@ -3,13 +3,23 @@ export type IconName =
   | 'book' | 'quran' | 'chapters' | 'qa' | 'history' | 'shelf' | 'help' | 'headphones' | 'download' | 'share'
   | 'chat' | 'globe' | 'heart' | 'shield' | 'mail' | 'play' | 'pause' | 'print' | 'truck' | 'text' | 'arrow'
   | 'check' | 'offline' | 'star' | 'users' | 'info' | 'file' | 'copy' | 'up' | 'down' | 'phone' | 'bolt' | 'pen'
-  | 'pin' | 'link' | 'flag' | 'chevron' | 'more' | 'tune' | 'settings' | 'marker' | 'note' | 'note-on' | 'trash' | 'close';
+  | 'pin' | 'link' | 'flag' | 'chevron' | 'more' | 'tune' | 'settings' | 'marker' | 'note' | 'note-on' | 'trash' | 'close' | 'grid';
 
 /** Icon from /public/sprite.svg: Google's Material Icons (Apache 2.0), as in the app. */
 export function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
       <use href={`/sprite.svg#i-${name}`} />
+    </svg>
+  );
+}
+
+/** Two-colour picture of a topic, from the same file. */
+export type TopicName = 'mosque' | 'hands' | 'rehal' | 'pillars' | 'swords' | 'woman' | 'people' | 'burst' | 'faiths' | 'rings' | 'scales' | 'bowl';
+export function TopicIcon({ name, size }: { name: TopicName; size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" className="shrink-0 text-wine">
+      <use href={`/sprite.svg#t-${name}`} />
     </svg>
   );
 }

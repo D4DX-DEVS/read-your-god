@@ -125,6 +125,29 @@ a {
 .on-wine :focus-visible {
   outline-color: var(--color-gold);
 }
+@media (width >= 64rem) {
+  .site-head :focus-visible { outline-color: var(--color-wine); }
+}
+
+/* The top of Home on wide screens: paper lit from the left, wine red behind the book. */
+.hero {
+  background:
+    radial-gradient(55% 120% at 100% 20%, color-mix(in srgb, var(--color-glow) 95%, transparent) 20%, transparent),
+    linear-gradient(90deg, var(--color-blush), var(--color-paper) 30%);
+}
+[dir="rtl"] .hero {
+  background:
+    radial-gradient(55% 120% at 0% 20%, color-mix(in srgb, var(--color-glow) 95%, transparent) 20%, transparent),
+    linear-gradient(-90deg, var(--color-blush), var(--color-paper) 30%);
+}
+/* Star lattice in both corners of the footer. */
+.foot-lattice {
+  position: absolute;
+  inset: 0;
+  opacity: 0.13;
+  background: url("/art/lattice.svg") 0 0 / 56px;
+  mask: linear-gradient(90deg, #000, transparent 14%, transparent 86%, #000);
+}
 
 /* Page and section titles: Amiri in English, the script's own bold elsewhere. */
 @utility display {
@@ -143,6 +166,17 @@ a {
   padding-inline: var(--margin);
   @media (width >= 64rem) {
     --margin: 40px;
+  }
+}
+
+/* Home and the footer: as wrap, but wider, in step with the picture on top. */
+@utility home {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: var(--margin);
+  @media (width >= 64rem) {
+    padding-inline: clamp(32px, 7vw, 88px);
   }
 }
 

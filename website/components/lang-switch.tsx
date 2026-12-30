@@ -36,7 +36,7 @@ export function useDropdown() {
 }
 
 /** Header: a compact menu showing the current language, opening the other three. */
-export function LangMenu({ lang }: { lang: Lang }) {
+export function LangMenu({ lang, outlined }: { lang: Lang; outlined?: boolean }) {
   const href = useLangHref();
   const { box, open, setOpen } = useDropdown();
 
@@ -47,7 +47,7 @@ export function LangMenu({ lang }: { lang: Lang }) {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen(!open)}
-        className={`flex min-h-11 items-center gap-2 rounded-full px-3 text-base font-bold text-cream hover:bg-cream/10 ${LANG_INFO[lang].font}`}
+        className={`flex min-h-11 items-center gap-2 rounded-full px-3 text-base font-bold hover:bg-cream/10 ${outlined ? 'text-cream lg:min-h-10 lg:border lg:border-wine lg:px-4 lg:text-ink lg:hover:bg-mist' : 'text-cream'} ${LANG_INFO[lang].font}`}
       >
         <Icon name="globe" size={24} />
         <span className="lg:hidden">{LANG_INFO[lang].short}</span>

@@ -41,7 +41,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
   const { lang: raw } = await params;
   const lang = hasLang(raw) ? raw : 'en';
   const s = getStrings(lang);
-  const nav = { ...pick(s, ['home', 'contents', 'quran', 'search', 'library', 'menu', 'back']), questions: s.qShort };
+  const nav = pick(s, ['home', 'contents', 'search', 'library', 'menu', 'back']);
 
   return (
     <html lang={lang} dir={LANG_INFO[lang].dir} className={`${fontVars} antialiased`} suppressHydrationWarning>
