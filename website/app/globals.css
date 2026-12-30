@@ -129,16 +129,19 @@ a {
   .site-head :focus-visible { outline-color: var(--color-wine); }
 }
 
-/* The top of Home on wide screens: paper lit from the left, wine red behind the book. */
-.hero {
-  background:
-    radial-gradient(55% 120% at 100% 20%, color-mix(in srgb, var(--color-glow) 95%, transparent) 20%, transparent),
-    linear-gradient(90deg, var(--color-blush), var(--color-paper) 30%);
-}
-[dir="rtl"] .hero {
-  background:
-    radial-gradient(55% 120% at 0% 20%, color-mix(in srgb, var(--color-glow) 95%, transparent) 20%, transparent),
-    linear-gradient(-90deg, var(--color-blush), var(--color-paper) 30%);
+/* The top of Home: paper lit from the start side; on wide screens wine red behind the book. */
+.hero { background: linear-gradient(var(--color-paper) 45%, var(--color-blush)); }
+@media (width >= 64rem) {
+  .hero {
+    background:
+      radial-gradient(55% 120% at 100% 20%, color-mix(in srgb, var(--color-glow) 95%, transparent) 20%, transparent),
+      linear-gradient(90deg, var(--color-blush), var(--color-paper) 30%);
+  }
+  [dir="rtl"] .hero {
+    background:
+      radial-gradient(55% 120% at 0% 20%, color-mix(in srgb, var(--color-glow) 95%, transparent) 20%, transparent),
+      linear-gradient(-90deg, var(--color-blush), var(--color-paper) 30%);
+  }
 }
 /* Star lattice in both corners of the footer. */
 .foot-lattice {
@@ -168,6 +171,8 @@ a {
     --margin: 40px;
   }
 }
+
+@custom-variant in-lang-ml (html[lang="ml"] &);
 
 /* Home and the footer: as wrap, but wider, in step with the picture on top. */
 @utility home {

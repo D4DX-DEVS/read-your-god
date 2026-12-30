@@ -16,9 +16,9 @@ export function Icon({ name, size = 20, className }: { name: IconName; size?: nu
 
 /** Two-colour picture of a topic, from the same file. */
 export type TopicName = 'mosque' | 'hands' | 'rehal' | 'pillars' | 'swords' | 'woman' | 'people' | 'burst' | 'faiths' | 'rings' | 'scales' | 'bowl';
-export function TopicIcon({ name, size }: { name: TopicName; size: number }) {
+export function TopicIcon({ name, className }: { name: TopicName; className: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" className="shrink-0 text-wine">
+    <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" className={`shrink-0 text-wine ${className}`}>
       <use href={`/sprite.svg#t-${name}`} />
     </svg>
   );

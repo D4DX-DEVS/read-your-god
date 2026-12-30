@@ -19,9 +19,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
       <div className="home relative grid grid-cols-[1.5fr_repeat(3,1fr)] gap-10 pt-8 pb-8">
         <div className="flex flex-col gap-3">
           <Logo lang={lang} />
-          <p className="m-0 text-[15px]">
-            {s.editedBy} <bdi className="ms-1 whitespace-nowrap font-en font-bold text-cream">A. A. Manham</bdi>
-          </p>
+          <Compiler lang={lang} />
         </div>
         {cols.map((col) => (
           <nav key={col.title} aria-label={col.title} className="flex flex-col border-s-2 border-gold/80 ps-10">
@@ -37,15 +35,37 @@ export function SiteFooter({ lang }: { lang: Lang }) {
       <div className="relative">
         <div aria-hidden="true" className="h-0.5 bg-linear-to-r from-transparent via-gold to-transparent" />
         <div className="home flex min-h-16 items-center justify-between gap-6 font-en text-sm">
-          <p dir="ltr" className="m-0">© <Year built={new Date().getFullYear()} /> READ your GOD</p>
-          <p dir="ltr" className="m-0">
-            Powered by{' '}
-            <a href="https://d4dx.co" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-bold text-gold hover:underline">
-              D4DX Innovations LLP
-            </a>
-          </p>
+          <Rights />
         </div>
       </div>
     </footer>
   );
 }
+
+const Compiler = ({ lang }: { lang: Lang }) => (
+  <p className="m-0 text-[15px]">
+    {getStrings(lang).editedBy} <bdi className="ms-1 font-en font-bold whitespace-nowrap">A. A. Manham</bdi>
+  </p>
+);
+
+const Rights = () => (
+  <>
+    <p dir="ltr" className="m-0">© <Year built={new Date().getFullYear()} /> READ your GOD</p>
+    <p dir="ltr" className="m-0">
+      Powered by{' '}
+      <a href="https://d4dx.co" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-bold text-wine hover:underline lg:text-gold">
+        D4DX Innovations LLP
+      </a>
+    </p>
+  </>
+);
+
+/** Phones have no footer: Home ends with its credits. */
+export const FootLine = ({ lang }: { lang: Lang }) => (
+  <>
+    <Compiler lang={lang} />
+    <div className="mt-1 font-en">
+      <Rights />
+    </div>
+  </>
+);

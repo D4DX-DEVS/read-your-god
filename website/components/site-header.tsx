@@ -13,7 +13,7 @@ export function Logo({ lang }: { lang: Lang }) {
   return (
     <Link href={`/${lang}`} dir="ltr" className="flex min-h-11 shrink-0 items-center gap-2.5 font-serif text-[21px] font-bold lg:text-[clamp(22px,2.1vw,29px)]">
       {/* eslint-disable-next-line @next/next/no-img-element -- a small vector file, nothing to optimise */}
-      <img src="/art/open-book.svg" alt="" width={34} height={17} className="lg:h-auto lg:w-[clamp(44px,5vw,68px)] lg:drop-shadow-[0_1px_0.5px_rgb(94_10_44/0.7)]" />
+      <img src="/art/open-book.svg" alt="" width={34} height={17} className="lg:h-auto lg:w-[clamp(44px,5vw,68px)] drop-shadow-[0_1px_0.5px_rgb(94_10_44/0.7)]" />
       <span className="translate-y-px whitespace-nowrap">READ your GOD</span>
     </Link>
   );
@@ -25,16 +25,19 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Labels }) {
   if (isChapter) return null;
   const starts = seg === '' || seg === 'contents';
   const tab = TABS.some((x) => x.key === seg);
+  const home = seg === '';
 
   return (
-    <header className={`on-wine site-head no-print inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] text-cream lg:border-t-[5px] lg:border-burgundy lg:bg-card lg:text-wine lg:shadow-card ${seg === '' ? 'absolute lg:sticky' : 'strip'}`}>
+    <header className={`on-wine site-head no-print inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] lg:border-t-[5px] lg:border-burgundy lg:bg-card lg:text-wine lg:shadow-card ${home ? 'absolute text-wine lg:sticky' : 'strip text-cream'}`}>
+      {/* Home is light at the top: keeps the phone's white clock readable */}
+      {home && <div aria-hidden="true" className="fixed inset-x-0 top-0 h-[calc(4px+env(safe-area-inset-top))] bg-burgundy lg:hidden" />}
       <div className="wrap flex h-[46px] items-center gap-6 lg:h-[68px] lg:max-w-none lg:gap-4 lg:px-8 xl:px-14">
         {!starts && (
           <Link href={tab ? `/${lang}` : `/${lang}/menu`} aria-label={t.back} className="-ms-3.5 flex size-11 items-center justify-center rounded-full hover:bg-cream/10 lg:hidden">
             <Icon name="arrow" size={24} className="-scale-x-100 rtl:scale-x-100" />
           </Link>
         )}
-        <div className="hidden shrink-0 whitespace-nowrap lg:block">
+        <div className={`shrink-0 whitespace-nowrap lg:block ${home ? 'pt-1 lg:pt-0' : 'hidden'}`}>
           <Logo lang={lang} />
         </div>
         <nav aria-label="Main" className="ms-auto hidden items-center gap-1 lg:flex xl:gap-2.5">
@@ -53,7 +56,7 @@ export function SiteHeader({ lang, t }: { lang: Lang; t: Labels }) {
             );
           })}
         </nav>
-        <div className={`ms-auto -me-3 lg:ms-0 lg:border-s lg:border-wine/40 lg:ps-4 xl:ps-8 ${starts ? '' : 'hidden lg:block'}`}>
+        <div className={`ms-auto -me-3 lg:ms-0 lg:border-s lg:border-wine/40 lg:ps-4 xl:ps-8 ${starts ? '' : 'hidden lg:block'} ${home ? 'pt-1 lg:pt-0' : ''}`}>
           <LangMenu lang={lang} outlined />
         </div>
       </div>
