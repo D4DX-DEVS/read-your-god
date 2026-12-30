@@ -1,5 +1,6 @@
 import { CardList, ChapterRow } from '@/components/cards';
 import { Artwork, Edge, Page, SectionHead, Strip } from '@/components/page-shell';
+import { Shortcuts } from '@/components/shortcuts';
 import { getBook } from '@/lib/book';
 import type { IconName } from '@/components/icons';
 import { PART_LABEL, chapterHref, type Chapter } from '@/lib/content';
@@ -34,6 +35,9 @@ export default async function ContentsPage({ params }: PageProps<'/[lang]/conten
         <h1 className="display relative m-0 flex h-[52px] items-center justify-center pb-1.5 text-[length:var(--title)] text-wine">{s.contents}</h1>
       </div>
       <Page>
+        <div className="mb-3 lg:mb-8">
+          <Shortcuts lang={lang} here="contents" />
+        </div>
         <div className="gap-10 lg:columns-2">
           {groups.map((g) => (
             <section key={g.part + g.items[0].slug} className="lg:mb-7">

@@ -3,6 +3,7 @@ import { Chevron } from '@/components/cards';
 import { ContinueCard } from '@/components/continue-card';
 import { HomeHero } from '@/components/home-hero';
 import { Icon, TopicIcon, type IconName, type TopicName } from '@/components/icons';
+import { Shortcuts } from '@/components/shortcuts';
 import { FootLine } from '@/components/site-footer';
 import { getBook } from '@/lib/book';
 import { chapterHref, site } from '@/lib/content';
@@ -13,14 +14,6 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
   const s = getStrings(lang);
   const { chapters, viewChapter, viewSlugs } = await getBook();
   const titles = Object.fromEntries(chapters.map((c) => [c.slug, viewChapter(c, lang).title]));
-  const tiles: { label: string; icon: IconName; page: string }[] = [
-    { label: s.contents, icon: 'contents-on', page: 'contents' },
-    { label: s.search, icon: 'search', page: 'search' },
-    { label: s.library, icon: 'bookmark-on', page: 'library' },
-    { label: s.bookmarks, icon: 'saved', page: 'library?tab=bookmarks' },
-    { label: s.notes, icon: 'note-on', page: 'library?tab=notes' },
-    { label: s.settings, icon: 'settings', page: 'settings' },
-  ];
 
   // Malayalam words are long: two cards in a row until the screen has room for four
   const cards = `m-0 grid list-none grid-cols-1 gap-2.5 p-0 lg:gap-3 ${lang === 'ml' ? '2xl:grid-cols-4' : 'lg:grid-cols-4'}`;
@@ -34,16 +27,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
             <div className="lg:hidden">
               <ContinueCard lang={lang} titles={titles} first="who-is-god" start={s.start} cont={s.cont} />
             </div>
-            <ul className="m-0 sheet grid list-none grid-cols-3 rounded-[20px]! px-0 py-1 lg:grid-cols-6 lg:py-4 lg:shadow-lg!">
-              {tiles.map((x) => (
-                <li key={x.icon} className="border-rust/35 max-lg:not-nth-[3n+1]:border-s max-lg:nth-[n+4]:border-t lg:not-first:border-s">
-                  <Link href={`/${lang}/${x.page}`} className={`flex h-full flex-col items-center justify-center gap-1.5 px-1 py-3.5 text-center font-bold text-ink hover:text-wine lg:py-0 ${lang === 'ur' ? 'leading-[1.8]' : 'leading-[1.3]'} ${lang === 'ml' ? 'text-[9px] min-[360px]:text-[11.5px] lg:text-[15px]' : 'text-[14.5px] lg:text-[17px]'}`}>
-                    <Icon name={x.icon} size={32} className="text-wine" />
-                    {x.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Shortcuts lang={lang} />
           </div>
 
           <section>
