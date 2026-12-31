@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState, useTransition } from 'react';
+import { card, field } from './admin-ui';
+import { Icon } from './icons';
 import { saveChapter } from '@/lib/admin-actions';
 import type { BookBlock } from '@/lib/book';
 
@@ -15,8 +17,7 @@ const TYPES: [string, string][] = [
 
 type Row = BookBlock & { key: number };
 
-const field = 'rounded-xl border border-edge bg-white px-3 text-base text-ink outline-0 focus:border-wine';
-const small = 'flex min-h-9 items-center rounded-[10px] bg-mist px-3 text-sm font-semibold text-wine disabled:opacity-40';
+const small = 'flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-full bg-mist px-3 text-sm font-bold text-wine hover:bg-wine hover:text-on-wine disabled:pointer-events-none disabled:opacity-40';
 
 /** Edits one chapter's title and blocks in one language. Nothing is sent until Save. */
 export function BookEditor({ id, lang, title: initialTitle, blocks: initialBlocks }: { id: number; lang: string; title: string; blocks: BookBlock[] }) {
@@ -63,10 +64,10 @@ export function BookEditor({ id, lang, title: initialTitle, blocks: initialBlock
 
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {rows.map((row, index) => (
-          <li key={row.key} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-card p-4">
+          <li key={row.key} className={`flex flex-col gap-2.5 p-4 ${card}`}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="w-8 text-sm font-semibold text-muted">{index + 1}</span>
-              <select aria-label={`Block ${index + 1} type`} value={row.t} onChange={(e) => patch(row.key, { t: e.target.value })} className={`${field} min-h-9`}>
+              <span className="flex size-8 items-center justify-center rounded-full bg-gold/60 text-sm font-bold text-wine">{index + 1}</span>
+              <select aria-label={`Block ${index + 1} type`} value={row.t} onChange={(e) => patch(row.key, { t: e.target.value })} className={`${field} min-h-10`}>
                 {TYPES.map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
@@ -74,14 +75,14 @@ export function BookEditor({ id, lang, title: initialTitle, blocks: initialBlock
                 ))}
               </select>
               <span className="ms-auto flex gap-2">
-                <button type="button" className={small} disabled={index === 0} onClick={() => move(index, -1)}>
-                  Up
+                <button type="button" className={small} aria-label={`Move block ${index + 1} up`} title="Move up" disabled={index === 0} onClick={() => move(index, -1)}>
+                  <Icon name="up" size={20} />
                 </button>
-                <button type="button" className={small} disabled={index === rows.length - 1} onClick={() => move(index, 1)}>
-                  Down
+                <button type="button" className={small} aria-label={`Move block ${index + 1} down`} title="Move down" disabled={index === rows.length - 1} onClick={() => move(index, 1)}>
+                  <Icon name="up" size={20} className="rotate-180" />
                 </button>
-                <button type="button" className={small} onClick={() => change((list) => list.filter((r) => r.key !== row.key))}>
-                  Remove
+                <button type="button" className={small} aria-label={`Remove block ${index + 1}`} title="Remove" onClick={() => change((list) => list.filter((r) => r.key !== row.key))}>
+                  <Icon name="trash" size={20} />
                 </button>
               </span>
             </div>
@@ -107,7 +108,7 @@ export function BookEditor({ id, lang, title: initialTitle, blocks: initialBlock
         <button type="button" className={small} onClick={() => change((list) => [...list, { key: nextKey.current++, t: 'p', x: '' }])}>
           Add block
         </button>
-        <button type="button" disabled={saving} onClick={save} className="flex min-h-11 items-center rounded-[10px] bg-wine px-6 text-base font-semibold text-on-wine disabled:opacity-60">
+        <button type="button" disabled={saving} onClick={save} className="flex min-h-11 items-center rounded-full bg-wine px-7 text-base font-bold text-on-wine disabled:opacity-60">
           {saving ? 'Saving…' : 'Save'}
         </button>
         {message && (

@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { AdminLogin } from '@/components/admin-login';
+import { PageHead, danger, pill } from '@/components/admin-ui';
 import { BookEditor } from '@/components/book-editor';
 import { ConfirmButton } from '@/components/confirm-button';
+import { Icon } from '@/components/icons';
 import { checkToken, getToken } from '@/lib/admin';
 import { removeChapter } from '@/lib/admin-actions';
 import { fetchBookDoc } from '@/lib/book';
@@ -34,17 +36,18 @@ async function ChapterEdit({ params, searchParams }: PageProps<'/admin/book/[id]
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <Link href="/admin/book" className="text-sm text-ink">
-          ← Book
+        <Link href="/admin/book" className="flex min-h-10 items-center gap-2 self-start font-bold text-ink hover:text-wine">
+          <Icon name="arrow" size={20} className="-scale-x-100 text-wine" />
+          All chapters
         </Link>
-        <h1 className="m-0 display text-[length:var(--h1)] text-ink">{base.title}</h1>
-        <nav aria-label="Language" className="flex flex-wrap items-center gap-2">
+        <PageHead title={base.title} />
+        <nav aria-label="Language" className="mt-2 flex flex-wrap items-center gap-2">
           {LANGS.map((l) => (
             <Link
               key={l}
               href={`/admin/book/${id}?lang=${l}`}
               aria-current={l === lang ? 'page' : undefined}
-              className={`flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold ${l === lang ? 'bg-wine text-on-wine' : 'border border-line bg-card text-ink hover:border-edge'}`}
+              className={pill(l === lang)}
             >
               {LANG_INFO[l].native}
             </Link>
@@ -56,7 +59,7 @@ async function ChapterEdit({ params, searchParams }: PageProps<'/admin/book/[id]
                   ? `Remove "${base.title}" from the book in every language? The website and the app will stop showing it.`
                   : `Remove the ${LANG_INFO[lang].native} text of "${base.title}"? Readers in that language will see English instead.`
               }
-              className="flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold text-rust"
+              className={danger}
             >
               {lang === 'en' ? 'Remove chapter' : 'Remove this translation'}
             </ConfirmButton>

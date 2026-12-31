@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { AdminLogin } from '@/components/admin-login';
+import { PageHead, card, pill } from '@/components/admin-ui';
+import { Icon, type IconName } from '@/components/icons';
 import { KINDS, asKind, getToken, listSubmissions, type Kind, type Submission } from '@/lib/admin';
-import { logout, markHandled } from '@/lib/admin-actions';
+import { markHandled } from '@/lib/admin-actions';
 
 const KIND_LABEL: Record<Kind, string> = { ask: 'Questions', report: 'Reports', printed: 'Printed copies' };
+const KIND_ICON: Record<Kind, IconName> = { ask: 'help', report: 'flag', printed: 'truck' };
 const SHOWS = ['open', 'handled', 'all'] as const;
 type Show = (typeof SHOWS)[number];
 const SHOW_LABEL: Record<Show, string> = { open: 'Open', handled: 'Handled', all: 'All' };
@@ -52,22 +55,12 @@ async function Inbox({ searchParams }: Pick<PageProps<'/admin'>, 'searchParams'>
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="m-0 display text-[length:var(--h1)] text-ink">Inbox</h1>
-        <div className="flex items-center gap-3">
-          <Link href="/admin/book" className={pill(false)}>
-            Book
-          </Link>
-          <a href={`/admin/export${kind ? `?kind=${kind}` : ''}`} className={pill(false)}>
-            Download CSV
-          </a>
-          <form action={logout}>
-            <button type="submit" className={pill(false)}>
-              Sign out
-            </button>
-          </form>
-        </div>
-      </header>
+      <PageHead title="Inbox">
+        <a href={`/admin/export${kind ? `?kind=${kind}` : ''}`} className={pill()}>
+          <Icon name="download" size={20} className="text-wine" />
+          Download CSV
+        </a>
+      </PageHead>
 
       <nav aria-label="Filters" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex flex-wrap gap-2">
@@ -95,7 +88,7 @@ async function Inbox({ searchParams }: Pick<PageProps<'/admin'>, 'searchParams'>
         </p>
       )}
       {all.length >= 1000 && <p className="m-0 text-sm text-muted">Showing the newest 1,000 submissions only.</p>}
-      {result.ok && rows.length === 0 && <p className="m-0 rounded-2xl border border-line bg-card p-8 text-muted">Nothing here.</p>}
+      {result.ok && rows.length === 0 && <p className={`m-0 ${card} p-8 text-center text-muted`}>Nothing here yet.</p>}
 
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {rows.map((row) => (
@@ -111,14 +104,20 @@ function Card({ row }: { row: Submission }) {
   const fields = Object.keys(FIELD_LABEL).filter((f) => row.data[f]);
 
   return (
-    <li className={`flex flex-col gap-4 rounded-2xl border border-line bg-card p-6 ${row.handled ? 'opacity-70' : ''}`}>
+    <li className={`flex flex-col gap-4 p-5 sm:p-6 ${card} ${row.handled ? 'opacity-70' : ''}`}>
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
-        <span className="rounded-[10px] bg-blush px-3 py-1 font-semibold text-rust">{KIND_LABEL[asKind(row.kind) ?? 'ask']}</span>
+        <span className="flex items-center gap-1.5 rounded-full bg-blush px-3 py-1 font-bold text-rust">
+          <Icon name={KIND_ICON[asKind(row.kind) ?? 'ask']} size={16} />
+          {KIND_LABEL[asKind(row.kind) ?? 'ask']}
+        </span>
         <span>#{row.id}</span>
         <span>{row.created} UTC</span>
         <span className="ms-auto">
           {row.handled ? (
-            <span className="rounded-[10px] bg-sage px-3 py-1 font-semibold text-moss">Handled</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-sage px-3 py-1 font-bold text-moss">
+              <Icon name="check" size={16} />
+              Handled
+            </span>
           ) : (
             <form action={markHandled.bind(null, row.id)}>
               <button type="submit" className={pill(true)}>
@@ -146,6 +145,3 @@ function Card({ row }: { row: Submission }) {
     </li>
   );
 }
-
-const pill = (active: boolean) =>
-  `flex min-h-10 items-center rounded-[10px] px-4 text-sm font-semibold ${active ? 'bg-wine text-on-wine' : 'border border-line bg-card text-ink hover:border-edge'}`;

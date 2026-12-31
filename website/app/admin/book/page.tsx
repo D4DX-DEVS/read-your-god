@@ -1,13 +1,12 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { AdminLogin } from '@/components/admin-login';
+import { PageHead, card, danger } from '@/components/admin-ui';
 import { ConfirmButton } from '@/components/confirm-button';
 import { checkToken, getToken } from '@/lib/admin';
-import { logout, removeChapter } from '@/lib/admin-actions';
+import { removeChapter } from '@/lib/admin-actions';
 import { fetchBookDoc } from '@/lib/book';
 import { LANGS, LANG_INFO } from '@/lib/langs';
-
-const pill = 'flex min-h-10 items-center rounded-[10px] border border-line bg-card px-4 text-sm font-semibold text-ink hover:border-edge';
 
 export default function BookPage({ searchParams }: PageProps<'/admin/book'>) {
   return (
@@ -29,19 +28,7 @@ async function BookList({ searchParams }: Pick<PageProps<'/admin/book'>, 'search
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="m-0 display text-[length:var(--h1)] text-ink">Book</h1>
-        <div className="flex items-center gap-3">
-          <Link href="/admin" className={pill}>
-            Inbox
-          </Link>
-          <form action={logout}>
-            <button type="submit" className={pill}>
-              Sign out
-            </button>
-          </form>
-        </div>
-      </header>
+      <PageHead title="Book" />
 
       {failed && (
         <p role="alert" className="m-0 rounded-2xl bg-blush p-5 font-semibold text-rust">
@@ -56,10 +43,10 @@ async function BookList({ searchParams }: Pick<PageProps<'/admin/book'>, 'search
 
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {(en ?? []).map((chapter, index) => (
-          <li key={chapter.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-card px-5 py-3.5">
-            <span className="w-7 text-sm font-semibold text-muted">{index + 1}</span>
-            <span className="min-w-[200px] flex-1">
-              <span className="block font-semibold">{chapter.title}</span>
+          <li key={chapter.id} className={`flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5 ${card}`}>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold/60 text-[15px] font-bold text-wine">{index + 1}</span>
+            <span className="min-w-[180px] flex-1">
+              <span className="block text-[17px] font-bold">{chapter.title}</span>
               <span className="block text-sm text-muted">
                 /{chapter.slug} · {chapter.blocks.length} blocks
               </span>
@@ -72,7 +59,7 @@ async function BookList({ searchParams }: Pick<PageProps<'/admin/book'>, 'search
                     key={lang}
                     href={`/admin/book/${chapter.id}?lang=${lang}`}
                     title={`${exists ? 'Edit' : 'Add'} ${LANG_INFO[lang].native}`}
-                    className={`flex min-h-9 items-center rounded-[10px] px-3 text-sm font-semibold ${exists ? 'bg-mist text-wine' : 'border border-dashed border-edge text-muted'}`}
+                    className={`flex min-h-9 items-center rounded-full px-3.5 text-sm font-bold ${exists ? 'bg-mist text-wine hover:bg-wine hover:text-on-wine' : 'border border-dashed border-edge text-muted'}`}
                   >
                     {lang.toUpperCase()}
                   </Link>
@@ -82,7 +69,7 @@ async function BookList({ searchParams }: Pick<PageProps<'/admin/book'>, 'search
             <form action={removeChapter.bind(null, chapter.id, 'en')}>
               <ConfirmButton
                 question={`Remove "${chapter.title}" from the book in every language? The website and the app will stop showing it.`}
-                className="flex min-h-9 items-center rounded-[10px] px-3 text-sm font-semibold text-rust"
+                className={danger}
               >
                 Remove
               </ConfirmButton>
