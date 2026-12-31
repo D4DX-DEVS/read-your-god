@@ -68,7 +68,7 @@ export function MainLinks({ lang, t, active, onWine }: { lang: Lang; t: Omit<Lab
             key={key}
             href={key === 'home' ? `/${lang}` : `/${lang}/${key}`}
             aria-current={here ? (onWine ? 'true' : 'page') : undefined}
-            className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-[15px] font-bold whitespace-nowrap xl:px-4 xl:text-base ${look}`}
+            className={`flex min-h-10 items-center gap-2 rounded-full px-3 font-bold whitespace-nowrap xl:px-4 ${lang === 'ml' ? 'text-[13px] xl:text-[14px]' : 'text-[15px] xl:text-base'} ${look}`}
           >
             <Icon name={key === 'menu' ? 'grid' : here && on ? on : icon} size={24} className={`${here || onWine ? '' : 'text-wine'} ${lang === 'ml' ? 'hidden xl:block' : ''}`} />
             {t[key]}

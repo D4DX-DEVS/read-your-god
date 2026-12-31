@@ -47,7 +47,7 @@ export function LangMenu({ lang, outlined }: { lang: Lang; outlined?: boolean })
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen(!open)}
-        className={`flex min-h-11 items-center gap-2 rounded-full px-3 text-base font-bold hover:bg-cream/10 ${outlined ? 'lg:min-h-10 lg:border lg:border-wine lg:px-4 lg:text-ink lg:hover:bg-mist' : 'text-cream'} ${LANG_INFO[lang].font}`}
+        className={`flex min-h-11 items-center gap-2 rounded-full px-3 text-base font-bold hover:bg-cream/10 ${lang === 'ml' ? 'lg:text-[13px] xl:text-[14px]' : ''} ${outlined ? 'lg:min-h-10 lg:border lg:border-wine lg:px-4 lg:text-ink lg:hover:bg-mist' : 'text-cream'} ${LANG_INFO[lang].font}`}
       >
         <Icon name="globe" size={24} />
         <span className="lg:hidden">{LANG_INFO[lang].short}</span>
