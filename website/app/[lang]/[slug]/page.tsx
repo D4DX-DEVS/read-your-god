@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/[slug]'>):
 // the chapter itself depends on the URL and streams in behind the Suspense boundary.
 export default function ChapterPage({ params }: PageProps<'/[lang]/[slug]'>) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="reader"><div className="wine-top relative h-[90px]"><Edge shape="hill" dip={30} /></div></div>}>
+    <Suspense fallback={<div aria-busy="true" className="reader"><div className="wine-top relative h-[90px] lg:h-[76px]"><div className="lg:hidden"><Edge shape="hill" dip={30} /></div></div></div>}>
       <Chapter params={params} />
     </Suspense>
   );
@@ -33,7 +33,7 @@ export default function ChapterPage({ params }: PageProps<'/[lang]/[slug]'>) {
 async function Chapter({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const lang = await langOf(params);
   const { slug } = await params;
-  const { chapters, chapterIndex, getChapter } = await getBook();
+  const { chapters, chapterIndex, getChapter, viewChapter } = await getBook();
   const ch = getChapter(slug);
   if (!ch) notFound();
 
@@ -54,6 +54,7 @@ async function Chapter({ params }: { params: Promise<{ lang: string; slug: strin
       font={c.font}
       prev={href(i - 1)}
       next={href(i + 1)}
+      list={chapters.map((x) => { const { slug, title, dir, font } = viewChapter(x, lang); return { slug, title, dir, font }; })}
       credit={site.credit}
       t={pick(s, ['textSize', 'theme', 'light', 'sepia', 'night', 'home', 'contents', 'search', 'library', 'menu', 'settings', 'prev', 'next', 'bookmarks', 'more', 'listen', 'share', 'copyLink', 'email', 'copied', 'print', 'report', 'language', 'copy', 'highlight', 'addNote', 'noteHint', 'save', 'cancel', 'edit', 'delete', 'page'])}
     >

@@ -25,7 +25,7 @@ export function CountPages({ lang }: { lang: string }) {
 
   useEffect(() => {
     if (!needed) return;
-    const watch = new ResizeObserver(([e]) => setSize(`${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`));
+    const watch = new ResizeObserver(([{ target }]) => setSize(`${target.clientWidth}x${target.clientHeight}`));
     watch.observe(leaf.current!);
     return () => watch.disconnect();
   }, [needed]);

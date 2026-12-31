@@ -55,25 +55,21 @@ export function ChapterText({ c, words, uiLang, blocks, hidden }: { c: Head; wor
       </p>
     ));
     return (
-      <>
-        {/* on two-page spreads these two sit on the right, as printed */}
-        {plate !== 'verse' && <div className="facing" />}
-        <div className={`plate plate-${plate}`}>
-          <div className="plate-in">
-            {plate === 'title' ? (
-              <Title className="m-0">
-                {c.lang === 'en' ? <span role="img" aria-label={words.appName} className="plate-name" /> : <span className="chapter-title block">{words.appName}</span>}
-                {c.lang === 'en' && <span className="block text-[0.95em] font-black text-muted">A Must Read for ALL</span>}
-              </Title>
-            ) : (
-              // the reference is printed under the verse, not in the heading
-              <Title className="chapter-title">{c.title.replace(/\s*\(.*\)$/, '')}</Title>
-            )}
-            {text}
-            {note}
-          </div>
+      <div className={`plate plate-${plate}`}>
+        <div className="plate-in">
+          {plate === 'title' ? (
+            <Title className="m-0">
+              {c.lang === 'en' ? <span role="img" aria-label={words.appName} className="plate-name" /> : <span className="chapter-title block">{words.appName}</span>}
+              {c.lang === 'en' && <span className="block text-[0.95em] font-black text-muted">A Must Read for ALL</span>}
+            </Title>
+          ) : (
+            // the reference is printed under the verse, not in the heading
+            <Title className="chapter-title">{c.title.replace(/\s*\(.*\)$/, '')}</Title>
+          )}
+          {text}
+          {note}
         </div>
-      </>
+      </div>
     );
   }
   const indent = c.dir === 'ltr' ? 'indent-[1.4em]' : '';

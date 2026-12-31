@@ -2,14 +2,14 @@
  * Turning a page: the leaf is clipped along a slanted fold line, and the part past the fold is drawn
  * mirrored across it as the blank back of the paper. `p` runs from 0 (flat) to 1 (turned over).
  */
-export type Stage = { box: HTMLElement; flap: HTMLElement; rtl: boolean; spread: boolean };
+export type Stage = { box: HTMLElement; flap: HTMLElement; rtl: boolean };
 
 type Pt = [number, number];
 
-export function paintFold({ box, flap, rtl, spread }: Stage, leaf: HTMLElement, p: number) {
+export function paintFold({ box, flap, rtl }: Stage, leaf: HTMLElement, p: number) {
   const w = box.clientWidth;
   const h = box.clientHeight;
-  const fold = w - p * (spread ? w / 2 : w);
+  const fold = w - p * w;
   const slant = Math.sin(Math.PI * p) * Math.min(70, w * 0.13);
   const a: Pt = [fold + slant, 0];
   const b: Pt = [fold - slant, h];
@@ -26,16 +26,11 @@ export function paintFold({ box, flap, rtl, spread }: Stage, leaf: HTMLElement, 
   flap.hidden = p <= 0;
   back.style.clipPath = poly([a, mirror([w, 0]), mirror([w, h]), b]);
   back.style.backgroundImage = `linear-gradient(${rtl ? 270 : 90}deg, transparent ${fold - width}px, rgb(74 12 39 / 0.05) ${fold - width * 0.6}px, rgb(74 12 39 / 0.2) ${fold - width * 0.12}px, rgb(255 255 255 / 0.25) ${fold - width * 0.05}px, rgb(74 12 39 / 0.16) ${fold}px)`;
-  // two-page spread: the back of the leaf lands on the left page, then gives way to its text
-  const fade = spread ? String(Math.min(1, (1 - p) / 0.2)) : '';
-  flap.style.opacity = fade;
-  leaf.style.opacity = fade;
 }
 
 export function clearFold(flap: HTMLElement, leaf: HTMLElement) {
   flap.hidden = true;
   leaf.style.clipPath = '';
-  leaf.style.opacity = '';
 }
 
 export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

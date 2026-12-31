@@ -248,31 +248,79 @@ a {
   hyphens: manual;
   color: var(--color-ink);
 }
+/* wide screens only */
+.book-tools,
+.leaf-title { display: none; }
+/*
+ * Wide screens: a card beside the list of chapters. The leaf is the whole card above its foot, with the
+ * chapter's title at the top, so the title turns with the page.
+ */
 @media (width >= 64rem) {
-  .flow {
-    --margin: 56px;
-    columns: 2;
+  .reader {
+    --pad: max(clamp(16px, 2.2vw, 36px), (100vw - 1560px) / 2);
+    --card-x: calc(var(--pad) + clamp(236px, 20.5vw, 330px) + clamp(16px, 1.6vw, 28px));
+    --card-top: 136px;
+    --card-foot: 84px;
+    --margin: clamp(36px, 3.4vw, 60px);
+    background: radial-gradient(60% 70% at 100% 0, var(--color-blush), transparent) var(--color-paper);
   }
-  .reader { --side: max(72px, (100vw - 1176px) / 2); }
+  .book-card {
+    position: absolute;
+    inset: var(--card-top) auto 28px;
+    inset-inline: var(--card-x) var(--pad);
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    background: var(--color-card);
+    box-shadow: 0 2px 4px rgb(74 12 39 / 0.08), 0 18px 50px rgb(74 12 39 / 0.14);
+  }
+  /* placed by the interface, while its text may run the other way */
   .stage {
-    inset: 116px var(--side) 100px;
-    border-radius: 6px;
-    box-shadow: 0 2px 4px rgb(74 12 39 / 0.12), 0 18px 50px rgb(74 12 39 / 0.18);
+    inset: var(--card-top) auto calc(28px + var(--card-foot));
+    left: var(--card-x);
+    right: var(--pad);
+    border-radius: 20px 20px 0 0;
   }
+  [dir="rtl"] .stage { left: var(--pad); right: var(--card-x); }
   .leaf {
-    padding-block: 40px;
+    padding-block: 124px 8px;
+    border: 1px solid var(--color-line);
+    border-bottom: 0;
+    border-radius: inherit;
     background: var(--color-card);
   }
-  /* the fold between the two pages */
-  .leaf::after {
+  .leaf:has(.plate) { padding-block: 92px 12px; }
+  /* star lattice in the corner */
+  .leaf::before {
     content: "";
     position: absolute;
-    inset-block: 0;
-    left: calc(50% - 36px);
-    width: 72px;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgb(74 12 39 / 0.13) 50%, transparent);
+    top: 0;
+    inset-inline-start: 0;
+    width: 180px;
+    height: 150px;
+    background: url("/art/lattice.svg") 0 0 / 44px;
+    mask: linear-gradient(135deg, #000, transparent 52%);
   }
+  .leaf:dir(rtl)::before { mask: linear-gradient(-135deg, #000, transparent 52%); }
+  .leaf-title {
+    position: absolute;
+    inset-inline: calc(var(--margin) + 28px) calc(var(--margin) + 330px);
+    top: 24px;
+    height: 84px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.25;
+    font-weight: 900;
+    color: var(--color-wine);
+  }
+  .leaf-title.long { font-size: 20px; }
+  .leaf-title:lang(ur) { font-size: 26px; line-height: 1.9; }
+  .leaf-title.long:lang(ur) { font-size: 18px; }
+  .leaf-title:lang(ur)::after { margin-top: 5px; }
+  .leaf-title::after { content: ""; width: 54px; height: 4px; margin-top: 8px; border-radius: 4px; background: var(--color-gold); }
+  .leaf:has(.plate) > .leaf-title { display: none; }
 }
 
 /* The text itself, spaced like the printed book: gaps are parts of a line (1lh). */
@@ -298,7 +346,6 @@ a {
 /*
  * Pages with a layout of their own: title page, Dedication, closing verse. `--k` shrinks their type to fit (reader.tsx).
  */
-.facing { display: none; }
 .plate {
   container-type: size;
   height: 100%;
@@ -355,34 +402,25 @@ a {
 .plate-verse p:lang(ml):not(.font-black, .chapter-note) { text-align: start; }
 
 @media (width >= 64rem) {
-  .facing:not(:has(+ .runs-on)) { display: block; height: 100%; }
-  /* the page across from the text: an ornament, or the inside of the cover at either end of the book */
-  .leaf[data-blank]::before,
-  .leaf:has(.facing + :not(.runs-on))::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    width: 50%;
-    background: var(--color-rust);
-    opacity: 0.45;
-    mask: url("/art/star.svg") center / 64px no-repeat;
+  /* the title is above the text here; the notice stays */
+  .chapter-head { padding-top: 0; text-align: start; }
+  .chapter-head > .chapter-title { display: none; }
+  .chapter-head > .chapter-note { margin: 0; }
+  .flow > .chapter-head + * { margin-top: 0.6lh; }
+  .flow > .chapter-head:empty + * { margin-top: 0; }
+  /* the card is wide: the closing verse takes the wide frame */
+  .plate-verse .plate-in {
+    --frame: url("/art/dedication-frame.png");
+    width: min(105cqw, 130.2cqh);
+    aspect-ratio: 224 / 172;
+    padding: 11% 8%;
   }
-  .leaf:has(.facing + :not(.runs-on))::before { inset-inline: 0 auto; }
-  .leaf:has(.plate-title:not(.runs-on))::before,
-  .leaf[data-blank]:has(.plate-verse)::before {
-    background: url("/art/star.svg") center / 96px no-repeat, linear-gradient(var(--color-burgundy), var(--color-burgundy));
-    outline: 1px solid rgb(248 198 124 / 0.6);
-    outline-offset: -26px;
-    opacity: 1;
-    mask: none;
-  }
+  .plate.runs-on { padding-top: 0; }
 }
 
 /* The empty margins beside the text, by which a mouse can turn the page. Fingers can do so anywhere. */
 .page-edge,
 .screen-edge { display: none; cursor: grab; user-select: none; }
-.book-tools { display: none; }
 .page-edge:active,
 .screen-edge:active { cursor: grabbing; }
 @media (width >= 64rem) {
@@ -390,24 +428,28 @@ a {
     display: block;
     position: absolute;
     z-index: 35;
-    top: 116px;
-    bottom: 100px;
-    width: calc(var(--side) + 56px);
+    top: calc(var(--card-top) + 90px);
+    bottom: calc(28px + var(--card-foot));
+    inset-inline-start: var(--card-x);
+    width: var(--margin);
   }
-  /* centred on the book's height, close to its first edge */
-  .book-tools {
-    display: block;
+  .page-edge.at-end {
+    inset-inline: auto 0;
+    width: calc(var(--pad) + var(--margin));
+  }
+  /* the tools at the top of the card and the buttons at its foot */
+  .book-tools,
+  .reader .reader-foot {
     position: absolute;
-    z-index: 36;
-    inset-inline-start: calc(var(--side) - 64px);
-    top: calc(50% + 8px);
-    translate: 0 -50%;
-    padding: 6px 4px;
-    border-radius: 26px;
-    color: var(--color-cream);
-    background: var(--color-burgundy);
-    box-shadow: 0 6px 20px rgb(74 12 39 / 0.22);
+    left: var(--card-x);
+    right: var(--pad);
+    padding: 0 28px;
   }
+  .book-tools { display: flex; justify-content: flex-end; top: calc(var(--card-top) + 26px); z-index: 36; pointer-events: none; }
+  .book-tools > * { pointer-events: auto; }
+  .reader .reader-foot { bottom: 28px; height: var(--card-foot); }
+  .reader-foot::before { content: ""; position: absolute; inset: 0 28px auto; height: 1px; background: var(--color-line); }
+  [dir="rtl"] .reader :is(.book-tools, .reader-foot) { left: var(--pad); right: var(--card-x); }
   .screen-edge {
     display: block;
     position: fixed;
@@ -627,8 +669,8 @@ html[lang="ur"] .truncate { line-height: 2.3; }
   .page-edge,
   .screen-edge,
   .leaf::before,
-  .leaf::after,
-  .facing { display: none !important; }
+  .leaf-title { display: none !important; }
+  .chapter-head > .chapter-title { display: block !important; }
   .plate { container-type: normal; }
   .plate-in { width: 100% !important; }
   .flow { height: auto; columns: auto; transform: none !important; color: #000; }

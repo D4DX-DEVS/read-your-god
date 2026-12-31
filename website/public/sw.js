@@ -63,7 +63,7 @@ self.addEventListener('fetch', (e) => {
 
 /** Saves pages plus the scripts, styles and fonts they use. Reports progress, then whether all of it worked. */
 async function save(urls, port) {
-  const files = new Set(['/art/sprite.svg', '/art/book-stack.webp', '/art/lattice.svg', '/art/books.webp', '/art/books-search.webp', '/art/open-book.svg', '/art/title.png', '/art/dedication-frame.png', '/art/verse-frame.png', '/art/star.svg']);
+  const files = new Set(['/art/sprite.svg', '/art/book-stack.webp', '/art/lattice.svg', '/art/books.webp', '/art/books-search.webp', '/art/open-book.svg', '/art/title.png', '/art/dedication-frame.png', '/art/verse-frame.png']);
   let done = 0;
   let ok = true;
   const collect = (text) => {

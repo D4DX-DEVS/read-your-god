@@ -99,7 +99,7 @@ function fitPlate(flow: HTMLElement) {
   return false;
 }
 
-/** Pages (or two-page spreads) the text in `flow` fills. */
+/** Pages the text in `flow` fills. */
 export function pagesOf(flow: HTMLElement, leaf: HTMLElement) {
   if (fitPlate(flow)) return 1; // its frame may reach past the page, which is no second one
   const gap = parseFloat(getComputedStyle(flow).columnGap);

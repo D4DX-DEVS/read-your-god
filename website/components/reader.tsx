@@ -8,7 +8,7 @@ import { Icon, type IconName } from './icons';
 import { LangMenu, useDropdown } from './lang-switch';
 import { Edge } from './page-shell';
 import { Panel } from './panel';
-import { Logo, MainLinks } from './site-header';
+import { MainLinks } from './site-header';
 import { ReadingSettings, type ReadingLabels } from './reading-settings';
 import { btnPrimary, btnSecondary } from './ui';
 import { LANGS, LANG_INFO, type Lang } from '@/lib/langs';
@@ -35,6 +35,8 @@ type Props = {
   font: string;
   prev?: string;
   next?: string;
+  /** Every chapter in book order, for the list beside the page. */
+  list: { slug: string; title: string; dir: 'ltr' | 'rtl'; font: string }[];
   credit: string;
   t: Labels;
   children: ReactNode;
@@ -45,7 +47,7 @@ type Sheet = { kind: 'text' } | { kind: 'more' } | { kind: 'note'; mark: Mark } 
 const SWATCH = ['#f6d860', '#9ed9a8', '#9cc8f0', '#f0a9c0'];
 
 /** One chapter as a book: text set in pages, turned by finger, arrow, key or wheel, running on into the next chapter. */
-export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev, next, credit, t, children }: Props) {
+export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev, next, list, credit, t, children }: Props) {
   const router = useRouter();
   const stage = useRef<HTMLDivElement>(null);
   const leaf = useRef<HTMLDivElement>(null);
@@ -74,13 +76,7 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
       const p = Math.min(Math.max(page, 0), pos.current.pages - 1);
       pos.current.page = p;
       if (flow.current && leaf.current) {
-        const box = leaf.current.getBoundingClientRect();
-        flow.current.style.transform = `translateX(${(rtl ? 1 : -1) * p * box.width}px)`;
-        // a chapter that ends on the first page of a spread: the other page gets an ornament
-        const end = [...flow.current.querySelectorAll('[data-b]')].at(-1)?.getClientRects();
-        const last = end?.[end.length - 1];
-        const mid = box.left + box.width / 2;
-        leaf.current.toggleAttribute('data-blank', p === pos.current.pages - 1 && !!last && (rtl ? last.left > mid : last.right < mid));
+        flow.current.style.transform = `translateX(${(rtl ? 1 : -1) * p * leaf.current.getBoundingClientRect().width}px)`;
       }
       setView({ ...pos.current });
     },
@@ -137,7 +133,7 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
   // ---- turning ----
 
   const stageOf = useCallback(
-    () => ({ box: stage.current!, flap: flap.current!, rtl, spread: getComputedStyle(flow.current!).columnCount === '2' }),
+    () => ({ box: stage.current!, flap: flap.current!, rtl }),
     [rtl],
   );
 
@@ -247,6 +243,28 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
     };
     // runs once per visit; everything it uses is stable for a given chapter
   }, [keep, measure, pageOfPlace, relayout, show, slug, startTurn]);
+
+  // The list beside the page opens at this chapter.
+  const chapters = useRef<HTMLOListElement>(null);
+  useLayoutEffect(() => {
+    const box = chapters.current!;
+    const here = box.querySelector<HTMLElement>('[aria-current]')!;
+    box.scrollTop = here.offsetTop - box.clientHeight / 2;
+  }, []);
+  const openChapter = (e: React.MouseEvent, to: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    settle.current?.();
+    if (to === slug) {
+      show(0);
+      keep();
+      return;
+    }
+    const at = (x: string) => list.findIndex((c) => c.slug === x);
+    wantPage({ slug: to, page: 0 });
+    carry({ copy: copyLeaf(leaf.current!), dir: at(to) > at(slug) ? 1 : -1 });
+    router.push(`/${lang}/${to}`);
+  };
 
   // Find-in-page and keyboard focus scroll the leaf sideways: turn that into a page.
   useEffect(() => {
@@ -424,39 +442,80 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
     }
   };
 
-  const bookmark = <Bar label={t.bookmarks} icon={marked ? 'bookmark-on' : 'bookmark'} pressed={marked} onClick={() => bookmarks.toggle(slug)} />;
-  const text = <Bar label={t.textSize} icon="text" onClick={() => setSheet({ kind: 'text' })} />;
-
   return (
     <div className="reader">
       <style>{MARK_CSS}</style>
-      <header className="on-wine no-print wine-top relative lg:z-40 pt-[env(safe-area-inset-top)]">
-        <Edge shape="hill" dip={30} />
-        <div className="relative flex h-[46px] items-center px-[calc(var(--margin)-14px)] lg:gap-4 lg:px-8 xl:px-14">
+      <header className="on-wine no-print wine-top relative pt-[env(safe-area-inset-top)] lg:z-40 lg:h-[76px] lg:bg-burgundy! lg:bg-none!">
+        <div className="lg:hidden">
+          <Edge shape="hill" dip={30} />
+        </div>
+        <svg viewBox="0 0 1600 76" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 hidden size-full fill-cream opacity-8 lg:block rtl:-scale-x-100">
+          <path d="M380 76C500 62 580 40 640 0H780C700 44 600 70 470 76Z" />
+          <path d="M470 76C560 60 600 30 620 0H560C540 34 480 62 380 76Z" />
+        </svg>
+        <div className="relative flex h-[46px] items-center px-[calc(var(--margin)-14px)] lg:h-full lg:gap-4 lg:px-(--pad)">
           <div className="lg:hidden">
             <Bar href={`/${lang}/contents`} label={t.contents} icon="arrow" flip />
           </div>
-          <div className="hidden lg:block">
-            <Logo lang={lang} />
-          </div>
+          <Link href={`/${lang}`} dir="ltr" className="hidden min-h-11 shrink-0 items-center gap-2.5 font-en text-[21px] font-bold whitespace-nowrap lg:flex xl:gap-3.5 xl:text-[30px]">
+            <Icon name="chapters" size={48} className="size-9 text-gold xl:size-12" />
+            <span>READ your <span className="text-gold">GOD</span></span>
+          </Link>
           <MainLinks lang={lang} t={t} active="contents" onWine />
           <div className="hidden border-s border-cream/40 ps-4 lg:block xl:ps-8">
             <LangMenu lang={lang} />
           </div>
           <div className="ms-auto flex lg:hidden">
-            {bookmark}
-            {text}
+            <Bar label={t.bookmarks} icon={marked ? 'bookmark-on' : 'bookmark'} pressed={marked} onClick={() => bookmarks.toggle(slug)} />
+            <Bar label={t.textSize} icon="text" onClick={() => setSheet({ kind: 'text' })} />
             <Bar label={t.more} icon="more" onClick={() => setSheet({ kind: 'more' })} />
           </div>
         </div>
-        <div className="h-11" />
-        {slug !== 'title-page' && <p dir={dir} className={`absolute inset-x-0 bottom-1.5 m-0 flex justify-center px-6 ${font}`}>
-          <span className="flex h-9 max-w-[80vw] min-w-[42vw] items-center justify-center rounded-full border-[1.3px] border-wine bg-card px-5 text-[15px] font-bold text-ink lg:min-w-60">
+        <div className="h-11 lg:hidden" />
+        {slug !== 'title-page' && <p dir={dir} className={`absolute inset-x-0 bottom-1.5 m-0 flex justify-center px-6 lg:hidden ${font}`}>
+          <span className="flex h-9 max-w-[80vw] min-w-[42vw] items-center justify-center rounded-full border-[1.3px] border-wine bg-card px-5 text-[15px] font-bold text-ink">
             {/* the first page has the chapter's name below, so it carries the book's */}
             <span className={`truncate leading-[2.2] ${lang === 'ml' ? 'text-[13px]' : ''}`}>{page === 0 ? bookTitle : title}</span>
           </span>
         </p>}
       </header>
+
+      {/* wide screens: the way here, the list of chapters, and the card the page lies on */}
+      <nav aria-label="Breadcrumb" className="no-print absolute inset-x-(--pad) top-[76px] hidden h-[60px] items-center gap-2 text-[15px] font-bold lg:flex">
+        <Link href={`/${lang}`} aria-label={t.home} title={t.home} className="flex min-h-11 items-center text-wine">
+          <Icon name="home" size={22} />
+        </Link>
+        <Icon name="chevron" size={16} className="text-muted rtl:-scale-x-100" />
+        <Link href={`/${lang}/contents`} className="flex min-h-11 items-center text-ink hover:text-wine">{t.contents}</Link>
+        <Icon name="chevron" size={16} className="text-muted rtl:-scale-x-100" />
+        <span aria-current="page" dir={dir} className={`min-w-0 flex-1 truncate text-wine ${font}`}>{title}</span>
+        <span dir="ltr" className="shrink-0 font-en text-[13px] font-normal text-muted">{credit}</span>
+      </nav>
+      <aside className="no-print absolute start-(--pad) end-[calc(100%-var(--card-x)+clamp(16px,1.6vw,28px))] top-(--card-top) bottom-7 hidden flex-col overflow-hidden rounded-[20px] border border-line bg-card shadow-card lg:flex">
+        <p className="m-0 flex h-16 shrink-0 items-center gap-3 bg-burgundy px-6 text-[18px] font-black text-cream">
+          <Icon name="contents" size={26} />
+          {t.contents}
+        </p>
+        <svg viewBox="0 0 330 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 w-full fill-wine">
+          <path d="M0 40C60 20 90 60 150 45C220 28 250 0 330 12V100H0Z" fillOpacity={0.06} />
+          <path d="M0 72C70 50 120 84 190 62C250 42 290 40 330 52V100H0Z" fillOpacity={0.1} />
+        </svg>
+        <ol ref={chapters} className="relative m-0 flex min-h-0 flex-1 list-none flex-col gap-0.5 overflow-y-auto overscroll-contain p-3 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin]">
+          {list.map((c) => {
+            const on = c.slug === slug;
+            return (
+              <li key={c.slug}>
+                {/* no prefetch: that would load the whole book */}
+                <Link href={`/${lang}/${c.slug}`} prefetch={false} aria-current={on ? 'page' : undefined} onClick={(e) => openChapter(e, c.slug)} className={`flex min-h-11 items-center gap-3.5 rounded-xl px-3 py-1.5 text-[15px] ${on ? 'bg-wine/12 font-bold text-wine' : 'text-ink hover:bg-mist'}`}>
+                  <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full border-[1.5px] ${on ? 'border-wine bg-wine' : 'border-muted'}`} />
+                  <span dir={c.dir} className={`min-w-0 flex-1 ${c.dir === 'rtl' ? 'leading-[1.9]' : 'leading-[1.35]'} ${c.font}`}>{c.title}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </aside>
+      <div aria-hidden="true" className="book-card no-print hidden lg:block" />
 
       <div
         ref={stage}
@@ -466,6 +525,7 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
         onClick={onTap}
       >
         <div ref={leaf} className="leaf">
+          <h1 lang={textLang} className={`leaf-title ${title.length > (textLang === 'ml' ? 20 : 26) ? 'long' : ''} ${font}`}>{title}</h1>
           <div ref={flow} lang={textLang} className={`flow ${font}`}>
             {children}
           </div>
@@ -476,36 +536,38 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
       </div>
 
       {/* wide screens: where a mouse can take hold of the page */}
-      <div className="page-edge start-0" {...dragging} />
-      <div className="page-edge end-0" {...dragging} />
+      <div className="page-edge" {...dragging} />
+      <div className="page-edge at-end" {...dragging} />
 
-      {/* wide screens: the tools stand beside the book, with everything the phone keeps behind the three dots */}
-      <div className="book-tools on-wine no-print">
-        {bookmark}
-        {text}
-        <Bar href={`/${lang}/audio`} label={t.listen} icon="headphones" />
-        <ShareMenu
-          label={t.share}
-          items={[
-            ['WhatsApp', 'chat', whatsapp],
-            [t.email, 'mail', () => { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(here())}`; }],
-            [copied ? t.copied : t.copyLink, copied ? 'check' : 'link', () => copy(here())],
-            // the system's own list, where the browser has one
-            ...(typeof navigator !== 'undefined' && 'share' in navigator ? [[t.more, 'more', () => share(title)] as ShareItem] : []),
-          ]}
-        />
-        <Bar label={t.print} icon="print" onClick={() => window.print()} />
-        <Bar href={`/${lang}/contact`} label={t.report} icon="flag" />
+      {/* wide screens: everything the phone keeps in its bar and behind the three dots */}
+      <div dir={dir} className="book-tools no-print">
+        <div dir={LANG_INFO[lang].dir} className="flex gap-1.5 rounded-2xl bg-mist/60 p-1.5 text-ink xl:gap-2.5">
+          <Bar tile label={t.textSize} icon="text" onClick={() => setSheet({ kind: 'text' })} />
+          <Bar tile href={`/${lang}/audio`} label={t.listen} icon="headphones" />
+          <Bar tile label={t.bookmarks} icon={marked ? 'bookmark-on' : 'bookmark'} pressed={marked} onClick={() => bookmarks.toggle(slug)} />
+          <ShareMenu
+            label={t.share}
+            items={[
+              ['WhatsApp', 'chat', whatsapp],
+              [t.email, 'mail', () => { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(here())}`; }],
+              [copied ? t.copied : t.copyLink, copied ? 'check' : 'link', () => copy(here())],
+              // the system's own list, where the browser has one
+              ...(typeof navigator !== 'undefined' && 'share' in navigator ? [[t.more, 'more', () => share(title)] as ShareItem] : []),
+            ]}
+          />
+          <Bar tile label={t.print} icon="print" onClick={() => window.print()} />
+          <Bar tile href={`/${lang}/contact`} label={t.report} icon="flag" />
+        </div>
       </div>
 
-      <footer className="no-print absolute inset-x-0 bottom-0 px-(--margin) pb-[calc(8px+env(safe-area-inset-bottom))]" dir={dir}>
-        <div className="mx-auto flex max-w-xl flex-col">
-          <div className="flex h-[46px] items-center justify-center gap-1.5">
+      <footer className="reader-foot no-print absolute inset-x-0 bottom-0 px-(--margin) pb-[calc(8px+env(safe-area-inset-bottom))]" dir={dir}>
+        <div className="mx-auto flex max-w-xl flex-col lg:h-full lg:max-w-none lg:flex-row lg:items-center lg:gap-6">
+          <div className="flex h-[46px] items-center justify-center gap-1.5 lg:contents">
             <Arrow d={-1} label={t.prev} href={page === 0 ? prev : undefined} off={atStart} onTurn={turn} />
-            <span className="flex h-7 min-w-12 items-center justify-center rounded-full bg-burgundy px-3 font-en text-[14.5px] font-bold text-cream tabular-nums">{shown}</span>
+            <span className="flex h-7 min-w-12 items-center justify-center rounded-full bg-burgundy px-3 font-en text-[14.5px] font-bold text-cream tabular-nums lg:hidden">{shown}</span>
             <Arrow d={1} label={t.next} href={page === pages - 1 ? next : undefined} off={atEnd} onTurn={turn} />
           </div>
-          <div className="flex h-[38px] items-center gap-2">
+          <div className="flex h-[38px] items-center gap-2 lg:mx-auto lg:max-w-xl lg:flex-1 lg:gap-4">
             {shown !== null && total && (
               <>
                 <Slider label={t.page} value={shown} max={total} onSlide={setSlide} onJump={jump} />
@@ -516,7 +578,6 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
             )}
           </div>
         </div>
-        <p dir="ltr" className="absolute start-5 bottom-3 m-0 hidden max-w-[calc(50vw-320px)] font-en text-[13px] text-muted lg:block">{credit}</p>
         {picked && !sheet && (
           <div role="toolbar" aria-label={t.highlight} dir={LANG_INFO[lang].dir} className="absolute inset-x-3 bottom-[calc(8px+env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-center justify-between rounded-2xl bg-burgundy px-2.5 text-cream shadow-xl">
             {SWATCH.map((c, i) => (
@@ -605,8 +666,11 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
   );
 }
 
-function Bar({ icon, label, pressed, onClick, href, flip }: { icon: IconName; label: string; pressed?: boolean; onClick?: () => void; href?: string; flip?: boolean }) {
-  const look = `flex size-11 items-center justify-center rounded-full hover:bg-cream/10 ${pressed ? 'text-gold' : ''}`;
+/** A white tile on the card of wide screens. */
+const TILE = 'flex size-10 items-center justify-center rounded-xl bg-card shadow-card hover:text-wine xl:size-11';
+
+function Bar({ icon, label, pressed, onClick, href, flip, tile }: { icon: IconName; label: string; pressed?: boolean; onClick?: () => void; href?: string; flip?: boolean; tile?: boolean }) {
+  const look = tile ? `${TILE} ${pressed ? 'text-wine' : ''}` : `flex size-11 items-center justify-center rounded-full hover:bg-cream/10 ${pressed ? 'text-gold' : ''}`;
   const pic = <Icon name={icon} size={24} className={flip ? '-scale-x-100 rtl:scale-x-100' : ''} />;
   return href ? (
     <Link href={href} aria-label={label} title={label} className={look}>
@@ -626,11 +690,11 @@ function ShareMenu({ label, items }: { label: string; items: ShareItem[] }) {
   const { box, open, setOpen } = useDropdown();
   return (
     <div ref={box} className="relative">
-      <button type="button" aria-label={label} title={label} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)} className={`flex size-11 items-center justify-center rounded-full hover:bg-cream/10 ${open ? 'bg-cream/10' : ''}`}>
+      <button type="button" aria-label={label} title={label} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)} className={`${TILE} ${open ? 'text-wine' : ''}`}>
         <Icon name="share" size={24} />
       </button>
       {open && (
-        <ul className="sheet absolute start-full top-0 ms-3 min-w-52 p-1.5">
+        <ul className="sheet absolute end-0 top-full mt-3 min-w-52 p-1.5">
           {items.map(([name, icon, act]) => (
             <li key={icon}>
               <button type="button" onClick={() => { act(); if (icon !== 'link') setOpen(false); }} className="flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-start text-base text-ink hover:bg-mist">
@@ -672,8 +736,14 @@ function Slider({ label, value, max, onSlide, onJump }: { label: string; value: 
 
 /** Turns a page. At either end of the chapter it is a real link, so the next chapter is fetched ahead. */
 function Arrow({ d, label, href, off, onTurn }: { d: 1 | -1; label: string; href?: string; off: boolean; onTurn: (d: 1 | -1) => void }) {
-  const look = `flex size-11 items-center justify-center rounded-full text-rust ${off ? 'opacity-30' : 'hover:bg-mist'}`;
-  const pic = <Icon name="chevron" size={28} className={d > 0 ? 'rtl:-scale-x-100' : '-scale-x-100 rtl:scale-x-100'} />;
+  const wide = d > 0 ? 'lg:order-1 lg:flex-row-reverse lg:bg-wine lg:text-on-wine lg:hover:bg-wine/90' : 'lg:border lg:border-wine/50 lg:text-wine';
+  const look = `flex size-11 items-center justify-center gap-2 rounded-full text-rust lg:h-12 lg:w-auto lg:min-w-36 lg:px-5 lg:text-[15px] lg:font-bold lg:whitespace-nowrap xl:min-w-52 ${wide} ${off ? 'opacity-30' : 'hover:bg-mist'}`;
+  const pic = (
+    <>
+      <Icon name="chevron" size={28} className={`lg:size-5 ${d > 0 ? 'rtl:-scale-x-100' : '-scale-x-100 rtl:scale-x-100'}`} />
+      <span className="hidden lg:inline">{label}</span>
+    </>
+  );
   return href ? (
     <Link href={href} prefetch aria-label={label} className={look} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onTurn(d); }}>
       {pic}

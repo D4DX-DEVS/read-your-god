@@ -169,7 +169,7 @@ class Flip extends Component<Props> {
     const wait = requestAnimationFrame(() => {
       if (back) turning = this.lay(copyScreen(host)); // the new screen comes back over the old one
       this.stop = end;
-      const stage = { box: host, flap, rtl: document.documentElement.dir === 'rtl', spread: false };
+      const stage = { box: host, flap, rtl: document.documentElement.dir === 'rtl' };
       const paint = (p: number) => paintFold(stage, turning, back ? 1 - p : p);
       const undo = () => {
         this.returning = true;
