@@ -6,12 +6,27 @@ import type { Words } from '@/components/blocks';
 export type BookChapterText = { slug: string; title: string; dir: 'ltr' | 'rtl'; font: string; lang: string; note: string; blocks: Block[] | null };
 export type BookText = { chapters: BookChapterText[]; words: Record<string, Words> };
 
+/** The server is sometimes too busy to answer: tries again after these pauses. */
+const PAUSES = [1000, 3000, 8000];
+async function fetchBook(lang: string): Promise<BookText> {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(`/${lang}/book.json`);
+      if (!r.ok) throw new Error(String(r.status));
+      return await r.json();
+    } catch (error) {
+      if (i === PAUSES.length || !navigator.onLine) throw error;
+      await new Promise((done) => setTimeout(done, PAUSES[i]));
+    }
+  }
+}
+
 const texts = new Map<string, Promise<BookText>>();
 /** The whole book in one language, fetched once per visit. */
 export function loadBook(lang: string): Promise<BookText> {
   let p = texts.get(lang);
   if (!p) {
-    p = fetch(`/${lang}/book.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+    p = fetchBook(lang);
     p.catch(() => texts.delete(lang)); // try again next time
     texts.set(lang, p);
   }

@@ -33,7 +33,9 @@ export async function sendMessage(kind: 'contact' | 'printed', lang: string, _pr
   // The backend rate-limits per IP and would otherwise see every visitor as this server.
   // With WEBSITE_SECRET (same value on the backend) it counts the visitor's own IP instead.
   const secret = process.env.WEBSITE_SECRET;
-  const visitorIp = (await headers()).get('x-forwarded-for')?.split(',')[0].trim() ?? '';
+  // Cloudflare sets CF-Connecting-IP itself; visitors can put anything first in X-Forwarded-For, so that is only for other hosts.
+  const sent = await headers();
+  const visitorIp = sent.get('cf-connecting-ip') ?? sent.get('x-forwarded-for')?.split(',')[0].trim() ?? '';
   const forwarded: Record<string, string> =
     secret && /^[0-9a-fA-F:.]{2,45}$/.test(visitorIp) ? { 'X-Website-Secret': secret, 'X-Client-IP': visitorIp } : {};
 
