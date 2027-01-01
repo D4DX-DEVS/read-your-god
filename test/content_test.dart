@@ -70,9 +70,17 @@ void main() {
       'Calyle',
       'Walverhamton',
       '6:15 1',
+      '(2:214)',
+      'easy to use',
+      'for from being',
+      'No. 81936',
+      'andPalestine',
+      'muhammad. html',
     ]) {
       expect(all.contains(bad), isFalse, reason: bad);
     }
+    // a hyphen left at a line end by the PDF extraction ("well- rounded")
+    expect(RegExp(r'[A-Za-z]- [A-Za-z]').hasMatch(all), isFalse);
   });
 
   test(

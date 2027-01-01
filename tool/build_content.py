@@ -135,6 +135,29 @@ def fix(t):
           .replace('6:15 1', '6:151').replace('thelikeness', 'the likeness').replace('(untoHim)', '(unto Him)'))
     return t
 
+# More slips in the printed text and gaps left by the PDF extraction: (text as extracted, corrected text).
+# Applied to the finished blocks, so no block changes its type or its reference.
+TYPOS = [
+    ('(2:214)', '(2:256)'),   # "There is no compulsion in religion" is verse 2:256
+    ('easy to use and', 'easy to us and'), ('for from being', 'far from being'), ('No. 81936', 'No. 8, 1936'),
+    ('(Quran 3.59)', '(Quran 3:59)'), ('(4: 48)', '(4:48)'),
+    ('u n d e r s t a n d i n g ." [ 3 : 1 9 0 ]', 'understanding." [3:190]'),
+    ('muhammad. html', 'muhammad.html'), ('jeffrey-lang- purpose', 'jeffrey-lang-purpose'),
+    # words run together
+    ('andPalestine', 'and Palestine'), ('Muhammadpreached', 'Muhammad preached'), ('Muhammadtaught', 'Muhammad taught'),
+    ('wherethere', 'where there'), ('TheMuslims', 'The Muslims'), ('limitlesscompassion', 'limitless compassion'),
+    ('ground?Unquestionably', 'ground? Unquestionably'), ('to Us?Exalted', 'to Us? Exalted'), ('gains,or', 'gains, or'),
+    ('The Prophet,said', 'The Prophet said'), ('Gibb,was', 'Gibb, was'),
+    # a hyphen left at a line end, and dashes printed without spaces
+    ('well- rounded', 'well-rounded'), ('well- known', 'well-known'), ('late- afternoon', 'late-afternoon'),
+    ('self- aggrandizement', 'self-aggrandizement'), ('self- restraint', 'self-restraint'), ('self- effacement', 'self-effacement'),
+    ('All- Powerful', 'All-Powerful'), ('All- Knowing, All- Aware', 'All-Knowing, All-Aware'),
+    ('(Al- Albani)', '(Al-Albani)'), ('(Al- Bukhari)', '(Al-Bukhari)'),
+    ('non- Muslim', 'non-Muslim'), ('non- muslim', 'non-Muslim'), ('Ten- percent', 'Ten percent'),
+    ('woman of all their doings and misdoings- will', 'woman - of all their doings and misdoings - will'),
+    ('in the world- from', 'in the world - from'),
+]
+
 def blocks_for(segs, first_page_title):
     paras = []   # [text, kind]
     for pi, (n, ls) in enumerate(segs):
@@ -231,6 +254,8 @@ for k, ((part, title, pg, head), segs) in enumerate(zip(CHAPTERS, segments)):
         if b['t'] == 'p' and re.fullmatch(r'[A-Z][A-Za-z ]+ \([A-Z][a-z]+\)', b['x']): b['t'] = 'h'
         if b['t'] in ('p', 'li') and (m := re.match(r'^(.*[.!?"”]) (Faith \(Iman\))$', b['x'])):
             b['x'] = m.group(1); bl.insert(bl.index(b) + 1, {'t': 'h', 'x': m.group(2)})
+    for b in bl:
+        for old, new in TYPOS: b['x'] = b['x'].replace(old, new)
     words = sum(len(b['x'].split()) for b in bl)
     out.append({'part': part, 'title': title, 'page': pg, 'words': words, 'blocks': bl})
 
