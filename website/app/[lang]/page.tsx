@@ -40,7 +40,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
                       <path d="M0 34C38 31 66 21 80 0V34Z" fill="currentColor" fillOpacity={0.85} />
                     </svg>
                     <span className="flex size-[76px] shrink-0 items-center justify-center rounded-full bg-blush">
-                      <TopicIcon name={TOPIC[c.slug]} className="size-12" />
+                      <TopicIcon name={TOPIC[c.slug]} className="size-[42px]" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col items-start gap-1 self-start">
                       <span dir="ltr" className="flex h-9 min-w-9 items-center justify-center rounded-full bg-[#fbdca6] px-1.5 font-en text-[21px] font-black text-[#7a0c38] italic tabular-nums">{c.num}</span>
@@ -59,7 +59,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
               {viewSlugs(site.homeQuestions, lang).map((c) => (
                 <li key={c.slug}>
                   <Link href={chapterHref(lang, c.slug)} className="sheet flex h-full min-h-[64px] items-center gap-2 py-2 ps-2.5 pe-1.5 sm:gap-2.5 sm:ps-3 sm:pe-2 lg:min-h-[70px] lg:gap-3 lg:ps-3 text-ink hover:border-edge">
-                    <TopicIcon name={TOPIC[c.slug]} className="size-8 lg:size-10" />
+                    <TopicIcon name={TOPIC[c.slug]} className="size-7 lg:size-[34px]" />
                     <span dir={c.dir} className={`title-face min-w-0 flex-1 font-bold text-[16px] ${c.dir === 'rtl' ? 'leading-[1.9]' : 'leading-[1.35]'} ${c.font}`}>{c.title}</span>
                     <span className={lang === 'ml' ? '' : 'hidden sm:block'}><Chevron size={26} /></span>
                   </Link>
@@ -96,7 +96,7 @@ function RuledHead({ title, icon, href, all }: { title: string; icon: IconName; 
   return (
     <div className="mb-2.5 flex items-center gap-3 lg:mb-3 lg:gap-5">
       <h2 className="m-0 flex items-center gap-2.5 text-[16px] sm:text-[20px] leading-[1.4] font-black lg:gap-4 lg:text-[24px] text-wine">
-        <Icon name={icon} size={44} className="size-7 shrink-0 lg:size-[39px]" />
+        <Icon name={icon} size={44} className="size-6 shrink-0 lg:size-[33px]" />
         {title}
       </h2>
       <span aria-hidden="true" className="h-px flex-1 max-sm:in-lang-ml:hidden bg-linear-to-r from-wine to-wine/20 rtl:bg-linear-to-l" />

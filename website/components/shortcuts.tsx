@@ -19,7 +19,7 @@ export function Shortcuts({ lang, here }: { lang: Lang; here?: string }) {
       {tiles.map((x) => (
         <li key={x.icon} className="border-rust/35 max-lg:not-nth-[3n+1]:border-s max-lg:nth-[n+4]:border-t lg:not-first:border-s">
           <Link href={`/${lang}/${x.page}`} aria-current={x.page === here ? 'page' : undefined} className={`flex h-full flex-col items-center justify-center gap-1.5 px-1 py-3.5 text-center font-bold text-ink hover:text-wine aria-[current]:text-wine lg:py-0 ${lang === 'ur' ? 'leading-[1.8]' : 'leading-[1.3]'} ${lang === 'ml' ? 'text-[9px] min-[360px]:text-[11.5px] lg:text-[15px]' : 'text-[14.5px] lg:text-[17px]'}`}>
-            <Icon name={x.icon} size={32} className="text-wine" />
+            <Icon name={x.icon} size={28} className="text-wine" />
             {x.label}
           </Link>
         </li>
