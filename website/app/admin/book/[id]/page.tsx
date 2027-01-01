@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { AdminLogin } from '@/components/admin-login';
 import { PageHead, danger, pill } from '@/components/admin-ui';
 import { BookEditor } from '@/components/book-editor';
+import { ChapterSwitcher } from '@/components/chapter-switcher';
 import { ConfirmButton } from '@/components/confirm-button';
 import { Icon } from '@/components/icons';
 import { checkToken, getToken } from '@/lib/admin';
@@ -29,8 +30,9 @@ async function ChapterEdit({ params, searchParams }: PageProps<'/admin/book/[id]
   const requested = (await searchParams).lang;
   const lang = typeof requested === 'string' && hasLang(requested) ? requested : 'en';
 
-  const base = (await fetchBookDoc('en', { cache: 'no-store' }))?.find((c) => c.id === id);
-  if (!base) notFound();
+  const book = await fetchBookDoc('en', { cache: 'no-store' });
+  const base = book?.find((c) => c.id === id);
+  if (!book || !base) notFound();
   const own = lang === 'en' ? base : (await fetchBookDoc(lang, { cache: 'no-store' }))?.find((c) => c.id === id);
 
   return (
@@ -40,6 +42,7 @@ async function ChapterEdit({ params, searchParams }: PageProps<'/admin/book/[id]
           <Icon name="arrow" size={20} className="-scale-x-100 text-wine" />
           All chapters
         </Link>
+        <ChapterSwitcher id={id} lang={lang} chapters={book.map(({ id, title }) => ({ id, title }))} />
         <PageHead title={base.title} />
         <nav aria-label="Language" className="mt-2 flex flex-wrap items-center gap-2">
           {LANGS.map((l) => (

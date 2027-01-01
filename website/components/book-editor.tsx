@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { card, field } from './admin-ui';
 import { Icon } from './icons';
 import { saveChapter } from '@/lib/admin-actions';
 import type { BookBlock } from '@/lib/book';
+import { mayLeave, unsaved } from '@/lib/unsaved';
 
 const TYPES: [string, string][] = [
   ['p', 'Paragraph'],
@@ -27,6 +28,30 @@ export function BookEditor({ id, lang, title: initialTitle, blocks: initialBlock
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, startSaving] = useTransition();
 
+  const text = JSON.stringify([title, rows]);
+  const [savedText, setSavedText] = useState(text);
+  const dirty = text !== savedText;
+
+  // Ask before a link or a reload throws away unsaved text.
+  useEffect(() => {
+    if (!dirty) return;
+    unsaved.current = true;
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element).closest('a[href]');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || mayLeave()) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    document.addEventListener('click', onClick, true);
+    window.addEventListener('beforeunload', onUnload);
+    return () => {
+      unsaved.current = false;
+      document.removeEventListener('click', onClick, true);
+      window.removeEventListener('beforeunload', onUnload);
+    };
+  }, [dirty]);
+
   const change = (next: Row[] | ((rows: Row[]) => Row[])) => {
     setRows(next);
     setMessage(null);
@@ -43,6 +68,7 @@ export function BookEditor({ id, lang, title: initialTitle, blocks: initialBlock
     startSaving(async () => {
       const blocks = rows.map(({ t, x, r, u }) => ({ t, x, ...(r?.trim() && { r }), ...(u?.trim() && { u: u.trim() }) }));
       const result = await saveChapter(id, lang, { title, blocks });
+      if (result.ok) setSavedText(text);
       setMessage(result.ok ? { ok: true, text: 'Saved. The website and the app now get this version.' } : { ok: false, text: result.error });
     });
 

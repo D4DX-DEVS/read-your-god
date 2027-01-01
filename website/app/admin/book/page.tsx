@@ -43,15 +43,18 @@ async function BookList({ searchParams }: Pick<PageProps<'/admin/book'>, 'search
 
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {(en ?? []).map((chapter, index) => (
-          <li key={chapter.id} className={`flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5 ${card}`}>
+          <li key={chapter.id} className={`group relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 hover:border-wine sm:px-5 ${card}`}>
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold/60 text-[15px] font-bold text-wine">{index + 1}</span>
             <span className="min-w-[180px] flex-1">
-              <span className="block text-[17px] font-bold">{chapter.title}</span>
+              {/* The link covers the whole row; the language and Remove buttons sit above it. */}
+              <Link href={`/admin/book/${chapter.id}?lang=en`} className="block text-[17px] font-bold text-ink group-hover:text-wine after:absolute after:inset-0 after:rounded-2xl">
+                {chapter.title}
+              </Link>
               <span className="block text-sm text-muted">
                 /{chapter.slug} · {chapter.blocks.length} blocks
               </span>
             </span>
-            <span className="flex flex-wrap gap-1.5">
+            <span className="relative flex flex-wrap gap-1.5">
               {LANGS.map((lang, k) => {
                 const exists = k === 0 || has[k - 1].has(chapter.id);
                 return (
@@ -66,7 +69,7 @@ async function BookList({ searchParams }: Pick<PageProps<'/admin/book'>, 'search
                 );
               })}
             </span>
-            <form action={removeChapter.bind(null, chapter.id, 'en')}>
+            <form action={removeChapter.bind(null, chapter.id, 'en')} className="relative">
               <ConfirmButton
                 question={`Remove "${chapter.title}" from the book in every language? The website and the app will stop showing it.`}
                 className={danger}
