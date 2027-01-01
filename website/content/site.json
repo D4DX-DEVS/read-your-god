@@ -13,7 +13,6 @@
     "food"
   ],
   "sources": ["whyislam.org", "aboutislam.net", "yaqeeninstitute.org", "gainpeace.com", "islamonline.net"],
-  "credit": "Courtesy: aboutislam.net (slightly modified)",
   "links": { "googlePlay": "", "appStore": "", "whatsapp": "", "email": "" },
   "pdf": { "en": "", "ml": "", "hi": "", "ur": "" }
 }

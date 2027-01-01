@@ -37,7 +37,6 @@ type Props = {
   next?: string;
   /** Every chapter in book order, for the list beside the page. */
   list: { slug: string; title: string; dir: 'ltr' | 'rtl'; font: string }[];
-  credit: string;
   t: Labels;
   children: ReactNode;
 };
@@ -47,7 +46,7 @@ type Sheet = { kind: 'text' } | { kind: 'more' } | { kind: 'note'; mark: Mark } 
 const SWATCH = ['#f6d860', '#9ed9a8', '#9cc8f0', '#f0a9c0'];
 
 /** One chapter as a book: text set in pages, turned by finger, arrow, key or wheel, running on into the next chapter. */
-export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev, next, list, credit, t, children }: Props) {
+export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev, next, list, t, children }: Props) {
   const router = useRouter();
   const stage = useRef<HTMLDivElement>(null);
   const leaf = useRef<HTMLDivElement>(null);
@@ -489,7 +488,6 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
         <Link href={`/${lang}/contents`} className="flex min-h-11 items-center text-ink hover:text-wine">{t.contents}</Link>
         <Icon name="chevron" size={16} className="text-muted rtl:-scale-x-100" />
         <span aria-current="page" dir={dir} className={`min-w-0 flex-1 truncate text-wine ${font}`}>{title}</span>
-        <span dir="ltr" className="shrink-0 font-en text-[13px] font-normal text-muted">{credit}</span>
       </nav>
       <aside className="no-print absolute start-(--pad) end-[calc(100%-var(--card-x)+clamp(16px,1.6vw,28px))] top-(--card-top) bottom-7 hidden flex-col overflow-hidden rounded-[20px] border border-line bg-card shadow-card lg:flex">
         <p className="m-0 flex h-16 shrink-0 items-center gap-3 bg-burgundy px-6 text-[18px] font-black text-cream">
@@ -624,7 +622,6 @@ export function Reader({ lang, bookTitle, slug, title, dir, textLang, font, prev
               </Link>
             ))}
           </div>
-          <p dir="ltr" className="m-0 mt-5 font-en text-[13px] text-muted">{credit}</p>
         </Panel>
       )}
       {sheet?.kind === 'mark' && (

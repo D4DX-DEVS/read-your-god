@@ -5,7 +5,7 @@ import { ChapterText, WORDS } from '@/components/blocks';
 import { Edge } from '@/components/page-shell';
 import { Reader } from '@/components/reader';
 import { getBook, getChapterText } from '@/lib/book';
-import { chapterBody, chapterHref, site } from '@/lib/content';
+import { chapterBody, chapterHref } from '@/lib/content';
 import { getStrings, langOf, pick } from '@/lib/i18n';
 import { hasLang } from '@/lib/langs';
 
@@ -55,7 +55,6 @@ async function Chapter({ params }: { params: Promise<{ lang: string; slug: strin
       prev={href(i - 1)}
       next={href(i + 1)}
       list={chapters.map((x) => { const { slug, title, dir, font } = viewChapter(x, lang); return { slug, title, dir, font }; })}
-      credit={site.credit}
       t={pick(s, ['textSize', 'theme', 'light', 'sepia', 'night', 'home', 'contents', 'search', 'library', 'menu', 'settings', 'prev', 'next', 'bookmarks', 'more', 'listen', 'share', 'copyLink', 'email', 'copied', 'print', 'report', 'language', 'copy', 'highlight', 'addNote', 'noteHint', 'save', 'cancel', 'edit', 'delete', 'page'])}
     >
       <ChapterText c={c} words={pick(getStrings(c.lang === 'en' ? 'en' : lang), [...WORDS])} uiLang={lang} blocks={chapterBody(c.blocks, s)} />
