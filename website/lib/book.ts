@@ -91,11 +91,11 @@ export async function getChapterBody(slug: string, lang: Lang): Promise<Block[] 
   return (own ?? chapter).blocks.map(toBlock);
 }
 
-/** One chapter as the reader sets it: its title and text, and a notice when it is a draft or not translated. */
+/** One chapter as the reader sets it: its title and text, and a notice when it is a draft (Hindi and Urdu) or not translated. */
 export async function getChapterText(ch: Chapter, lang: Lang): Promise<BookChapterText> {
   const { viewChapter } = await getBook();
   const { title, dir, font, translated } = viewChapter(ch, lang);
   const s = getStrings(lang);
-  const note = !translated ? s.notice : lang === 'en' ? '' : s.draftTr;
+  const note = !translated ? s.notice : lang === 'en' || lang === 'ml' ? '' : s.draftTr;
   return { slug: ch.slug, title, dir, font, lang: translated ? lang : 'en', note, blocks: await getChapterBody(ch.slug, lang) };
 }
