@@ -5,10 +5,11 @@ export type IconName =
   | 'check' | 'offline' | 'star' | 'users' | 'info' | 'file' | 'copy' | 'up' | 'down' | 'phone' | 'bolt' | 'pen'
   | 'pin' | 'link' | 'flag' | 'chevron' | 'more' | 'tune' | 'settings' | 'marker' | 'note' | 'note-on' | 'trash' | 'close' | 'grid';
 
-/** Icon from /public/art/sprite.svg: Lucide (ISC), some with a soft fill added. */
+/** Icon from /public/art/sprite.svg: Lucide (ISC), some with a soft fill added. Drawn a little smaller than `size`, except the smallest ones. */
 export function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
+  const px = size > 16 ? Math.round(size * 0.88) : size;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <svg width={px} height={px} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
       <use href={`/art/sprite.svg#i-${name}`} />
     </svg>
   );

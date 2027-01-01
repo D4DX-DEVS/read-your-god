@@ -740,7 +740,7 @@ function Arrow({ d, label, href, off, onTurn }: { d: 1 | -1; label: string; href
   const look = `flex size-11 items-center justify-center gap-2 rounded-full text-rust lg:h-12 lg:w-auto lg:min-w-36 lg:px-5 lg:text-[15px] lg:font-bold lg:whitespace-nowrap xl:min-w-52 ${wide} ${off ? 'opacity-30' : 'hover:bg-mist'}`;
   const pic = (
     <>
-      <Icon name="chevron" size={28} className={`lg:size-5 ${d > 0 ? 'rtl:-scale-x-100' : '-scale-x-100 rtl:scale-x-100'}`} />
+      <Icon name="chevron" size={28} className={`lg:size-[18px] ${d > 0 ? 'rtl:-scale-x-100' : '-scale-x-100 rtl:scale-x-100'}`} />
       <span className="hidden lg:inline">{label}</span>
     </>
   );
